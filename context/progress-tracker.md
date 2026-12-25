@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 3 (Local data and bill engine), in progress
-**Last completed:** Item 28 Capture receipt (M-12) (2026-12-25)
+**Last completed:** Item 29 Review receipt (M-13) (2026-12-25)
 **In progress:** None
-**Next:** Item 29 Review receipt (M-13)
+**Next:** Item 30 Receipts (M-14). First read the note of item 29 about photos in the forms
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -100,7 +100,7 @@ Fill this in as items install packages. The planning references are in `library-
 
 - [x] 27 Image pipeline and file store (2026-12-25, feat/27-image-pipeline)
 - [x] 28 Capture receipt (M-12) (2026-12-25, feat/28-capture-receipt)
-- [ ] 29 Review receipt (M-13)
+- [x] 29 Review receipt (M-13) (2026-12-25, feat/29-review-receipt)
 - [ ] 30 Receipts (M-14)
 - [ ] 31 Receipt viewer (M-15)
 
@@ -302,6 +302,8 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | Photos that were taken and never saved are deleted a day later | They hold the GPS position, and Android never empties the camera's folder. A day leaves time for a photo that came back after a restart | packages/device/src/camera/discardCopy.ts |
 | 2026-12-25 | The capture machine takes its work from outside through `createCaptureMachine()`, and the draft's ID becomes the receipt's ID | The machine can be tested without a camera, and a second try after a failed save cannot add the receipt twice | packages/receipts/src/receiptCaptureMachine.ts |
 | 2026-12-25 | Retake keeps the first photo until another one is there | Somebody who closes the camera would otherwise lose the photo they had | packages/receipts/src/receiptCaptureMachine.ts |
+| 2026-12-25 | "New expense" saves the photo first, as not linked, and the expense takes it when it is saved | Somebody who leaves the expense form still has the photo | apps/web/src/screens/capture/ReviewScreen.tsx |
+| 2026-12-25 | A photo counts as small below 500 px across and as dark below 50 of 255. It is only a hint | The rules ask for the hint and give no numbers. These are first guesses, to be checked with real receipts | packages/receipts/src/photoProblem.ts |
 
 ---
 
@@ -435,3 +437,6 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: Item 28: on the emulator, taking a photo, closing the camera, choosing a photo and closing the picker were checked. A photo also came back after the app was killed while the camera was open. In Chrome: the sheet, the dialog, a dropped PDF and a text file that says it is a photo. **Not seen on a device:** a refused camera permission, because Android never asks for one (see `library-docs.md`). A test covers its text.
 - 2026-12-25: `PhotoShell` let a long receipt run off the bottom of the screen. Fixed in item 28.
 - 2026-12-25: M-13 shows only the photo until item 29. Leaving it keeps the photo in memory, so item 29 has to ask before it is given up.
+- 2026-12-25: Item 29: checked in Chrome in both languages at 360, 390 and 430 px and with large text, and on the emulator: double tap, moving the photo, save for later, and the original deleted. **Not checked:** a pinch with two real fingers, and `/impeccable polish` was not run.
+- 2026-12-25: **Still to do, photos in the forms:** "Add a photo" in M-06, M-07 and M-08, and in M-10 except for a photo that came from the capture. Until then a photo that was linked to a bill or a payment is saved but not shown there. The capture has to open on top of the form, or what was typed is lost. `PhotoField` is ready for it.
+- 2026-12-25: For item 30: a receipt can be linked to a record that is gone, after a deleted expense or a changed due date. Show it under "Not linked yet". Thumbnails of the sample household need their `.thumb` names in `withSampleImages()`.

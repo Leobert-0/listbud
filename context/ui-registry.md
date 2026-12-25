@@ -220,9 +220,9 @@ Status `built`, in the gallery section Motion. Sheets are under Drawer; press fe
 | Component | Notes | Used by |
 |---|---|---|
 | ReceiptTile | Photo, name, amount; states: linked, not linked, waiting to upload, downloading, missing file, PDF | M-14, W-05 |
-| PhotoViewer | Pinch, double tap and button zoom; pan; rotate view | M-13, M-15 |
-| PhotoControls | Row of labelled 48 px buttons on navy | M-13, M-15 |
-| LinkSheet | New expense, a bill, a payment, save for later | M-13, M-15 |
+| PhotoViewer | `src`, `alt`, `rotateDeg`, `zoom`, `onZoomChange`, `onError`. Pinch and double tap zoom, a finger or the arrow keys move it. The screen has the Zoom button and uses `PHOTO_ZOOM` | M-13, M-15 |
+| PhotoControl | One labelled 48 px button on navy: `icon`, `label`, `onPress`, `disabled`. `PhotoShell` puts them in a row | M-13, M-15 |
+| LinkSheet | `apps/web/src/screens/capture/LinkSheet.tsx`. New expense, a bill, a payment, save for later. `onChoose` gets the destination | M-13, M-15 |
 
 ### Charts (`packages/ui/src/components/charts`)
 

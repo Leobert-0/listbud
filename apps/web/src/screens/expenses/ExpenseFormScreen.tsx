@@ -1,7 +1,7 @@
-import type { Expense } from "@listbud/domain";
+import type { Expense, Receipt } from "@listbud/domain";
 import { Button, ErrorNote, ListCard, Skeleton } from "@listbud/ui";
 import { useNavigate } from "@tanstack/react-router";
-import { useId } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActionBand } from "@/layout/ActionBand";
 import { DraftLine } from "@/layout/DraftLine";
@@ -10,23 +10,28 @@ import { StackShell } from "@/layout/StackShell";
 import { UnsavedChangesGuard } from "@/layout/UnsavedChangesGuard";
 import { useExpenseDetail, useExpenseHabits, useSaveExpense } from "@/lib/expenseQueries";
 import { type FormCategory, useCurrentMember } from "@/lib/queries";
+import { useReceipt } from "@/lib/receiptQueries";
 import { useAppForm } from "@/lib/useAppForm";
 import { useFormDraft, useKeepDraft } from "@/lib/useFormDraft";
 import { useGoBack } from "@/lib/useGoBack";
 import { useToday } from "@/lib/useToday";
+import { ReceiptPhoto } from "@/screens/receipts/ReceiptPhoto";
 import { ExpenseFields } from "./ExpenseFields";
 import { type ExpenseFormInput, emptyExpenseForm, expenseFormOf, expenseFormSchema } from "./expenseForm";
 
-/** M-10, for a new expense. */
-export function NewExpenseScreen() {
+/** M-10, for a new expense. `photo` is the ID of a receipt that was just taken for it. */
+export function NewExpenseScreen({ photo }: { photo: string | undefined }) {
   const { t } = useTranslation("expenses");
   const today = useToday();
   const habits = useExpenseHabits(today);
   const payer = useCurrentMember();
+  const receipt = useReceipt(photo);
   const title = t("form.titleNew");
-  if (!habits || !payer) return <Waiting title={title} />;
+  if (!habits || !payer || receipt.isLoading) return <Waiting title={title} />;
   const start = emptyExpenseForm({ today, method: habits.lastMethod, paidBy: payer.userId });
-  return <ExpenseForm title={title} original={null} start={start} categories={habits.categories} />;
+  // Somebody who comes back to this address must not take the photo away from its record.
+  const free = receipt.data?.linkedTo === null ? receipt.data : null;
+  return <ExpenseForm title={title} original={null} start={start} categories={habits.categories} photo={free} />;
 }
 
 /** M-10, for an expense that is there already. */
@@ -65,10 +70,13 @@ type Props = {
   original: Expense | null;
   start: ExpenseFormInput;
   categories: readonly FormCategory[];
+  photo?: Receipt | null;
 };
 
-function ExpenseForm({ title, original, start, categories }: Props) {
-  const { t } = useTranslation("expenses");
+function ExpenseForm({ title, original, start, categories, photo = null }: Props) {
+  const { t } = useTranslation(["expenses", "receipts"]);
+  // Kept, because after saving the receipt is not free any more and the form is still there for a moment.
+  const [receipt] = useState(photo);
   const today = useToday();
   const goBack = useGoBack();
   const navigate = useNavigate();
@@ -76,7 +84,11 @@ function ExpenseForm({ title, original, start, categories }: Props) {
   const isNew = original === null;
   const draft = useFormDraft("expense", { isNew, today });
   const id = original?.id ?? draft.id;
-  const save = useSaveExpense(original, () => void navigate({ to: "/expenses/new" }));
+  const save = useSaveExpense({
+    original,
+    photoId: receipt?.id ?? null,
+    onAddAnother: () => void navigate({ to: "/expenses/new", search: {} }),
+  });
   const form = useAppForm({ schema: expenseFormSchema(today), defaultValues: draft.values ?? start });
   const { isDirty } = form.formState;
   // A new expense needs no question before leaving, because it is kept while it is typed.
@@ -114,6 +126,11 @@ function ExpenseForm({ title, original, start, categories }: Props) {
       <form id={formId} noValidate onSubmit={submit} className="grid gap-6">
         {draft.values ? <DraftLine onStartOver={startOver} /> : null}
         <ExpenseFields form={form} categories={categories} today={today} autoFocus={isNew} />
+        {receipt ? (
+          <div className="w-32">
+            <ReceiptPhoto receipt={receipt} alt={t("receipts:review.photo")} />
+          </div>
+        ) : null}
       </form>
       <UnsavedChangesGuard when={!isNew && isDirty && !save.isSuccess} />
     </StackShell>

@@ -1,3 +1,4 @@
+import { receiptKindOf } from "@listbud/domain";
 import { newestFirst } from "../dateRange";
 import { attempt, dataOf } from "../local/attempt";
 import type { LocalTables } from "../local/localTables";
@@ -34,7 +35,7 @@ export function createLocalReceipts({ db, receipts }: LocalTables): ReceiptRepos
         db.transaction("rw", receipts.tables, async () => {
           const receipt = await receipts.find(id);
           dataOf(checkRoom(await receipts.list(), id, linkedTo));
-          return receipts.save({ ...receipt, linkedTo });
+          return receipts.save({ ...receipt, linkedTo, kind: linkedTo ? receiptKindOf(linkedTo) : receipt.kind });
         }),
       ),
     remove: (id) => attempt("[data/receipts.remove]", () => receipts.remove(id)),

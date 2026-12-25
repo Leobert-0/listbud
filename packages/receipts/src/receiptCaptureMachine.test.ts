@@ -4,7 +4,7 @@ import { createActor, waitFor } from "xstate";
 import { createCaptureMachine, type PhotoSource, type SaveRequest } from "./receiptCaptureMachine";
 
 const failure = (code: AppError["code"]): AppError => ({ code, messageKey: "errors:files.failed", context: "test" });
-const request: SaveRequest = { kind: "purchase", linkedTo: null, rotateDeg: 90 };
+const request: SaveRequest = { linkedTo: null, rotateDeg: 90 };
 
 const pick = vi.fn<(source: PhotoSource) => Promise<{ draftId: string }>>();
 const save = vi.fn<(draftId: string, request: SaveRequest) => Promise<Receipt>>();
@@ -32,7 +32,7 @@ describe("the capture machine", () => {
     const { context } = await reach("saved");
     expect(pick).toHaveBeenCalledExactlyOnceWith("camera");
     expect(save).toHaveBeenCalledExactlyOnceWith("first", request);
-    expect(context).toMatchObject({ draftId: null, error: null });
+    expect(context).toMatchObject({ draftId: null, error: null, saved: { id: "first" } });
     expect(release).toHaveBeenLastCalledWith("first");
   });
 
@@ -85,13 +85,13 @@ describe("the capture machine", () => {
 
   it("shows a photo that Android gives back after a restart", () => {
     const { actor } = start();
-    actor.send({ type: "RECEIVED", draftId: "restored" });
+    actor.send({ type: "RECEIVED", draftId: "restored", source: "gallery" });
     expect(actor.getSnapshot()).toMatchObject({ value: "reviewing", context: { draftId: "restored" } });
   });
 
   it("lets go of a file that is not a photo, and says so", () => {
     const { actor } = start();
-    actor.send({ type: "RECEIVED", draftId: "text" });
+    actor.send({ type: "RECEIVED", draftId: "text", source: "gallery" });
     actor.send({ type: "FAILED", error: failure("invalid-data") });
     expect(actor.getSnapshot()).toMatchObject({
       value: "choosing",

@@ -1,36 +1,39 @@
-import { Button, Dialog, DialogActions, DialogContent, DialogDescription, DialogTitle } from "@listbud/ui";
 import { useBlocker } from "@tanstack/react-router";
+import { type ComponentProps, useCallback } from "react";
 import { useTranslation } from "react-i18next";
+import { LeaveDialog } from "./LeaveDialog";
+
+type Props = {
+  when: boolean;
+  onLeave?: () => void;
+  /** For something else than a form. */
+  words?: ComponentProps<typeof LeaveDialog>["words"];
+};
 
 /** Goes inside a form. Turn `when` off before leaving after a save. */
-export function UnsavedChangesGuard({ when, onLeave }: { when: boolean; onLeave?: () => void }) {
+export function UnsavedChangesGuard({ when, onLeave, words }: Props) {
   const { t } = useTranslation("common");
+  const shouldBlock = useCallback(() => when, [when]);
   const { status, proceed, reset } = useBlocker({
-    shouldBlockFn: () => when,
-    enableBeforeUnload: () => when,
+    shouldBlockFn: shouldBlock,
+    enableBeforeUnload: shouldBlock,
     withResolver: true,
   });
+  const ofForm = {
+    title: t("leave.title"),
+    message: t("leave.message"),
+    keep: t("leave.keep"),
+    leave: t("leave.leave"),
+  };
   return (
-    <Dialog open={status === "blocked"} onOpenChange={(open) => !open && reset?.()}>
-      <DialogContent>
-        <DialogTitle>{t("leave.title")}</DialogTitle>
-        <DialogDescription>{t("leave.message")}</DialogDescription>
-        <DialogActions>
-          <Button variant="slate" onClick={reset}>
-            {t("leave.keep")}
-          </Button>
-          <Button
-            variant="link"
-            className="justify-self-center"
-            onClick={() => {
-              onLeave?.();
-              proceed?.();
-            }}
-          >
-            {t("leave.leave")}
-          </Button>
-        </DialogActions>
-      </DialogContent>
-    </Dialog>
+    <LeaveDialog
+      open={status === "blocked"}
+      words={words ?? ofForm}
+      onKeep={() => reset?.()}
+      onLeave={() => {
+        onLeave?.();
+        proceed?.();
+      }}
+    />
   );
 }

@@ -6,6 +6,7 @@ import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useRepositories } from "@/providers/DataProvider";
 import { queryKeys, unwrap, useFormCategories } from "./queries";
+import { useReceiptsChanged } from "./receiptQueries";
 import { useRefresh, useWithUndo } from "./useChange";
 
 /** Long enough to know a habit, short enough to follow a new one. */
@@ -62,15 +63,29 @@ export function useExpenseHabits(today: LocalDate, chosenId?: string) {
   return { categories: mostUsedFirst(categories, records), lastMethod: records[0]?.method ?? "cash" };
 }
 
-/** `original` is the expense before the change, or null for a new one. */
-export function useSaveExpense(original: Expense | null, onAddAnother: () => void) {
+type SaveOptions = {
+  /** The expense before the change, or null for a new one. */
+  original: Expense | null;
+  /** A receipt that belongs to the expense from now on. */
+  photoId: string | null;
+  onAddAnother: () => void;
+};
+
+export function useSaveExpense({ original, photoId, onAddAnother }: SaveOptions) {
   const { t } = useTranslation("expenses");
-  const { expenses } = useRepositories();
+  const { expenses, receipts } = useRepositories();
   const refresh = useRefresh(queryKeys.expenses.all);
+  const receiptsChanged = useReceiptsChanged();
   const { offerUndo } = useWithUndo(queryKeys.expenses.all);
   return useMutation({
-    mutationFn: async (input: ExpenseInput) => unwrap(await expenses.save(input)),
+    // Both can be done again after a failure, because the IDs stay the same.
+    mutationFn: async (input: ExpenseInput) => {
+      const expense = unwrap(await expenses.save(input));
+      if (photoId) unwrap(await receipts.link(photoId, { entity: "expense", id: expense.id }));
+      return expense;
+    },
     onSuccess: async () => {
+      if (photoId) await receiptsChanged();
       await refresh({ whenShown: true });
       if (original) offerUndo(t("done.saved"), () => expenses.save(original));
       else toast(t("done.saved"), { action: { label: t("done.addAnother"), onClick: onAddAnother } });
