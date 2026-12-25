@@ -17,6 +17,7 @@
     "android:run": "bun run android:sync && bun run --cwd apps/web cap run android",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "e2e": "bun run --cwd apps/web e2e",
     "lint": "biome check .",
     "format": "biome check --write .",
     "check:deps": "bun infra/scripts/check-deps.ts",

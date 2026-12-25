@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 3 (Local data and bill engine), in progress
-**Last completed:** Item 25 Screens on local data (2026-12-25)
+**Last completed:** Item 26 Offline dry run (2026-12-25)
 **In progress:** None
-**Next:** Item 26 Offline dry run
+**Next:** Item 27 Image pipeline and file store
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -48,6 +48,7 @@ Fill this in as items install packages. The planning references are in `library-
 | motion | 15.0.3 | Item 09 |
 | react-hook-form, @hookform/resolvers | _pending_ | Item 17 |
 | dexie, fake-indexeddb | 4.4.7, 6.2.9 | Item 22 |
+| @playwright/test | 1.66.1 | Item 26 |
 | xstate, @xstate/react | _pending_ | Item 28 |
 | recharts | 3.11.3 | Item 18, for the chart of M-07 |
 | supabase (CLI), @electric-sql/pglite | _pending_ | Items 43 to 45 |
@@ -93,7 +94,7 @@ Fill this in as items install packages. The planning references are in `library-
 - [x] 23 Bill cycle engine (2026-12-25, feat/23-bill-cycle)
 - [x] 24 Ledger and totals (2026-12-25, feat/24-ledger)
 - [x] 25 Screens on local data (2026-12-25, feat/25-local-screens)
-- [ ] 26 Offline dry run
+- [x] 26 Offline dry run (2026-12-25, feat/26-offline-run)
 
 ### Phase 4: Receipts
 
@@ -423,3 +424,4 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: Item 25 was walked through in Chrome on the real database, with a reload after every save: household, bill, part payment, deletes with undo, edits, expense, categories. On the emulator an expense and a draft survived a force-stop. With 4,001 expenses the undated list opens in 0.4 s; it was 2.3 s.
 - 2026-12-25: `navigator.storage.persist()` answers false in the Android WebView. See open question 15.
 - 2026-12-25: **Correction about `check:design`.** The detector opens the app with an empty profile, so every address except `/welcome`, `/sign-in` and `/dev/...` sent it to Welcome. Runs on other screens before item 25 checked Welcome only. In item 25 it scanned the real screens through `--cdp`, in a Chrome that had passed Welcome: Home, bills, bill detail, bill form, expenses, expense detail, expense form, settings, categories and sign-in. It reported three covered texts on bill detail, which are the chart's table for screen readers and not visible, and a hint about heading sizes, which DESIGN.md sets. `bun run check:design` itself still sees only Welcome.
+- 2026-12-25: Item 26: four Playwright flows pass with the network off, and found nothing to fix in the app. In a browser the very first visit still needs a connection, to fetch the app; the APK does not. The household, bill, part payment and expense were repeated on the emulator in airplane mode from a clean install, and were there after a force-stop. Not yet repeated on a real phone.
