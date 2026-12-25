@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 0 (Workspace foundation), in progress
-**Last completed:** Item 01 Monorepo scaffold (2026-12-25)
+**Last completed:** Item 02 Tooling (2026-12-25)
 **In progress:** None
-**Next:** Item 02 Tooling
+**Next:** Item 03 Web app shell (browser)
 **Blocked:** None. Open questions 1 to 3 should be answered before item 04.
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -36,7 +36,7 @@ Fill this in as items install packages. The planning references are in `library-
 |---|---|---|
 | node | 24.11.1 | 24 or newer |
 | bun | 1.4.5 | Item 01 |
-| turbo, @biomejs/biome, typescript, vitest | _pending_ | Items 01 and 02 |
+| turbo, @biomejs/biome, typescript, vitest | 2.11.17, 2.6.12, 7.1.2, 5.1.2 | Items 01 and 02 |
 | react, react-dom, vite, tailwindcss, vite-plugin-pwa | _pending_ | Item 03 |
 | @tanstack/react-router, @tanstack/react-query | _pending_ | Item 03 |
 | @capacitor/* | _pending_ | Item 04 |
@@ -59,7 +59,7 @@ Fill this in as items install packages. The planning references are in `library-
 ### Phase 0: Workspace Foundation
 
 - [x] 01 Monorepo scaffold (2026-12-25, feat/01-monorepo-scaffold)
-- [ ] 02 Tooling
+- [x] 02 Tooling (2026-12-25, feat/02-tooling)
 - [ ] 03 Web app shell (browser)
 - [ ] 04 Capacitor Android shell and device check screen
 - [ ] 05 Tokens, fonts and base styles
@@ -231,6 +231,8 @@ These were made while writing the context files. Each can still change cheaply b
 | Date | Decision | Reason | Files |
 |---|---|---|---|
 | 2026-12-25 | Bun uses the `hoisted` layout and exact versions (`bunfig.toml`) | New Bun workspaces default to `isolated`. The Android project that Capacitor generates points into `node_modules` | bunfig.toml |
+| 2026-12-25 | Biome skips Markdown, `.claude/` and `.impeccable/` | Its formatter rewrites the context files and `DESIGN.md`, which must not be edited | biome.json |
+| 2026-12-25 | `.claude/` is not committed; `.impeccable/config.json` is | The skill and its hook are installed per machine with `npx impeccable install`. The font exceptions are shared | .gitignore |
 
 ---
 
@@ -279,3 +281,5 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: What was checked while writing the context files, in a scratch project outside this repository. Money, date, repeat, status, outbox, mapper, capture machine and amount check samples were type-checked with TypeScript 7.1.2 and tested. Date tests passed in Manila, Los Angeles and Auckland time. The SQL for households, expenses, invites, receipt storage and the Ask limit ran in PGlite with stand-ins for Supabase's own schemas, with an owner, a member, a viewer and a stranger. `prepareImage()` ran in Chrome on a 12-megapixel photo: the GPS data was gone, the rotation was right, and the file was about 630 KB. The tokens and class recipes compile with Tailwind 4.3.5, and the ₱ sign was checked in the font files. A throwaway Home screen at 360 px had no findings in Impeccable's detector.
 - 2026-12-25: What was **not** checked: anything on a physical phone, a real Supabase project, and the Edge Function outline. The push, pull, upload, camera, file store and notification samples were type-checked against the real packages but not run. Items 04, 28, 37, 43 to 51 and 54 do that.
 - 2026-12-25: The repository has no remote yet, so each item is a branch merged into `dev` locally instead of a pull request. `tooling/typescript/base.json` was written in item 01, because the empty packages cannot be typechecked without it.
+- 2026-12-25: `check:deps` also fails on packages that are used but missing from a `package.json` (the hoisted layout hides them), on `@capacitor/*`, `@supabase/supabase-js` and `recharts` outside their folders, and on relative imports that leave a package. A package gets its `test` script together with its first test.
+- 2026-12-25: Impeccable 4.13.20 is installed for this project with its Claude Code hook. It checks UI files after each edit and once at the end of a session.

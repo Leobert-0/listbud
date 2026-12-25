@@ -6,28 +6,16 @@
       "cache": false
     },
     "build": {
-      "dependsOn": [
-        "^build"
-      ],
-      "outputs": [
-        "dist/**"
-      ],
-      "env": [
-        "VITE_*"
-      ]
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"],
+      "env": ["VITE_*"]
     },
     "typecheck": {
-      "dependsOn": [
-        "^typecheck"
-      ]
+      "dependsOn": ["^typecheck"]
     },
     "test": {
-      "dependsOn": [
-        "^typecheck"
-      ],
-      "outputs": [
-        "coverage/**"
-      ]
+      "dependsOn": ["^typecheck"],
+      "outputs": ["coverage/**"]
     }
   }
 }
