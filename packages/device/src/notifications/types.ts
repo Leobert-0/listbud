@@ -1,4 +1,4 @@
-import type { Result } from "@homeledger/domain";
+import type { Result } from "@listbud/domain";
 import type { Unsubscribe } from "../subscription";
 
 /** The ID must be a 32-bit integer. Use the numeric key of the reminders table. */

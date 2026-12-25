@@ -1,5 +1,5 @@
 import { Camera } from "@capacitor/camera";
-import { err, ok, type Result } from "@homeledger/domain";
+import { err, ok, type Result } from "@listbud/domain";
 import type { PickedImage } from "./types";
 
 export async function takeReceiptPhoto(): Promise<Result<PickedImage>> {

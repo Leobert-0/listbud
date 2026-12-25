@@ -1,4 +1,4 @@
-import { ok } from "@homeledger/domain";
+import { ok } from "@listbud/domain";
 import { fileError, fileMissing } from "./fileErrors";
 import type { BlobStorage, FileStore } from "./types";
 

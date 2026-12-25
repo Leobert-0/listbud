@@ -1,4 +1,4 @@
-import type { Result } from "@homeledger/domain";
+import type { Result } from "@listbud/domain";
 import type { Unsubscribe } from "../subscription";
 
 export type PickedImage = { blob: Blob };

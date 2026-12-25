@@ -1,5 +1,5 @@
 import { Network } from "@capacitor/network";
-import { err, ok, type Result } from "@homeledger/domain";
+import { err, ok, type Result } from "@listbud/domain";
 import { toUnsubscribe, type Unsubscribe } from "../subscription";
 
 /** Whether the device has a connection. It does not say that the server can be reached. */

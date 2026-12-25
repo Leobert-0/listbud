@@ -1,5 +1,5 @@
 import { App } from "@capacitor/app";
-import type { Result } from "@homeledger/domain";
+import type { Result } from "@listbud/domain";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { findWebPath, onRestoredPhoto } from "./restoredPhoto";
 import type { PickedImage } from "./types";

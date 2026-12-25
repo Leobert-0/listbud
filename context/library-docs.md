@@ -1,6 +1,6 @@
 # Library Docs
 
-How to use every library and platform API in HomeLedger correctly. Training data goes stale quickly for Capacitor, Supabase, Tailwind v4, Vite and Zod. This file records the patterns this project uses and the traps already found.
+How to use every library and platform API in ListBud correctly. Training data goes stale quickly for Capacitor, Supabase, Tailwind v4, Vite and Zod. This file records the patterns this project uses and the traps already found.
 
 ---
 
@@ -84,13 +84,13 @@ The newest versions on npm on 25 December 2026. Pin exact versions when an item 
 
 ```json
 {
-  "name": "homeledger",
+  "name": "listbud",
   "private": true,
   "packageManager": "bun@1.4.5",
   "engines": { "node": ">=24" },
   "workspaces": ["apps/*", "packages/*", "tooling/*"],
   "scripts": {
-    "dev": "turbo run dev --filter=@homeledger/web",
+    "dev": "turbo run dev --filter=@listbud/web",
     "build": "turbo run build",
     "android:sync": "bun run --cwd apps/web build:android && bun run --cwd apps/web cap sync android",
     "android:run": "bun run android:sync && bun run --cwd apps/web cap run android",
@@ -132,15 +132,15 @@ The newest versions on npm on 25 December 2026. Pin exact versions when an item 
 
 ```json
 {
-  "name": "@homeledger/ledger",
+  "name": "@listbud/ledger",
   "private": true,
   "type": "module",
   "exports": { ".": "./src/index.ts" },
   "scripts": { "typecheck": "tsc --noEmit", "test": "vitest run" },
-  "dependencies": { "@homeledger/domain": "workspace:*" },
+  "dependencies": { "@listbud/domain": "workspace:*" },
   "devDependencies": {
-    "@homeledger/tsconfig": "workspace:*",
-    "@homeledger/vitest-config": "workspace:*"
+    "@listbud/tsconfig": "workspace:*",
+    "@listbud/vitest-config": "workspace:*"
   }
 }
 ```
@@ -193,8 +193,8 @@ export default defineConfig(({ mode }) => ({
       disable: mode === "android", // the APK already contains every file
       registerType: "prompt",
       manifest: {
-        name: "HomeLedger",
-        short_name: "HomeLedger",
+        name: "ListBud",
+        short_name: "ListBud",
         display: "standalone",
         theme_color: "#1c273a",
         background_color: "#f4f6f9",
@@ -252,11 +252,11 @@ Requirements: Node 24 or newer, Android Studio 2026.1.4 or newer (it brings the 
 import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
-  appId: "com.homeledger.app",          // placeholder until the team picks the final one
-  appName: "HomeLedger",
+  appId: "com.listbud.app",          // placeholder until the team picks the final one
+  appName: "ListBud",
   webDir: "dist",
   plugins: {
-    LocalNotifications: { smallIcon: "ic_stat_homeledger", iconColor: "#1c273a" },
+    LocalNotifications: { smallIcon: "ic_stat_listbud", iconColor: "#1c273a" },
   },
 };
 
@@ -293,7 +293,7 @@ Capacitor 9 handles these in its core. The default (`SystemBars.insetsHandling: 
 ```ts
 // packages/device/src/camera/capturePhoto.ts
 import { Camera } from "@capacitor/camera";
-import { err, ok, type Result } from "@homeledger/domain";
+import { err, ok, type Result } from "@listbud/domain";
 
 export type PickedImage = { blob: Blob };
 
@@ -460,9 +460,9 @@ import type {
   StoredFile,
   SyncConflict,
   SyncStateRow,
-} from "@homeledger/domain";
+} from "@listbud/domain";
 
-export type HomeLedgerDb = Dexie & {
+export type ListBudDb = Dexie & {
   bills: EntityTable<Bill, "id">;
   billPeriods: EntityTable<BillPeriod, "id">;
   payments: EntityTable<Payment, "id">;
@@ -475,8 +475,8 @@ export type HomeLedgerDb = Dexie & {
   syncState: Table<SyncStateRow, string>;
 };
 
-export function openDb(name = "homeledger"): HomeLedgerDb {
-  const db = new Dexie(name) as HomeLedgerDb;
+export function openDb(name = "listbud"): ListBudDb {
+  const db = new Dexie(name) as ListBudDb;
   // List only the fields you query by. Everything else is stored without being indexed.
   db.version(1).stores({
     bills: "id, householdId, categoryId",
@@ -550,7 +550,7 @@ export const supabase: SupabaseClient | null =
     : null;
 ```
 
-Create the client once, in the app, and pass it to `@homeledger/sync` and to `RemoteBrain`. Generated types: `supabase gen types > packages/sync/src/database.types.ts`, then `createClient<Database>(...)`.
+Create the client once, in the app, and pass it to `@listbud/sync` and to `RemoteBrain`. Generated types: `supabase gen types > packages/sync/src/database.types.ts`, then `createClient<Database>(...)`.
 
 ### Command line (v3)
 
@@ -747,11 +747,11 @@ Docs: https://ui.shadcn.com/docs/monorepo
   "tailwind": { "config": "", "css": "src/styles/globals.css", "baseColor": "neutral", "cssVariables": true },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@homeledger/ui/primitives",
-    "ui": "@homeledger/ui/primitives",
-    "utils": "@homeledger/ui/lib/cn",
-    "hooks": "@homeledger/ui/hooks",
-    "lib": "@homeledger/ui/lib"
+    "components": "@listbud/ui/primitives",
+    "ui": "@listbud/ui/primitives",
+    "utils": "@listbud/ui/lib/cn",
+    "hooks": "@listbud/ui/hooks",
+    "lib": "@listbud/ui/lib"
   }
 }
 ```
@@ -782,7 +782,7 @@ Docs: https://motion.dev
 
 ```tsx
 import { AnimatePresence, motion } from "motion/react";
-import { transition } from "@homeledger/ui/lib/motion";
+import { transition } from "@listbud/ui/lib/motion";
 
 <AnimatePresence initial={false} mode="wait">
   <motion.span key={status} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transition.base} />
@@ -881,7 +881,7 @@ export const usePreferences = create<Preferences>()(
       setLanguage: (language) => set({ language }),
       setLargeText: (largeText) => set({ largeText }),
     }),
-    { name: "homeledger-preferences", storage: createJSONStorage(() => storage) },
+    { name: "listbud-preferences", storage: createJSONStorage(() => storage) },
   ),
 );
 ```

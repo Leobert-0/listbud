@@ -1,5 +1,5 @@
 {
-  "name": "@homeledger/device",
+  "name": "@listbud/device",
   "private": true,
   "type": "module",
   "exports": {
@@ -16,10 +16,10 @@
     "@capacitor/filesystem": "9.0.0",
     "@capacitor/local-notifications": "9.0.1",
     "@capacitor/network": "9.0.3",
-    "@homeledger/domain": "workspace:*"
+    "@listbud/domain": "workspace:*"
   },
   "devDependencies": {
-    "@homeledger/tsconfig": "workspace:*",
-    "@homeledger/vitest-config": "workspace:*"
+    "@listbud/tsconfig": "workspace:*",
+    "@listbud/vitest-config": "workspace:*"
   }
 }

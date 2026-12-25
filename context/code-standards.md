@@ -10,7 +10,7 @@ The agent works as a senior engineer on a product that holds a family's financia
 
 - **Read before writing.** Read `project-overview.md` and the relevant part of `architecture.md` before implementing anything. Read `DESIGN.md`, `ui-rules.md`, `ui-tokens.md` and `ui-registry.md` before any UI work.
 - **Scope is sacred.** Build only the feature named in the current build-plan step. No "while I'm here" refactors, no extra screens, no new dependencies without approval.
-- **UI first, with sample data.** Every screen starts complete with sample data from `@homeledger/mocks`, checked by eye in the gallery or on the device, before any logic is wired.
+- **UI first, with sample data.** Every screen starts complete with sample data from `@listbud/mocks`, checked by eye in the gallery or on the device, before any logic is wired.
 - **Every feature is testable immediately.** If a feature cannot be seen in the gallery, on a screen, or in a passing test right after implementation, it is not done.
 - **Clean over clever.** Any member of the team must be able to read any file. Prefer a long, obvious function over a short, magical one.
 - **One thing at a time.** Finish one numbered build-plan item fully, update `progress-tracker.md`, then start the next.
@@ -52,7 +52,7 @@ The agent works as a senior engineer on a product that holds a family's financia
 - No non-null assertions (`!`) except in tests.
 - Explicit parameter and return types on all exported functions.
 - `type` for object shapes and unions; `interface` only when a component's props must be extended.
-- Use string literal unions, not `enum`. Domain unions live in `@homeledger/domain` and `@homeledger/ledger`.
+- Use string literal unions, not `enum`. Domain unions live in `@listbud/domain` and `@listbud/ledger`.
 - `const` by default; `let` only when reassigned.
 - No floating promises. Every promise is awaited, returned, or explicitly `void`-ed with a comment explaining why.
 - Use `satisfies` to check object literals against types without widening (category definitions, token maps).
@@ -67,7 +67,7 @@ The agent works as a senior engineer on a product that holds a family's financia
 - No default exports for components. Exception: TanStack Router route files, which export `Route`.
 - One component per file. The file name is the component name in PascalCase.
 - Route files are thin: params, search params, and `component: SomeScreen` imported from `src/screens`.
-- Screens compose components; they do not contain styling recipes longer than a few utility classes. Repeated recipes become components in `@homeledger/ui`.
+- Screens compose components; they do not contain styling recipes longer than a few utility classes. Repeated recipes become components in `@listbud/ui`.
 - Data comes through query hooks in `apps/web/src/lib/queries.ts`; screens never call repositories directly.
 - `useEffect` is for connecting to something outside React (devices, timers, subscriptions). Never use it to work out a value from other values.
 - `today` is passed down from one provider that updates at midnight in Manila. Components never call `new Date()`.
@@ -111,9 +111,9 @@ Every component file follows this order:
 import { useTranslation } from "react-i18next";
 
 // 2. Workspace imports
-import type { BillStatus } from "@homeledger/domain";
-import { cn } from "@homeledger/ui/lib/cn";
-import { statusTokens } from "@homeledger/ui/tokens";
+import type { BillStatus } from "@listbud/domain";
+import { cn } from "@listbud/ui/lib/cn";
+import { statusTokens } from "@listbud/ui/tokens";
 
 // 3. Relative imports (same folder only)
 import { StatusIcon } from "./StatusIcon";
@@ -160,7 +160,7 @@ export function StatusBadge({ status }: Props) {
 
 ## Imports and Aliases
 
-- Cross-package imports use the package name: `@homeledger/ui`, `@homeledger/ledger`.
+- Cross-package imports use the package name: `@listbud/ui`, `@listbud/ledger`.
 - Inside the app, use the `@/` alias for `src/`: `@/screens/home/HomeScreen`.
 - Relative imports only within the same folder or package (`./recurrence`, `../db`).
 - Respect the dependency graph in `architecture.md`. `bun run check:deps` must pass.
@@ -208,7 +208,7 @@ Rules:
 
 ## Logging
 
-- Use `log`, `logWarn`, `logError` from `@homeledger/domain`. No bare `console.*` in committed code.
+- Use `log`, `logWarn`, `logError` from `@listbud/domain`. No bare `console.*` in committed code.
 - Every message starts with the context prefix: `logError("[sync/push]", error)`.
 - Never log personal data: names, amounts, shops, notes, reference numbers, emails, invite codes, questions to Ask, image content. Log IDs, counts and codes only.
 - Logs go to the console in development and to a buffer of the last 200 lines, shown in Settings › About › Debug log.
@@ -284,7 +284,7 @@ The record and its outbox entry are written together. `saveExpense()` in `archit
 
 ```ts
 // packages/sync/src/mappers/expense.ts
-import { type Expense, expenseSchema } from "@homeledger/domain";
+import { type Expense, expenseSchema } from "@listbud/domain";
 
 /** Only the fields the app may set. The server fills in rev and updated_at. */
 export function expenseToRow(expense: Expense): Record<string, unknown> {
@@ -353,7 +353,7 @@ A test maps every sample record to a row and back, and compares the two.
 
 ## Device, Image and Notification Code
 
-- All device access through `@homeledger/device`. Screens call hooks such as `useReceiptCamera()`, `useNetworkState()`, `useNotificationPermission()`.
+- All device access through `@listbud/device`. Screens call hooks such as `useReceiptCamera()`, `useNetworkState()`, `useNotificationPermission()`.
 - Every adapter has `native`, `web` and `mock` versions with the same interface and the same tests where possible.
 - Only `packages/device` and `apps/web/src/lib/supabase.ts` import from `@capacitor/*`. Preferences storage in `apps/web/src/stores` is the one other exception.
 - Files are written before the record that points to them, and removed after it.
@@ -364,7 +364,7 @@ A test maps every sample record to a row and back, and compares the two.
 
 ## State Machines (XState v5)
 
-- Machines live next to the feature they control: capture in `@homeledger/receipts`, the sync run in `@homeledger/sync`, the conversation in `@homeledger/agent`.
+- Machines live next to the feature they control: capture in `@listbud/receipts`, the sync run in `@listbud/sync`, the conversation in `@listbud/agent`.
 - Define with `setup({ types, actions, guards, actors }).createMachine(...)`. Give guards and longer actions a name.
 - Context is serialisable: IDs, not blobs or streams.
 - Every machine has a test that walks the main path and the failure paths.
@@ -398,7 +398,7 @@ A test maps every sample record to a row and back, and compares the two.
 
 ## Internationalisation
 
-- No hard-coded user-facing strings. Every string is a key in `@homeledger/i18n` with both `en` and `fil` values.
+- No hard-coded user-facing strings. Every string is a key in `@listbud/i18n` with both `en` and `fil` values.
 - Keys are typed; a missing key is a type error.
 - Interpolation for names, dates and amounts: `t("home:nextDue.overdue", { name, count })`. Never join translated pieces.
 - Plurals through i18next plural rules.
@@ -408,7 +408,7 @@ A test maps every sample record to a row and back, and compares the two.
 
 ## Ask Code
 
-- Lookups are pure reads built on `@homeledger/ledger`. A lookup never writes.
+- Lookups are pure reads built on `@listbud/ledger`. A lookup never writes.
 - The local brain is data (intents, words, templates), not a chain of `if` statements.
 - Every example question in `architecture.md` has a test in both languages.
 - Every answer passes `askAnswerSchema` and `amountsAreGrounded()` before it reaches a screen. There is no way around them.
@@ -420,7 +420,7 @@ A test maps every sample record to a row and back, and compares the two.
 
 ## Analytics Events
 
-These are the only event names. Add new names here and in `project-overview.md` before using them. Events go to the local debug log through `track()` from `@homeledger/domain`.
+These are the only event names. Add new names here and in `project-overview.md` before using them. Events go to the local debug log through `track()` from `@listbud/domain`.
 
 | Event | When | Key properties |
 |---|---|---|
@@ -444,27 +444,27 @@ Defined once, imported everywhere. Never repeat these numbers in code.
 
 | Constant | Value | Where |
 |---|---|---|
-| `DUE_SOON_DAYS` | 7 | `@homeledger/ledger` |
-| `PERIODS_AHEAD_DAYS` | 60 | `@homeledger/ledger` |
-| `DEFAULT_REMINDER_DAYS` | [3, 1, 0] | `@homeledger/ledger` |
-| `DEFAULT_REMINDER_TIME` | "09:00" | `@homeledger/ledger` |
-| `MAX_SCHEDULED_REMINDERS` | 50 | `@homeledger/ledger` |
-| `BUDGET_NEAR_LIMIT` | 0.8 | `@homeledger/ledger` |
-| `RECEIPT_MAX_EDGE_PX` | 2000 | `@homeledger/receipts` |
-| `RECEIPT_THUMB_EDGE_PX` | 320 | `@homeledger/receipts` |
-| `RECEIPT_JPEG_QUALITY` | 0.8 | `@homeledger/receipts` |
-| `RECEIPT_MAX_BYTES` | 5242880 | `@homeledger/receipts` and the bucket limit |
-| `MAX_RECEIPTS_PER_RECORD` | 5 | `@homeledger/domain` |
-| `SYNC_DEBOUNCE_MS` | 5000 | `@homeledger/sync` |
-| `SYNC_INTERVAL_MS` | 300000 | `@homeledger/sync` |
-| `SYNC_MAX_WAIT_MS` | 900000 | `@homeledger/sync` |
-| `SYNC_MAX_ATTEMPTS` | 10 | `@homeledger/sync` |
-| `PULL_PAGE_SIZE` | 500 | `@homeledger/sync` |
-| `PULL_OVERLAP_MS` | 120000 | `@homeledger/sync` |
-| `ASK_MAX_LOOKUP_ROUNDS` | 4 | `@homeledger/agent` |
-| `ASK_HISTORY_TURNS` | 10 | `@homeledger/agent` |
-| `UNDO_MS` | 5000 | `@homeledger/ui` |
-| `MIN_TOUCH_PX` | 48 | `@homeledger/ui` |
+| `DUE_SOON_DAYS` | 7 | `@listbud/ledger` |
+| `PERIODS_AHEAD_DAYS` | 60 | `@listbud/ledger` |
+| `DEFAULT_REMINDER_DAYS` | [3, 1, 0] | `@listbud/ledger` |
+| `DEFAULT_REMINDER_TIME` | "09:00" | `@listbud/ledger` |
+| `MAX_SCHEDULED_REMINDERS` | 50 | `@listbud/ledger` |
+| `BUDGET_NEAR_LIMIT` | 0.8 | `@listbud/ledger` |
+| `RECEIPT_MAX_EDGE_PX` | 2000 | `@listbud/receipts` |
+| `RECEIPT_THUMB_EDGE_PX` | 320 | `@listbud/receipts` |
+| `RECEIPT_JPEG_QUALITY` | 0.8 | `@listbud/receipts` |
+| `RECEIPT_MAX_BYTES` | 5242880 | `@listbud/receipts` and the bucket limit |
+| `MAX_RECEIPTS_PER_RECORD` | 5 | `@listbud/domain` |
+| `SYNC_DEBOUNCE_MS` | 5000 | `@listbud/sync` |
+| `SYNC_INTERVAL_MS` | 300000 | `@listbud/sync` |
+| `SYNC_MAX_WAIT_MS` | 900000 | `@listbud/sync` |
+| `SYNC_MAX_ATTEMPTS` | 10 | `@listbud/sync` |
+| `PULL_PAGE_SIZE` | 500 | `@listbud/sync` |
+| `PULL_OVERLAP_MS` | 120000 | `@listbud/sync` |
+| `ASK_MAX_LOOKUP_ROUNDS` | 4 | `@listbud/agent` |
+| `ASK_HISTORY_TURNS` | 10 | `@listbud/agent` |
+| `UNDO_MS` | 5000 | `@listbud/ui` |
+| `MIN_TOUCH_PX` | 48 | `@listbud/ui` |
 
 The daily limit of 100 model calls lives in the database function `use_ask_quota` only.
 
@@ -510,7 +510,7 @@ The daily limit of 100 model calls lives in the database function `use_ask_quota
 
 - Vitest for all TypeScript. Tests beside the file they test.
 - Required tests:
-  - Every function in `@homeledger/ledger`, and the money and date helpers.
+  - Every function in `@listbud/ledger`, and the money and date helpers.
   - Every repository, against both implementations.
   - Every sync step, including a lost reply.
   - Every table's access rules.
@@ -559,7 +559,7 @@ The daily limit of 100 model calls lives in the database function `use_ask_quota
 
 ## Dependencies
 
-Never install a package without checking: does `@homeledger/ui`, shadcn, the browser or Capacitor already do this? Approved dependencies:
+Never install a package without checking: does `@listbud/ui`, shadcn, the browser or Capacitor already do this? Approved dependencies:
 
 **App and packages**
 - `react`, `react-dom`
@@ -621,7 +621,7 @@ export const Route = createFileRoute("/_tabs/expenses/")({
 
 ```tsx
 // apps/web/src/screens/expenses/ExpensesScreen.tsx
-import { DayGroup, EmptyState, ErrorNote, ExpenseRow, SearchField } from "@homeledger/ui";
+import { DayGroup, EmptyState, ErrorNote, ExpenseRow, SearchField } from "@listbud/ui";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useExpensesByDay } from "@/lib/queries";
@@ -686,7 +686,7 @@ export function useSaveExpense() {
 ```ts
 // packages/ledger/src/billStatus.ts
 
-import { type BillStatus, type Centavos, daysBetween, type LocalDate } from "@homeledger/domain";
+import { type BillStatus, type Centavos, daysBetween, type LocalDate } from "@listbud/domain";
 
 export const DUE_SOON_DAYS = 7;
 

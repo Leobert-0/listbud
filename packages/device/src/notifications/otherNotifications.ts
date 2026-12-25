@@ -1,4 +1,4 @@
-import { err, ok } from "@homeledger/domain";
+import { err, ok } from "@listbud/domain";
 import type { NotificationAdapter, PlannedReminder } from "./types";
 
 /** A closed web page cannot show a scheduled notification, so the browser shows reminders inside the app. */

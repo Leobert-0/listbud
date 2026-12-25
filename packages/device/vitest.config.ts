@@ -1,1 +1,1 @@
-export { default } from "@homeledger/vitest-config/node";
+export { default } from "@listbud/vitest-config/node";

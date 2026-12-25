@@ -1,5 +1,5 @@
 import { LocalNotifications } from "@capacitor/local-notifications";
-import { err, ok, type Result } from "@homeledger/domain";
+import { err, ok, type Result } from "@listbud/domain";
 import { toUnsubscribe } from "../subscription";
 import type { NotificationAdapter } from "./types";
 

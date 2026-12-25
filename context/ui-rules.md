@@ -1,14 +1,14 @@
 # UI Rules
 
-Rules for building every HomeLedger screen. `DESIGN.md` (the CircleCI analysis) is the visual reference and explains the look; `ui-tokens.md` gives the exact tokens and class recipes; this file says how to put them together so every screen feels like one product. Check `ui-registry.md` before building any component.
+Rules for building every ListBud screen. `DESIGN.md` (the CircleCI analysis) is the visual reference and explains the look; `ui-tokens.md` gives the exact tokens and class recipes; this file says how to put them together so every screen feels like one product. Check `ui-registry.md` before building any component.
 
 ---
 
 ## Using DESIGN.md
 
-`DESIGN.md` describes a marketing website. HomeLedger is a working app. Take the system and leave the marketing.
+`DESIGN.md` describes a marketing website. ListBud is a working app. Take the system and leave the marketing.
 
-| Take | How it appears in HomeLedger |
+| Take | How it appears in ListBud |
 |---|---|
 | Cool canvas, white 16 px cards, no card shadows | Every screen |
 | Navy and slate panels | The most urgent bill, the sidebar, the Ask field, photo screens, toasts |
@@ -20,14 +20,14 @@ Rules for building every HomeLedger screen. `DESIGN.md` (the CircleCI analysis) 
 | Blue glow in the corner of the hero card | The most urgent bill on Home, once |
 | Four badge colours | The four bill statuses |
 
-Leave behind: CircleCI's name, logo, slogans, product illustrations and command-line snippets. HomeLedger must not look like a CircleCI product. It shares a palette and a way of using space.
+Leave behind: CircleCI's name, logo, slogans, product illustrations and command-line snippets. ListBud must not look like a CircleCI product. It shares a palette and a way of using space.
 
 ### Working with Impeccable
 
 Impeccable is a design skill for coding agents. It stops screens from drifting into the generic look that AI tools produce. Use it on every UI item when it is installed (see `AGENTS.md` for setup).
 
 1. Before the first UI edit of a session, load Impeccable's context for the file you will change. It reads `PRODUCT.md` and `DESIGN.md` from the root.
-2. HomeLedger screens are in its **Operate** mode: someone is in the middle of a task. Clear and familiar beats striking.
+2. ListBud screens are in its **Operate** mode: someone is in the middle of a task. Clear and familiar beats striking.
 3. Read its craft floor before editing. After building, look at the screen at 360, 390 and 430 px.
 4. Run `npx impeccable detect http://localhost:5173` against the running app and fix what it reports.
 5. Use `/impeccable polish` on a finished screen, `/impeccable harden` for errors and long text, and `/impeccable clarify` for copy.
@@ -46,7 +46,7 @@ If Impeccable is not installed, follow the Do Nots at the end of this file. They
 
 ## Fonts
 
-Fonts are self-hosted because the app works offline. They are imported once in `@homeledger/ui/styles` (see `ui-tokens.md`). Never import fonts in the app, and never load them from a CDN.
+Fonts are self-hosted because the app works offline. They are imported once in `@listbud/ui/styles` (see `ui-tokens.md`). Never import fonts in the app, and never load them from a CDN.
 
 | Family | Weights | Class | Use |
 |---|---|---|---|
@@ -296,7 +296,7 @@ Every list, chart and data card has all three designed.
 
 ## Copy and Language
 
-- English is the default. Filipino is complete, not partial. Every string goes through `@homeledger/i18n`.
+- English is the default. Filipino is complete, not partial. Every string goes through `@listbud/i18n`.
 - Short, plain sentences. Talk about what the person has: "your bills", not "bill entities".
 - The same thing has the same name everywhere: bill, payment, expense, receipt, household. Never "transaction", "entry" or "document" on a screen.
 - Sentence case everywhere, including buttons and titles.
@@ -329,7 +329,7 @@ Every list, chart and data card has all three designed.
 
 ## Charts
 
-- Use the wrappers in `@homeledger/ui`: `StepChart`, `TrendChart`, `CategoryBars`, `BudgetBar`. Never raw Recharts in a screen.
+- Use the wrappers in `@listbud/ui`: `StepChart`, `TrendChart`, `CategoryBars`, `BudgetBar`. Never raw Recharts in a screen.
 - **Step chart:** six months as joined columns with no gaps, square joints and 8 px outer corners. Earlier months are navy, the current month is blue. The month and the amount are written under every column.
 - The value axis starts at zero.
 - **Category bars:** one navy bar per category, longest first, with the amount and the share as text. No pie or donut charts.
@@ -360,7 +360,7 @@ Top-to-bottom composition of every screen. Use these components (names from `ui-
 
 1. Logo, 32 px high, left.
 2. `text-heading-lg`: "Know what's due, what's paid and where the money went."
-3. `text-body-lg`: "HomeLedger keeps your family's bills, expenses and receipts on your phone, even without a signal."
+3. `text-body-lg`: "ListBud keeps your family's bills, expenses and receipts on your phone, even without a signal."
 4. A real `BillRow` list with three sample bills in different statuses, not tappable, labelled "Sample data".
 5. SegmentedControl: English, Filipino.
 6. Main button "Start on this device", text button "Sign in".

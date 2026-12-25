@@ -1,5 +1,5 @@
-import { createDevice, type Device, type PickedImage } from "@homeledger/device";
-import type { Result } from "@homeledger/domain";
+import { createDevice, type Device, type PickedImage } from "@listbud/device";
+import type { Result } from "@listbud/domain";
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 import type { DeviceMode } from "@/lib/appEnv";
 

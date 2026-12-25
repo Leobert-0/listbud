@@ -1,5 +1,5 @@
 @theme static {
-  /* Remove Tailwind's defaults. Only HomeLedger tokens exist. */
+  /* Remove Tailwind's defaults. Only ListBud tokens exist. */
   --color-*: initial;
   --font-*: initial;
   --text-*: initial;

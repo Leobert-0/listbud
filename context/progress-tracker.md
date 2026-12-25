@@ -235,6 +235,7 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | `.claude/` is not committed; `.impeccable/config.json` is | The skill and its hook are installed per machine with `npx impeccable install`. The font exceptions are shared | .gitignore |
 | 2026-12-25 | Our manifest removes `SCHEDULE_EXACT_ALARM`, and every notification sets `isExactNotification: false` | The notifications plugin now adds that permission itself, and its default opens Android's alarm settings when the permission is missing | library-docs.md, architecture.md |
 | 2026-12-25 | The browser file store receives its storage from the app | `device` may not import `data`, where the database will be. Until item 22 the browser keeps files in memory only | None |
+| 2026-12-25 | The app is named ListBud, with the app ID `com.listbud.app` and packages under `@listbud/` | The user chose the name. The folder on the developer machine keeps its old name | All |
 
 ---
 
@@ -242,7 +243,7 @@ These were made while writing the context files. Each can still change cheaply b
 
 | # | Question | Owner | Needed by |
 |---|---|---|---|
-| 1 | Final app name, app ID and logo | Team | Item 01 for the name; item 65 at the latest for the app ID |
+| 1 | Logo, and a last check of the app ID `com.listbud.app` (the name ListBud is decided) | Team | Item 65 at the latest for the app ID |
 | 2 | Team members and adviser for `project-overview.md` | Team | Before any submission |
 | 3 | Which Android phones will be used for testing? At least one should be low-end | Team | Item 04 |
 | 4 | Is Dexie accepted as the local database, or does the project require SQLite? | Team, adviser | Item 22 |
@@ -289,6 +290,6 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: The web manifest has no `icons` yet, since the files do not exist. Put back the `icons` block from `library-docs.md` in item 11.
 - 2026-12-25: Without `VITE_` variables the app uses sample data, with mock devices in development and `auto` in a build. A misspelled mode stops the app at start.
 - 2026-12-25: Item 04 was checked in Chrome with mock and real browser adapters: photo, picker, cancel, file, network on and off. **Not checked:** anything on Android, including the photo that comes back after Android closes the app. The debug APK builds, and its merged manifest has no backup and no exact-alarm permission.
-- 2026-12-25: `Result` and `AppError` were added to `@homeledger/domain` in item 04, because every adapter returns them. Logging still comes in item 06, so adapters pass errors on and do not log them yet. The `errors:` keys they use need texts in item 07.
+- 2026-12-25: `Result` and `AppError` were added to `@listbud/domain` in item 04, because every adapter returns them. Logging still comes in item 06, so adapters pass errors on and do not log them yet. The `errors:` keys they use need texts in item 07.
 - 2026-12-25: The device check screen is temporary and for developers, so its text is in English only. In a build it shows only with `VITE_ENABLE_GALLERY=true`.
-- 2026-12-25: The notification icon `ic_stat_homeledger` arrives in item 11. Until then Android shows its own info icon.
+- 2026-12-25: The notification icon `ic_stat_listbud` arrives in item 11. Until then Android shows its own info icon.

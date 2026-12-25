@@ -1,22 +1,22 @@
 # AGENTS.md
 
-Instructions for any AI coding agent (and any new team member) working in the HomeLedger monorepo. Read this file first, every session.
+Instructions for any AI coding agent (and any new team member) working in the ListBud monorepo. Read this file first, every session.
 
-<!-- BEGIN:homeledger-agent-rules -->
+<!-- BEGIN:listbud-agent-rules -->
 
 ## Do Not Assume You Know This Stack
 
 Library APIs, conventions and file structures may differ from your training data. Verify the installed version from the package manifest and lockfile, read any documentation shipped with that version, and heed deprecation notices before writing code. Before dependencies are installed, treat the versions in the context files as planning references, not verified installations.
 
-HomeLedger uses React, Vite and Capacitor, not Next.js, React Native or Tauri. Do not introduce their conventions. Follow the documentation workflow under **Skills and Documentation Tools** below.
+ListBud uses React, Vite and Capacitor, not Next.js, React Native or Tauri. Do not introduce their conventions. Follow the documentation workflow under **Skills and Documentation Tools** below.
 
-<!-- END:homeledger-agent-rules -->
+<!-- END:listbud-agent-rules -->
 
 ---
 
-## What HomeLedger Is
+## What ListBud Is
 
-HomeLedger is a Household Expense and Bill Management System: a web app, also packaged as an Android APK, that helps a family record expenses, track monthly bills, keep photos of receipts and see what is due next. It has four parts:
+ListBud is a Household Expense and Bill Management System: a web app, also packaged as an Android APK, that helps a family record expenses, track monthly bills, keep photos of receipts and see what is due next. It has four parts:
 
 1. **The app**: React, Vite and TypeScript, in the browser and on Android through Capacitor.
 2. **The local store**: a database and receipt images on the device. Everything works offline.
@@ -78,9 +78,9 @@ HomeLedger is a Household Expense and Bill Management System: a web app, also pa
 ### Architecture
 - **The device comes first.** Every save goes to the local database. No screen waits for the network.
 - **Capacitor is the Android shell, not the backend.** The backend is Supabase.
-- Every native capability goes through `@homeledger/device` and has a mock adapter. The app must run in a desktop browser with `VITE_DEVICE_MODE=mock`.
-- Repositories from `@homeledger/data` are the only data access. Screens use query hooks.
-- Only `@homeledger/sync` talks to Supabase tables and storage. Follow the dependency graph in `architecture.md`.
+- Every native capability goes through `@listbud/device` and has a mock adapter. The app must run in a desktop browser with `VITE_DEVICE_MODE=mock`.
+- Repositories from `@listbud/data` are the only data access. Screens use query hooks.
+- Only `@listbud/sync` talks to Supabase tables and storage. Follow the dependency graph in `architecture.md`.
 - Row Level Security protects the data. A hidden button is not protection.
 
 ### Money and dates
@@ -102,7 +102,7 @@ HomeLedger is a Household Expense and Bill Management System: a web app, also pa
 - One mint pill per screen. The second action is slate.
 - Bill status is always an icon, a word and a colour together, through `StatusBadge`.
 - Nothing from the Do Nots in `ui-rules.md`: no card grids, no labels above headings, no side stripes, no gradient text, no sparkle icons, no donuts.
-- Every string goes through `@homeledger/i18n` in English and Filipino.
+- Every string goes through `@listbud/i18n` in English and Filipino.
 - Check `ui-registry.md` before building any component; update it after.
 
 ---
@@ -123,7 +123,7 @@ HomeLedger is a Household Expense and Bill Management System: a web app, also pa
 ## Repository Map
 
 ```
-homeledger/
+listbud/
 ├── AGENTS.md              ← you are here
 ├── DESIGN.md              ← visual reference (CircleCI analysis), not edited
 ├── PRODUCT.md             ← short summary for Impeccable
@@ -172,7 +172,7 @@ Impeccable keeps screens from looking like generic AI output. Use it on every it
 
 1. Install once, in item 02: `npx impeccable install`. Accept the design hook if your tool supports it.
 2. At the start of a UI session, let it load context for the file you will change. It reads `PRODUCT.md` and `DESIGN.md` from the root.
-3. Read its craft floor before the first edit. HomeLedger is an **Operate** surface: precision and restraint.
+3. Read its craft floor before the first edit. ListBud is an **Operate** surface: precision and restraint.
 4. After building: `bun run check:design`. Fix findings, or record an exception with a reason.
 5. Before ticking the item: `/impeccable polish` on the finished screen.
 6. Never let it replace `DESIGN.md`, pick new fonts or colours, or start a new visual direction. Those are settled.

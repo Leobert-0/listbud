@@ -1,5 +1,5 @@
 import { App } from "@capacitor/app";
-import { err } from "@homeledger/domain";
+import { err } from "@listbud/domain";
 import { toUnsubscribe, type Unsubscribe } from "../subscription";
 import { cameraError, toPickedImage } from "./capturePhoto";
 import type { CameraAdapter } from "./types";

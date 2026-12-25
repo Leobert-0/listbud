@@ -1,6 +1,6 @@
 # Architecture
 
-How HomeLedger is built: stack, monorepo layout, package boundaries, data flow, the category contract, the bill cycle engine, the receipt capture pipeline, the Ask assistant, household sharing, the data layer, sync, and the Supabase backend. Read this before creating any file, package, route or dependency.
+How ListBud is built: stack, monorepo layout, package boundaries, data flow, the category contract, the bill cycle engine, the receipt capture pipeline, the Ask assistant, household sharing, the data layer, sync, and the Supabase backend. Read this before creating any file, package, route or dependency.
 
 ---
 
@@ -23,8 +23,8 @@ How HomeLedger is built: stack, monorepo layout, package boundaries, data flow, 
 | Component primitives | **shadcn/ui** (Radix-based) | Generated into `packages/ui/src/primitives` |
 | Motion | **Motion** (`motion/react`) | Short state changes only |
 | Icons | **lucide-react** | One icon set only |
-| Forms | **react-hook-form** plus **Zod** | Zod schemas live in `@homeledger/domain` |
-| Charts | **Recharts** for lines; own component for the step chart | Through `@homeledger/ui` wrappers |
+| Forms | **react-hook-form** plus **Zod** | Zod schemas live in `@listbud/domain` |
+| Charts | **Recharts** for lines; own component for the step chart | Through `@listbud/ui` wrappers |
 | Local database | **Dexie** over IndexedDB | The same code in the browser and in the Android WebView |
 | Local files | **@capacitor/filesystem** on Android; blobs in Dexie in a browser | Behind one `FileStore` interface |
 | Backend | **Supabase** | PostgreSQL, Auth, Storage, one Edge Function |
@@ -49,7 +49,7 @@ Points that shape this architecture (details and code in `library-docs.md`):
 
 | Need | How it works | Decision |
 |---|---|---|
-| Camera and photo picker | `@capacitor/camera` opens the phone's camera app or the Android photo picker. No camera permission is needed when photos are not saved to the gallery | Use it in both the APK and the browser, behind `@homeledger/device` |
+| Camera and photo picker | `@capacitor/camera` opens the phone's camera app or the Android photo picker. No camera permission is needed when photos are not saved to the gallery | Use it in both the APK and the browser, behind `@listbud/device` |
 | Local database | IndexedDB works in the browser and in the WebView. Android can clear web storage when space runs low unless the app asks for persistent storage | Dexie, plus `navigator.storage.persist()` at first launch. Unsent changes are the priority to upload |
 | Receipt images on Android | `Directory.Data` is private to the app and removed on uninstall | Filesystem plugin, not IndexedDB, so large images stay out of web storage |
 | Notifications | `@capacitor/local-notifications` schedules them on the device. Android 13 and newer ask for permission | Inexact timing is enough. The exact-alarm permission is not requested |
@@ -57,7 +57,7 @@ Points that shape this architecture (details and code in `library-docs.md`):
 | Network state | `@capacitor/network` reports whether the device is connected, not whether Supabase can be reached | Use it to start a sync; treat request errors as the truth |
 | Accounts | Supabase Auth with email and password | Needs a custom SMTP server before real users; see `library-docs.md` |
 
-All native access goes through `@homeledger/device` adapters, so the React app does not know whether it is in a browser or an APK.
+All native access goes through `@listbud/device` adapters, so the React app does not know whether it is in a browser or an APK.
 
 ---
 
@@ -66,18 +66,18 @@ All native access goes through `@homeledger/device` adapters, so the React app d
 ```
  ┌───────────────────── Android phone (APK) or browser ─────────────────────┐
  │  apps/web: React 19 app (routes, screens)                                │
- │    ├─ @homeledger/ui        design system                                │
- │    ├─ @homeledger/ledger    bill cycles, statuses, totals, budgets       │
- │    ├─ @homeledger/receipts  image pipeline, capture machine              │
- │    ├─ @homeledger/agent     Ask: tools, local brain, answer checks       │
- │    ├─ @homeledger/device    camera, files, notifications, network        │
- │    └─ @homeledger/data      repositories                                 │
+ │    ├─ @listbud/ui        design system                                │
+ │    ├─ @listbud/ledger    bill cycles, statuses, totals, budgets       │
+ │    ├─ @listbud/receipts  image pipeline, capture machine              │
+ │    ├─ @listbud/agent     Ask: tools, local brain, answer checks       │
+ │    ├─ @listbud/device    camera, files, notifications, network        │
+ │    └─ @listbud/data      repositories                                 │
  │            │                                                             │
  │            ▼                                                             │
  │   Local store: Dexie (records, outbox) + FileStore (receipt images)      │
  │            ▲                                                             │
  │            │                                                             │
- │    @homeledger/sync         push, pull, uploads, conflicts               │
+ │    @listbud/sync         push, pull, uploads, conflicts               │
  └────────────┼─────────────────────────────────────────────────────────────┘
               │ HTTPS, only when online and signed in
  ┌────────────▼─────────────────────────────────────────────────────────────┐
@@ -94,7 +94,7 @@ Screens read and write the local store only. They never wait for the network. Un
 ## Folder Structure
 
 ```
-homeledger/
+listbud/
 ├── AGENTS.md                         # Entry point for AI coding agents
 ├── DESIGN.md                         # Visual reference (CircleCI analysis). Not edited.
 ├── PRODUCT.md                        # Short product summary for Impeccable
@@ -109,7 +109,7 @@ homeledger/
 │   ├── build-plan.md
 │   └── progress-tracker.md
 ├── apps/
-│   └── web/                          # @homeledger/web: the whole app
+│   └── web/                          # @listbud/web: the whole app
 │       ├── index.html
 │       ├── vite.config.ts
 │       ├── capacitor.config.ts
@@ -117,7 +117,7 @@ homeledger/
 │       ├── public/                   # App icons, manifest icons
 │       ├── src/
 │       │   ├── main.tsx              # React root, providers
-│       │   ├── app.css               # @import tailwind + @homeledger/ui styles, @source lines
+│       │   ├── app.css               # @import tailwind + @listbud/ui styles, @source lines
 │       │   ├── providers/            # DataProvider, DeviceProvider, SyncProvider, AskProvider
 │       │   ├── routes/               # TanStack Router file routes (see Route Tree)
 │       │   ├── screens/              # Screen components, one folder per area
@@ -140,23 +140,23 @@ homeledger/
 │           ├── e2e/                  # Playwright flows in a phone viewport
 │           └── screenshots/          # Screenshot specs
 ├── packages/
-│   ├── ui/                           # @homeledger/ui: design system
+│   ├── ui/                           # @listbud/ui: design system
 │   │   ├── src/
 │   │   │   ├── styles/               # tokens.css, shadcn.css, fonts.css, base.css, globals.css
 │   │   │   ├── primitives/           # shadcn-generated (button, dialog, drawer, select, ...)
-│   │   │   ├── components/           # HomeLedger components (see ui-registry.md)
+│   │   │   ├── components/           # ListBud components (see ui-registry.md)
 │   │   │   ├── brand/                # Logo
 │   │   │   └── lib/                  # cn(), motion constants, layout constants
 │   │   └── components.json           # shadcn config for this package
-│   ├── domain/                       # @homeledger/domain: types, Zod schemas, money, dates, IDs
-│   ├── ledger/                       # @homeledger/ledger: categories, bill cycles, status, totals, budgets, reminder plan
-│   ├── receipts/                     # @homeledger/receipts: image preparation, capture machine
-│   ├── data/                         # @homeledger/data: repositories, Dexie database, file records
-│   ├── sync/                         # @homeledger/sync: outbox runner, push, pull, uploads, conflicts
-│   ├── device/                       # @homeledger/device: native capability adapters + mocks
-│   ├── agent/                        # @homeledger/agent: Ask tools, brains, guardrails
-│   ├── i18n/                         # @homeledger/i18n: en and fil resources, typed keys
-│   └── mocks/                        # @homeledger/mocks: the sample household
+│   ├── domain/                       # @listbud/domain: types, Zod schemas, money, dates, IDs
+│   ├── ledger/                       # @listbud/ledger: categories, bill cycles, status, totals, budgets, reminder plan
+│   ├── receipts/                     # @listbud/receipts: image preparation, capture machine
+│   ├── data/                         # @listbud/data: repositories, Dexie database, file records
+│   ├── sync/                         # @listbud/sync: outbox runner, push, pull, uploads, conflicts
+│   ├── device/                       # @listbud/device: native capability adapters + mocks
+│   ├── agent/                        # @listbud/agent: Ask tools, brains, guardrails
+│   ├── i18n/                         # @listbud/i18n: en and fil resources, typed keys
+│   └── mocks/                        # @listbud/mocks: the sample household
 ├── supabase/
 │   ├── config.toml
 │   ├── migrations/                   # SQL files, never edited after they are applied
@@ -164,8 +164,8 @@ homeledger/
 │   │   └── ask/index.ts              # The only server code
 │   └── tests/                        # Access rule tests
 ├── tooling/
-│   ├── typescript/                   # @homeledger/tsconfig: base.json, react.json
-│   └── vitest/                       # @homeledger/vitest-config: shared presets
+│   ├── typescript/                   # @listbud/tsconfig: base.json, react.json
+│   └── vitest/                       # @listbud/vitest-config: shared presets
 ├── infra/
 │   └── scripts/                      # check-deps.ts
 ├── assets/
@@ -179,9 +179,9 @@ homeledger/
 
 ### Workspace naming
 
-- Every workspace package is named `@homeledger/<folder>`.
+- Every workspace package is named `@listbud/<folder>`.
 - Packages are consumed from source (TypeScript `exports` pointing at `src/index.ts`). There is no per-package build step. Vite compiles them. Only `apps/web` has build output.
-- Internal dependencies use the workspace protocol: `"@homeledger/ui": "workspace:*"`.
+- Internal dependencies use the workspace protocol: `"@listbud/ui": "workspace:*"`.
 
 ---
 
@@ -207,16 +207,16 @@ domain   ──► zod, ulid
 
 | Package | Owns | Must never |
 |---|---|---|
-| `@homeledger/domain` | Entity types, `BillStatus`, `Recurrence`, Zod schemas, `Centavos` and peso helpers, `LocalDate` helpers, IDs, `Result`, `AppError`, logging | Import React, browser APIs, or any other workspace package |
-| `@homeledger/ledger` | Category definitions, repeat rules, bill statuses, totals, budgets, comparisons, reminder planning. Pure functions only | Read the clock, the database or the network |
-| `@homeledger/receipts` | Shrinking and rotating photos, the capture machine | Decide where files are stored |
-| `@homeledger/data` | Repository interfaces, the Dexie database, the outbox writes, sample repositories | Import UI; call Supabase |
-| `@homeledger/sync` | Sending and fetching changes, uploading images, storing conflicts. The only package that imports `@supabase/supabase-js`, with one exception: `apps/web` creates the client | Change records in any way other than applying server versions |
-| `@homeledger/device` | Camera, file store, notifications, network, share, haptics; each with `native`, `web` and `mock` implementations | Contain business rules |
-| `@homeledger/agent` | Ask schemas, tools, the local brain, the remote brain client, guardrails | Write to the database. It returns drafts; the app saves them |
-| `@homeledger/ui` | Tokens, fonts, primitives, components, logo | Import data or fetch anything |
-| `@homeledger/i18n` | Translation resources and typed keys | Contain UI |
-| `@homeledger/mocks` | The sample household, generated from a seed | Be imported by anything except sample repositories, tests and the gallery |
+| `@listbud/domain` | Entity types, `BillStatus`, `Recurrence`, Zod schemas, `Centavos` and peso helpers, `LocalDate` helpers, IDs, `Result`, `AppError`, logging | Import React, browser APIs, or any other workspace package |
+| `@listbud/ledger` | Category definitions, repeat rules, bill statuses, totals, budgets, comparisons, reminder planning. Pure functions only | Read the clock, the database or the network |
+| `@listbud/receipts` | Shrinking and rotating photos, the capture machine | Decide where files are stored |
+| `@listbud/data` | Repository interfaces, the Dexie database, the outbox writes, sample repositories | Import UI; call Supabase |
+| `@listbud/sync` | Sending and fetching changes, uploading images, storing conflicts. The only package that imports `@supabase/supabase-js`, with one exception: `apps/web` creates the client | Change records in any way other than applying server versions |
+| `@listbud/device` | Camera, file store, notifications, network, share, haptics; each with `native`, `web` and `mock` implementations | Contain business rules |
+| `@listbud/agent` | Ask schemas, tools, the local brain, the remote brain client, guardrails | Write to the database. It returns drafts; the app saves them |
+| `@listbud/ui` | Tokens, fonts, primitives, components, logo | Import data or fetch anything |
+| `@listbud/i18n` | Translation resources and typed keys | Contain UI |
+| `@listbud/mocks` | The sample household, generated from a seed | Be imported by anything except sample repositories, tests and the gallery |
 
 ---
 
@@ -224,9 +224,9 @@ domain   ──► zod, ulid
 
 | Boundary | Inside | Outside | Contract |
 |---|---|---|---|
-| Screen and ledger | Screens show results | Ledger works them out | Pure functions from `@homeledger/ledger` |
-| App and data | App reads and writes through repositories | Storage technology | Repository interfaces in `@homeledger/data` |
-| App and device | App asks for a photo, a file, a reminder | Browser or Android | Interfaces in `@homeledger/device` |
+| Screen and ledger | Screens show results | Ledger works them out | Pure functions from `@listbud/ledger` |
+| App and data | App reads and writes through repositories | Storage technology | Repository interfaces in `@listbud/data` |
+| App and device | App asks for a photo, a file, a reminder | Browser or Android | Interfaces in `@listbud/device` |
 | App and Ask | App runs lookups and saves drafts | Brain decides which lookup and how to word the answer | `AskToolCall`, `AskAnswer` schemas |
 | Device and cloud | Local-first records | Supabase | Outbox, `rev`, `last_mutation_id`, `updated_at` |
 | Member and household | Rows of the person's own households | Everyone else's rows | Row Level Security |
@@ -333,12 +333,12 @@ export function detectRuntime(): Runtime {
 
 ## Category Contract
 
-Defined in `@homeledger/ledger`. Every built-in category in `project-overview.md` is one `CategoryDefinition`. Screens, forms, search, reports and Ask all read from it, so adding a category means adding one object and its translations.
+Defined in `@listbud/ledger`. Every built-in category in `project-overview.md` is one `CategoryDefinition`. Screens, forms, search, reports and Ask all read from it, so adding a category means adding one object and its translations.
 
 ```ts
 // packages/ledger/src/categories/contract.ts
-import type { Frequency } from "@homeledger/domain";
-import type { I18nKey } from "@homeledger/i18n";
+import type { Frequency } from "@listbud/domain";
+import type { I18nKey } from "@listbud/i18n";
 
 export type CategoryDefinition = {
   id: BuiltInCategoryId;               // "electricity"
@@ -385,7 +385,7 @@ A custom category is a row the household owns. It has a name, a kind and an icon
 ```ts
 // packages/ledger/src/billStatus.ts
 
-import { type BillStatus, type Centavos, daysBetween, type LocalDate } from "@homeledger/domain";
+import { type BillStatus, type Centavos, daysBetween, type LocalDate } from "@listbud/domain";
 
 export const DUE_SOON_DAYS = 7;
 
@@ -434,7 +434,7 @@ planReminders(periods, today) ──► reminders table ──► device notific
 
 ```ts
 // packages/ledger/src/recurrence.ts
-import { addDays, addMonths, type LocalDate, type Recurrence } from "@homeledger/domain";
+import { addDays, addMonths, type LocalDate, type Recurrence } from "@listbud/domain";
 
 const MONTHS_PER_STEP = { monthly: 1, quarterly: 3, yearly: 12 } as const;
 
@@ -486,7 +486,7 @@ The app never draws its own camera view. It asks the phone for a photo and works
 ```ts
 // packages/device/src/camera/capturePhoto.ts
 import { Camera } from "@capacitor/camera";
-import { err, ok, type Result } from "@homeledger/domain";
+import { err, ok, type Result } from "@listbud/domain";
 
 export type PickedImage = { blob: Blob };
 
@@ -543,12 +543,12 @@ A receipt file is never changed after it is saved. Rotating or retaking makes a 
 
 ### Capture machine
 
-`receiptCaptureMachine` in `@homeledger/receipts` runs the flow behind M-12 and M-13. A failed save returns to the review screen with the photo still there.
+`receiptCaptureMachine` in `@listbud/receipts` runs the flow behind M-12 and M-13. A failed save returns to the review screen with the photo still there.
 
 ```ts
 // packages/receipts/src/receiptCaptureMachine.ts
 import { assign, fromPromise, setup } from "xstate";
-import type { AppError } from "@homeledger/domain";
+import type { AppError } from "@listbud/domain";
 
 type CaptureContext = { draftId: string | null; error: AppError | null };
 type CaptureEvent =
@@ -645,7 +645,7 @@ PDF bills are stored as they are, up to 5 MB, with a document icon in place of a
 
 ## Money and Totals
 
-Everything in `@homeledger/ledger` that adds, compares or limits money.
+Everything in `@listbud/ledger` that adds, compares or limits money.
 
 - **Whole centavos.** Amounts are integers. ₱2,450.75 is `245075`. Decimals exist only in the text a person types and the text a screen shows.
 - **One conversion point each way.** `parsePesos()` turns typed text into centavos. `formatPesos()` turns centavos into text. Nothing else divides or multiplies by 100.
@@ -755,7 +755,7 @@ The model never sees the database. It asks for a lookup by name, the app runs it
 | `get_budget` | Budget, spent and left per category | "How much is left for eating out?" |
 | `find_expenses` | Up to 10 matching expenses | "When did we last buy cooking gas?" |
 
-All four are read-only and are built on `@homeledger/ledger`, so Ask and the screens give the same numbers.
+All four are read-only and are built on `@listbud/ledger`, so Ask and the screens give the same numbers.
 
 ### Input and output schemas
 
@@ -855,7 +855,7 @@ When a question fits two bills, Ask lists both and lets the person pick. It does
 
 ```ts
 // packages/agent/src/guardrails/amountCheck.ts
-import { parsePesos } from "@homeledger/domain";
+import { parsePesos } from "@listbud/domain";
 
 const PESO_AMOUNT = /(?:₱|PHP|Php|P)\s?\d[\d,]*(?:\.\d{1,2})?/g;
 
@@ -872,7 +872,7 @@ export function amountsAreGrounded(answer: string, allowed: ReadonlySet<number>)
 ### System prompt (draft v0 for the Edge Function)
 
 ```
-You are Ask, the question box inside HomeLedger, a household bill and expense app
+You are Ask, the question box inside ListBud, a household bill and expense app
 used by families in the Philippines.
 You answer questions about this household's own records. Today is {today} in Manila.
 Reply in {language}. If the person mixes English and Filipino, you may mix too.
@@ -891,7 +891,7 @@ Output JSON that matches the AskAnswer schema.
 
 ## Reminders
 
-- **Plan.** `planReminders()` in `@homeledger/ledger` takes unpaid periods, each bill's `reminderDays` and the current time. It returns reminders at 09:00 on the chosen days, soonest first, at most 50.
+- **Plan.** `planReminders()` in `@listbud/ledger` takes unpaid periods, each bill's `reminderDays` and the current time. It returns reminders at 09:00 on the chosen days, soonest first, at most 50.
 - **Store.** The `reminders` table has a numeric auto-increment key. That number is also the notification ID, because Android needs a 32-bit integer.
 - **Schedule.** `replaceScheduled()` cancels everything and schedules the current plan. It runs after a bill or payment changes, after a sync that changed bills, and when the app returns to the front.
 - **Wording.** "Meralco is due tomorrow. ₱2,450.75." With no amount: "Meralco is due tomorrow. Add the amount when the bill arrives." An option in Settings hides amounts from the lock screen.
@@ -965,7 +965,7 @@ Step-by-step flows for the main operations.
 
 ### Add an expense (M-10)
 
-1. `ExpenseFormScreen` renders a react-hook-form bound to `expenseInputSchema` from `@homeledger/domain`.
+1. `ExpenseFormScreen` renders a react-hook-form bound to `expenseInputSchema` from `@listbud/domain`.
 2. On submit, `useSaveExpense()` calls `repositories.expenses.save(input)`.
 3. The repository validates, adds `id` (ULID), `householdId` and `rev: 0`, then writes the expense and an outbox entry in one Dexie transaction.
 4. The mutation invalidates `queryKeys.expenses.all` and `queryKeys.ledger.all`.
@@ -974,11 +974,11 @@ Step-by-step flows for the main operations.
 
 ```ts
 // packages/data/src/expenses/saveExpense.ts
-import type { HomeLedgerDb } from "../db";
-import { type Expense, newId } from "@homeledger/domain";
+import type { ListBudDb } from "../db";
+import { type Expense, newId } from "@listbud/domain";
 
 /** The record and its outbox entry are written in one transaction, so neither can exist alone. */
-export async function saveExpense(db: HomeLedgerDb, expense: Expense): Promise<void> {
+export async function saveExpense(db: ListBudDb, expense: Expense): Promise<void> {
   await db.transaction("rw", db.expenses, db.outbox, async () => {
     const existing = await db.expenses.get(expense.id);
     await db.expenses.put(expense);
@@ -1003,7 +1003,7 @@ export async function saveExpense(db: HomeLedgerDb, expense: Expense): Promise<v
 
 ### Record a payment (M-08)
 
-1. The screen loads the period, its payments and `balance()` from `@homeledger/ledger`.
+1. The screen loads the period, its payments and `balance()` from `@listbud/ledger`.
 2. `repositories.payments.record({ billPeriodId, amount, ... })` writes the payment. If the period had no amount, the same transaction sets it to the payment's amount.
 3. Bill, ledger and reminder queries are invalidated. The status is worked out again on the next render.
 4. `refreshReminders()` plans and schedules again, which removes the paid period's reminders.
@@ -1042,7 +1042,7 @@ export async function saveExpense(db: HomeLedgerDb, expense: Expense): Promise<v
 
 ## Data Layer
 
-### Domain schemas (`@homeledger/domain`)
+### Domain schemas (`@listbud/domain`)
 
 IDs are ULIDs, created on the device, except bill period IDs, which are derived. Moments in time are ISO 8601 strings in UTC. Calendar dates such as due dates are `LocalDate` strings (`2026-12-28`) with no time and no zone.
 
@@ -1087,7 +1087,7 @@ export type Repositories = {
 };
 ```
 
-- `createSampleRepositories(seed)` builds everything from `@homeledger/mocks` in memory, with a delay of 0 to 150 ms so loading states are visible.
+- `createSampleRepositories(seed)` builds everything from `@listbud/mocks` in memory, with a delay of 0 to 150 ms so loading states are visible.
 - `createLocalRepositories(db, fileStore)` uses Dexie.
 - Every method returns `Promise<Result<T>>` (see `code-standards.md`).
 - Screens never import a repository. They use hooks from `apps/web/src/lib/queries.ts`.
@@ -1108,9 +1108,9 @@ import type {
   StoredFile,
   SyncConflict,
   SyncStateRow,
-} from "@homeledger/domain";
+} from "@listbud/domain";
 
-export type HomeLedgerDb = Dexie & {
+export type ListBudDb = Dexie & {
   bills: EntityTable<Bill, "id">;
   billPeriods: EntityTable<BillPeriod, "id">;
   payments: EntityTable<Payment, "id">;
@@ -1123,8 +1123,8 @@ export type HomeLedgerDb = Dexie & {
   syncState: Table<SyncStateRow, string>;
 };
 
-export function openDb(name = "homeledger"): HomeLedgerDb {
-  const db = new Dexie(name) as HomeLedgerDb;
+export function openDb(name = "listbud"): ListBudDb {
+  const db = new Dexie(name) as ListBudDb;
   // List only the fields you query by. Everything else is stored without being indexed.
   db.version(1).stores({
     bills: "id, householdId, categoryId",
@@ -1517,5 +1517,5 @@ Secrets: `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, set with `supabase secrets 
 - The secret key and the AI provider key never leave Supabase.
 - Ask reads and drafts. It never writes, and never shows an amount that is not in the records.
 - Category IDs and status names (`paid`, `upcoming`, `due-soon`, `overdue`) never change once data exists.
-- Every native capability goes through `@homeledger/device` and has a mock. The app runs fully in a desktop browser.
+- Every native capability goes through `@listbud/device` and has a mock. The app runs fully in a desktop browser.
 - Packages never import apps. Screens never import repositories.

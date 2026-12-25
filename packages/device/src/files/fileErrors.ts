@@ -1,4 +1,4 @@
-import { err, type Result } from "@homeledger/domain";
+import { err, type Result } from "@listbud/domain";
 
 const isQuotaError = (cause: unknown): boolean => cause instanceof Error && cause.name === "QuotaExceededError";
 

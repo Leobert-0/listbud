@@ -1,6 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 import { Directory, Filesystem } from "@capacitor/filesystem";
-import { ok } from "@homeledger/domain";
+import { ok } from "@listbud/domain";
 import { fileError, fileMissing } from "./fileErrors";
 import type { FileStore } from "./types";
 

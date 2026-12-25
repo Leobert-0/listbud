@@ -1,5 +1,5 @@
 {
-  "name": "@homeledger/vitest-config",
+  "name": "@listbud/vitest-config",
   "private": true,
   "type": "module",
   "dependencies": {

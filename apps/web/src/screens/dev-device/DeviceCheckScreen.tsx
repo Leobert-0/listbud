@@ -1,5 +1,5 @@
-import type { NetworkState, PickedImage } from "@homeledger/device";
-import type { AppError, Result } from "@homeledger/domain";
+import type { NetworkState, PickedImage } from "@listbud/device";
+import type { AppError, Result } from "@listbud/domain";
 import { useEffect, useState } from "react";
 import { useDevice, useRestoredPhoto } from "@/providers/DeviceProvider";
 import { CheckRow } from "./CheckRow";
@@ -66,7 +66,7 @@ export function DeviceCheckScreen() {
     const scheduled = await device.notifications.replaceScheduled([
       {
         id: 1,
-        title: "HomeLedger device check",
+        title: "ListBud device check",
         body: "The notification works.",
         fireAt,
         billPeriodId: "device-check",

@@ -1,4 +1,4 @@
-package com.homeledger.app;
+package com.listbud.app;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

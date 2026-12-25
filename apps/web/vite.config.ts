@@ -14,8 +14,8 @@ export default defineConfig(({ mode }) => ({
       disable: mode === "android", // the APK already contains every file
       registerType: "prompt",
       manifest: {
-        name: "HomeLedger",
-        short_name: "HomeLedger",
+        name: "ListBud",
+        short_name: "ListBud",
         display: "standalone",
         theme_color: "#1c273a",
         background_color: "#f4f6f9",

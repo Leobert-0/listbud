@@ -1,4 +1,4 @@
-import { ok } from "@homeledger/domain";
+import { ok } from "@listbud/domain";
 import { chooseReceiptPhoto, takeReceiptPhoto } from "./capturePhoto";
 import { drawSampleReceipt } from "./drawSampleReceipt";
 import { onRestoredPhoto } from "./restoredPhoto";

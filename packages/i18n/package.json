@@ -1,5 +1,5 @@
 {
-  "name": "@homeledger/i18n",
+  "name": "@listbud/i18n",
   "private": true,
   "type": "module",
   "exports": {
@@ -9,6 +9,6 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@homeledger/tsconfig": "workspace:*"
+    "@listbud/tsconfig": "workspace:*"
   }
 }

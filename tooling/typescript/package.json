@@ -1,5 +1,5 @@
 {
-  "name": "@homeledger/tsconfig",
+  "name": "@listbud/tsconfig",
   "private": true,
   "type": "module",
   "exports": {

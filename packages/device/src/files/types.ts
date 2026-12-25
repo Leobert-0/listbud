@@ -1,4 +1,4 @@
-import type { Result } from "@homeledger/domain";
+import type { Result } from "@listbud/domain";
 
 export type FileStore = {
   put(id: string, blob: Blob): Promise<Result<void>>;

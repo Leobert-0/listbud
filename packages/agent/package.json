@@ -1,5 +1,5 @@
 {
-  "name": "@homeledger/agent",
+  "name": "@listbud/agent",
   "private": true,
   "type": "module",
   "exports": {
@@ -9,10 +9,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@homeledger/domain": "workspace:*",
-    "@homeledger/ledger": "workspace:*"
+    "@listbud/domain": "workspace:*",
+    "@listbud/ledger": "workspace:*"
   },
   "devDependencies": {
-    "@homeledger/tsconfig": "workspace:*"
+    "@listbud/tsconfig": "workspace:*"
   }
 }

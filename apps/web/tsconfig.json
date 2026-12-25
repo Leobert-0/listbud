@@ -1,5 +1,5 @@
 {
-  "extends": "@homeledger/tsconfig/react.json",
+  "extends": "@listbud/tsconfig/react.json",
   "compilerOptions": { "paths": { "@/*": ["./src/*"] }, "types": ["vite/client"] },
   "include": ["src"]
 }
