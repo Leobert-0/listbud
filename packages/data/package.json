@@ -1,0 +1,19 @@
+{
+  "name": "@homeledger/data",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@homeledger/domain": "workspace:*",
+    "@homeledger/ledger": "workspace:*",
+    "@homeledger/mocks": "workspace:*"
+  },
+  "devDependencies": {
+    "@homeledger/tsconfig": "workspace:*"
+  }
+}

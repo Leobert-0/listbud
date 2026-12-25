@@ -1,0 +1,23 @@
+{
+  "name": "@homeledger/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@homeledger/agent": "workspace:*",
+    "@homeledger/data": "workspace:*",
+    "@homeledger/device": "workspace:*",
+    "@homeledger/domain": "workspace:*",
+    "@homeledger/i18n": "workspace:*",
+    "@homeledger/ledger": "workspace:*",
+    "@homeledger/mocks": "workspace:*",
+    "@homeledger/receipts": "workspace:*",
+    "@homeledger/sync": "workspace:*",
+    "@homeledger/ui": "workspace:*"
+  },
+  "devDependencies": {
+    "@homeledger/tsconfig": "workspace:*"
+  }
+}

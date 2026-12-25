@@ -1,0 +1,26 @@
+node_modules/
+dist/
+.turbo/
+coverage/
+*.tsbuildinfo
+*.log
+.DS_Store
+
+# Secrets and signing keys
+.env*
+!.env.example
+*.keystore
+*.jks
+
+# Android build output
+**/android/.gradle/
+**/android/build/
+**/android/app/build/
+**/android/local.properties
+**/android/app/src/main/assets/public/
+*.apk
+*.aab
+
+# Playwright
+test-results/
+playwright-report/
