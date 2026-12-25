@@ -9,6 +9,7 @@ import {
   expenseSchema,
   householdInputSchema,
   newId,
+  parseBackup,
   paymentInputSchema,
   receiptInputSchema,
 } from "./index";
@@ -87,4 +88,52 @@ describe("what the forms accept", () => {
   it("takes a bill period without an amount", () => {
     expect(billPeriodSchema.parse(period)).toMatchObject({ amountCentavos: null, usage: null });
   });
+});
+
+describe("parseBackup", () => {
+  const synced = { householdId: "h", rev: 0, updatedAt: "2026-12-01T00:00:00.000Z", deletedAt: null };
+  const none = {
+    bills: [],
+    billPeriods: [],
+    payments: [],
+    receipts: [],
+    customCategories: [],
+    categoryPreferences: [],
+  };
+  const budget = { id: "b", categoryId: "groceries", fromMonth: "2026-12", amountCentavos: 100, ...synced };
+  const backup = {
+    app: "listbud",
+    version: 1,
+    createdAt: "2026-12-25T00:00:00.000Z",
+    household: { id: "h", name: "Test household", currency: "PHP", createdBy: null },
+    members: [
+      { householdId: "h", userId: "u", displayName: "Ana", role: "owner", joinedAt: "2026-12-01T00:00:00.000Z" },
+    ],
+    records: { ...none, expenses: [], budgets: [budget] },
+  };
+  const reasonFor = (content: unknown) => {
+    const result = parseBackup(typeof content === "string" ? content : JSON.stringify(content));
+    return result.ok ? null : result.error.messageKey;
+  };
+
+  it("reads a good one", () => expect(reasonFor(backup)).toBeNull());
+
+  it.each([
+    ["not JSON", "a photo"],
+    ["another kind of file", { name: "package.json" }],
+    ["a part of a file", JSON.stringify(backup).slice(0, -20)],
+    ["a missing list", { ...backup, records: none }],
+    [
+      "an amount that is not whole",
+      { ...backup, records: { ...backup.records, budgets: [{ ...budget, amountCentavos: 1.5 }] } },
+    ],
+    [
+      "a record of another household",
+      { ...backup, records: { ...backup.records, budgets: [{ ...budget, householdId: "x" }] } },
+    ],
+    ["no owner", { ...backup, members: [] }],
+  ])("refuses %s", (_, content) => expect(reasonFor(content)).toBe("errors:backup.invalid"));
+
+  it("says when the app is too old for it", () =>
+    expect(reasonFor({ app: "listbud", version: 2 })).toBe("errors:backup.newer"));
 });

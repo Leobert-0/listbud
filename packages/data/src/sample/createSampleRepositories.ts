@@ -1,4 +1,5 @@
 import type { SampleSeed } from "@listbud/mocks";
+import { createSampleBackups } from "../backups/sampleRepository";
 import { createSampleBillPeriods, createSampleBills } from "../bills/sampleRepository";
 import { createSampleBudgets } from "../budgets/sampleRepository";
 import { createSampleCategories } from "../categories/sampleRepository";
@@ -27,5 +28,6 @@ export function createSampleRepositories(seed: SampleSeed, wait: () => Promise<v
     reminders: withDelay(createSampleReminders(), wait),
     conversations: withDelay(createSampleConversations(), wait),
     conflicts: withDelay(createSampleConflicts(), wait),
+    backups: withDelay(createSampleBackups(store), wait),
   };
 }

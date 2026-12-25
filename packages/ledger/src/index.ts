@@ -10,6 +10,7 @@ export { type CategoryReport, categoryReport, type MonthUsage, usageByMonth } fr
 export { type CategoryTotal, type CategoryTotals, categoryTotals, knownCategory } from "./categoryTotals";
 export { DEFAULT_REMINDER_DAYS, PERIODS_AHEAD_DAYS } from "./constants";
 export { type ExpenseDay, expenseDays } from "./expenseDays";
+export { decimalPesos, type ExportRow, exportRows, toCsv } from "./exportRows";
 export { type LedgerEntry, ledgerEntries } from "./ledgerEntries";
 export { type MonthReport, monthReport, reportMonths } from "./monthReport";
 export {

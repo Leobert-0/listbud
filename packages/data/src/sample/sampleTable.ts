@@ -11,6 +11,8 @@ export type SampleTable<T extends SyncedRecord> = {
   find(id: string): Result<T>;
   save(fields: Omit<T, SyncedKeys> & { id?: string | undefined }): Result<T>;
   remove(id: string): Result<void>;
+  /** Records that were checked already, as they are. */
+  put(records: readonly T[]): void;
 };
 
 export function createSampleTable<T extends SyncedRecord>(options: {
@@ -55,6 +57,9 @@ export function createSampleTable<T extends SyncedRecord>(options: {
       const now = new Date().toISOString();
       const removed = write({ ...found.data, updatedAt: now, deletedAt: now });
       return removed.ok ? ok(undefined) : removed;
+    },
+    put(records) {
+      for (const record of records) rows.set(record.id, record);
     },
   };
 }

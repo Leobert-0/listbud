@@ -1,4 +1,5 @@
 import type {
+  Backup,
   Bill,
   BillInput,
   BillPeriod,
@@ -139,6 +140,15 @@ export type ConflictRepository = {
   useMine(id: string): Promise<Result<void>>;
 };
 
+export type BackupRepository = {
+  /** Every record of the household, without the photos. */
+  create(now: Date): Promise<Result<Backup>>;
+  /** Only into a household without records that nobody has signed in to. */
+  canRestore(): Promise<Result<boolean>>;
+  /** The household of the backup takes the place of the empty one. All of it is written, or nothing. */
+  restore(backup: Backup): Promise<Result<void>>;
+};
+
 export type Repositories = {
   households: HouseholdRepository;
   members: MemberRepository;
@@ -152,4 +162,5 @@ export type Repositories = {
   reminders: ReminderRepository;
   conversations: ConversationRepository;
   conflicts: ConflictRepository;
+  backups: BackupRepository;
 };

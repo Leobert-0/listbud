@@ -5,6 +5,7 @@ import {
   createMockNetwork,
   createMockShare,
   createMockSystem,
+  type DocumentAdapter,
 } from "@listbud/device";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, type RouterHistory } from "@tanstack/react-router";
@@ -36,9 +37,11 @@ export function openAppWith(history: RouterHistory, { db, onCamera }: Extras = {
     choose: vi.fn<CameraAdapter["choose"]>(device.camera.choose),
     ...onCamera,
   };
+  /** Nobody chooses a file, until a test says which one. */
+  const documents = { open: vi.fn<DocumentAdapter["open"]>(async () => null) };
   const app = renderWithApp(
     <QueryClientProvider client={createQueryClient()}>
-      <DeviceProvider mode="mock" device={{ ...device, camera, system, network, share }}>
+      <DeviceProvider mode="mock" device={{ ...device, camera, documents, system, network, share }}>
         <DataProvider db={db}>
           <AppRouter history={history} />
         </DataProvider>
@@ -46,5 +49,5 @@ export function openAppWith(history: RouterHistory, { db, onCamera }: Extras = {
     </QueryClientProvider>,
   );
   const pressBack = () => act(async () => system.pressBack());
-  return { ...app, camera, system, network, share, pressBack, path: () => history.location.pathname };
+  return { ...app, camera, documents, system, network, share, pressBack, path: () => history.location.pathname };
 }

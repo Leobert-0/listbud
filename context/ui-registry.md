@@ -140,6 +140,7 @@ Status `built`.
 | CategoryRecords | `apps/web/src/screens/reports/CategoryRecords.tsx` | `entries`, `records`. The payments and expenses of a total. A tap opens one |
 | BudgetList | `apps/web/src/screens/budgets/BudgetList.tsx` | `uses`, `onPress`. The bars of a month, on Home, in Reports and in Budgets |
 | BudgetSheet | `apps/web/src/screens/budgets/BudgetSheet.tsx` | `title`, `amount`, `month`, `onSave`, `onRemove`. The limit of one budget |
+| RestoreDialog | `apps/web/src/screens/export/RestoreDialog.tsx` | `backup`, `today`, `open`, `busy`, `onCancel`, `onRestore`. What is in a backup, before it is restored |
 | SpendingSection | `apps/web/src/screens/reports/SpendingSection.tsx` | The fact as a title, the comparison and the `StepChart`. Home and Reports |
 | TrendChart | `packages/ui/src/components/charts/TrendChart.tsx` | `label`, `points` (oldest first: `id`, `label`, `value`), `unit` (`peso`, `kWh`, `m³`). Recharts loads with the first chart. The numbers are also a table for screen readers |
 | AskField | `packages/ui/src/components/ask-field/AskField.tsx` | `example`, `onPress`. It is a button |

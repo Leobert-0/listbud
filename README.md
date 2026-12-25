@@ -11,12 +11,15 @@ ListBud helps a family record what it spends, keep track of monthly bills, keep 
 - **Bills:** add, edit and end bills, repeat them, record full or part payments, and see each one as Paid, Upcoming, Due soon or Overdue.
 - **Expenses:** add, edit, search and filter, with totals by day.
 - **Receipts:** take, choose or drop a photo or a PDF, and link it to a new expense, a bill or a payment. Photos are made smaller, and their GPS position is removed.
+- **Reports:** what each month cost, by category, with the trend of a category and the usage of electricity and water.
+- **Budgets:** a monthly limit for a category or for all spending, and what is left of it.
+- **Export:** a spreadsheet (CSV) of any dates, and a backup file that can be restored into an empty household.
 - **Offline:** records and photos stay on the device.
 - **Reading settings:** larger text, less motion, English or Filipino.
 
 ## Planned
 
-- The Receipts tab, reports, budgets and reminders.
+- Reminders before a bill is due.
 - Accounts, a shared household and sync, with Supabase.
 - Ask, a chat box that answers questions about the household's own records.
 

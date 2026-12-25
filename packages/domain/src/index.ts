@@ -1,4 +1,5 @@
 export * from "./account/account";
+export * from "./backup/schema";
 export * from "./bill/schema";
 export type { BillStatus } from "./billStatus";
 export * from "./budget/schema";

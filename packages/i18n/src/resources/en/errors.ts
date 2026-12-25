@@ -58,6 +58,11 @@ export const errors = {
     pdfTooLarge: "This PDF is larger than 5 MB. Choose a smaller one, or take a photo of it.",
     notAPhoto: "This file could not be opened as a photo. Choose another one.",
   },
+  backup: {
+    invalid: "This file is not a ListBud backup, or it is damaged. Choose another one.",
+    newer: "This backup is from a newer version of ListBud. Update the app, then try again.",
+    notEmpty: "A backup can only go into an empty household. This one already has records.",
+  },
   share: {
     failed: "This could not be shared. Try again.",
   },

@@ -13,6 +13,7 @@ import { Route as TabsRouteImport } from './routes/_tabs'
 import { Route as AskRouteImport } from './routes/ask'
 import { Route as BudgetsRouteImport } from './routes/budgets'
 import { Route as CategoriesRouteImport } from './routes/categories'
+import { Route as ExportRouteImport } from './routes/export'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as TabsIndexRouteImport } from './routes/_tabs/index'
@@ -56,6 +57,11 @@ const BudgetsRoute = BudgetsRouteImport.update({
 const CategoriesRoute = CategoriesRouteImport.update({
   id: '/categories',
   path: '/categories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExportRoute = ExportRouteImport.update({
+  id: '/export',
+  path: '/export',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -189,6 +195,7 @@ export interface FileRoutesByFullPath {
   '/ask': typeof AskRoute
   '/budgets': typeof BudgetsRoute
   '/categories': typeof CategoriesRoute
+  '/export': typeof ExportRoute
   '/settings': typeof SettingsRoute
   '/sign-in': typeof SignInRoute
   '/bills/new': typeof BillsNewRoute
@@ -218,6 +225,7 @@ export interface FileRoutesByTo {
   '/ask': typeof AskRoute
   '/budgets': typeof BudgetsRoute
   '/categories': typeof CategoriesRoute
+  '/export': typeof ExportRoute
   '/settings': typeof SettingsRoute
   '/sign-in': typeof SignInRoute
   '/bills/new': typeof BillsNewRoute
@@ -250,6 +258,7 @@ export interface FileRoutesById {
   '/ask': typeof AskRoute
   '/budgets': typeof BudgetsRoute
   '/categories': typeof CategoriesRoute
+  '/export': typeof ExportRoute
   '/settings': typeof SettingsRoute
   '/sign-in': typeof SignInRoute
   '/bills/new': typeof BillsNewRoute
@@ -283,6 +292,7 @@ export interface FileRouteTypes {
     | '/ask'
     | '/budgets'
     | '/categories'
+    | '/export'
     | '/settings'
     | '/sign-in'
     | '/bills/new'
@@ -312,6 +322,7 @@ export interface FileRouteTypes {
     | '/ask'
     | '/budgets'
     | '/categories'
+    | '/export'
     | '/settings'
     | '/sign-in'
     | '/bills/new'
@@ -343,6 +354,7 @@ export interface FileRouteTypes {
     | '/ask'
     | '/budgets'
     | '/categories'
+    | '/export'
     | '/settings'
     | '/sign-in'
     | '/bills/new'
@@ -375,6 +387,7 @@ export interface RootRouteChildren {
   AskRoute: typeof AskRoute
   BudgetsRoute: typeof BudgetsRoute
   CategoriesRoute: typeof CategoriesRoute
+  ExportRoute: typeof ExportRoute
   SettingsRoute: typeof SettingsRoute
   SignInRoute: typeof SignInRoute
   BillsNewRoute: typeof BillsNewRoute
@@ -425,6 +438,13 @@ declare module '@tanstack/react-router' {
       path: '/categories'
       fullPath: '/categories'
       preLoaderRoute: typeof CategoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/export': {
+      id: '/export'
+      path: '/export'
+      fullPath: '/export'
+      preLoaderRoute: typeof ExportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -628,6 +648,7 @@ const rootRouteChildren: RootRouteChildren = {
   AskRoute: AskRoute,
   BudgetsRoute: BudgetsRoute,
   CategoriesRoute: CategoriesRoute,
+  ExportRoute: ExportRoute,
   SettingsRoute: SettingsRoute,
   SignInRoute: SignInRoute,
   BillsNewRoute: BillsNewRoute,

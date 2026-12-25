@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 3 (Local data and bill engine), in progress
-**Last completed:** Item 34 Budgets (M-18) (2026-12-25)
+**Last completed:** Item 35 Export (M-25) (2026-12-25). Phase 5 is finished
 **In progress:** None
-**Next:** Item 35 Export (M-25)
+**Next:** Item 36 Reminder planner
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -109,7 +109,7 @@ Fill this in as items install packages. The planning references are in `library-
 - [x] 32 Reports (M-16) (2026-12-25, feat/32-reports)
 - [x] 33 Category trend (M-17) (2026-12-25, feat/33-category-trend)
 - [x] 34 Budgets (M-18) (2026-12-25, feat/34-budgets)
-- [ ] 35 Export (M-25)
+- [x] 35 Export (M-25) (2026-12-25, feat/35-export)
 
 ### Phase 6: Reminders
 
@@ -329,6 +329,10 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | A budget for "Other" also counts the spending of deleted categories | The reports show that spending under "Other", and both must say the same | packages/ledger/src/budgetUse.ts |
 | 2026-12-25 | Budgets are built although question 9 is open | It is the next item of the plan. The feature is on a branch of its own, so it can be left out | feat/34-budgets |
 | 2026-12-25 | The root route loads the categories before the first screen | They came a moment after the records, and until then every category was called "Other" | apps/web/src/routes/__root.tsx |
+| 2026-12-25 | "Restore a backup" works only in a household without bills, payments, expenses, receipts, budgets or own categories, and that nobody signed in to | A restore can then never replace something that a family typed. It is checked again in the same transaction that writes | packages/data/src/backups/repository.ts |
+| 2026-12-25 | A restored household and its records keep their IDs, and count as never sent to a server | Photos that are still on the phone find their receipts again. Receipts without a photo on this phone are left out | packages/data/src/backups/restoredBackup.ts, apps/web/src/lib/useRestore.ts |
+| 2026-12-25 | On Export the kind of file comes before the dates | `ui-rules.md` has the dates first, but a backup has no dates, so they would disappear above the finger | apps/web/src/screens/export/ExportScreen.tsx |
+| 2026-12-25 | Choosing a file goes through `documents` of `@listbud/device`, with one adapter for all devices | A file input works in a browser and in the Android WebView, so no new plugin is needed | packages/device/src/documents/adapters.ts |
 
 ---
 
@@ -358,6 +362,7 @@ These were made while writing the context files. Each can still change cheaply b
 
 _List i18n keys whose Filipino value is missing or machine-drafted. Remove them once reviewed._
 
+- `settings:export`, `errors:backup` (item 35)
 - `budgets` (item 34)
 - `reports:category`, `reports:trend`, `reports:usage` (item 33)
 - `home:spending.*Over`, `home:spending.chart`, `common:month`, `reports:byCategory`, `reports:smaller`, `reports:share`, `reports:empty.month` (item 32)
@@ -384,6 +389,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 
 | Date | Phone model | Android | Item | Camera and picker | Notifications | Notes |
 |---|---|---|---|---|---|---|
+| 2026-12-25 | Emulator, 720 x 1560, 2 GB | 17 | 35 | Not tried | Not tried | CSV and backup reach the share sheet. A backup was chosen in Downloads and restored, and the photo on the phone found its receipt |
 | 2026-12-25 | Emulator, 720 x 1560, 2 GB | 17 | 31b | Camera from a bill and from a payment: take, cancel | Not tried | Back closes the sheet, and asks before a photo is given up. The typed amount is still there after the photo |
 | 2026-12-25 | Emulator, 720 x 1560, 2 GB | 17 | 30, 31 | A photo from before | Not tried | Grid, viewer, share sheet with the photo. Back closes the share sheet, then the viewer |
 | 2026-12-25 | Emulator, 720 x 1560, 2 GB | 17 | 11 to 15 | Not tried | Not tried | WebView 149. Back closes the keyboard, a sheet, then the screen, asks before leaving a changed form, and leaves the app from Welcome. App icon, light status bar icons on navy, gallery in both languages and text sizes. Longest frame gap 33 ms in two runs |
@@ -485,3 +491,6 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: Item 33 was checked in Chrome at 360, 390 and 430 px in both languages and with larger text. With 12 months, every second month has its name under the chart, so that the names fit. **Not checked:** on the emulator, because nothing in it is native.
 - 2026-12-25: The dev server does not always see a route file in a new folder. If a new route is "not found", restart it: that writes `routeTree.gen.ts` again.
 - 2026-12-25: Item 34 was checked in Chrome at 360, 390 and 430 px in both languages and with larger text. This also finishes the "Budgets" parts of Home (M-04) and Reports (M-16). **Not checked:** on the emulator, because nothing in it is native.
+- 2026-12-25: Item 35 "Done when": a CSV with ñ, ₱, a quote, two lines in a cell and a formula was opened in Excel for Windows. The letters, dates and amounts were right, and the formula stayed text. A backup was restored on the emulator through the Android file list, after its database was deleted: the total was the same, and the photo that was still on the phone was back with its receipt. The same is tested for the whole sample household. **Not checked:** Google Sheets, because that needs a Google account.
+- 2026-12-25: Excel reads a long reference number as a number, so it shows `1.23E+10` and drops zeros at the start. The CSV and the backup have the full number.
+- 2026-12-25: For item 47: the server may already know the household and the record IDs of a restored backup, when that household was signed in before. `create_household` has to handle this.
