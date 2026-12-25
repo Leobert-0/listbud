@@ -185,13 +185,13 @@ export type AppErrorCode =
   | "invalid-data"
   | "storage-full"
   | "unknown";
-export type AppError = { code: AppErrorCode; messageKey: string; cause?: unknown; context: string };
+export type AppError = { code: AppErrorCode; messageKey: ErrorKey; cause?: unknown; context: string };
 export type Result<T, E extends AppError = AppError> = { ok: true; data: T } | { ok: false; error: E };
 export const ok = <T>(data: T): Result<T> => ({ ok: true, data });
 export const err = (error: AppError): Result<never> => ({ ok: false, error });
 ```
 
-`messageKey` is an i18n key for the person. `cause` is the original error, logged and never shown. `context` looks like `"[device/camera.take]"`. An example of a function that returns a `Result` is `takeReceiptPhoto()` in `library-docs.md`.
+`messageKey` is an i18n key for the person. `ErrorKey` comes from `@listbud/i18n` with `import type`, so a key without a text is a type error. Schemas write theirs with `message("errors:name.required")`. `cause` is the original error, logged and never shown. `context` looks like `"[device/camera.take]"`. An example of a function that returns a `Result` is `takeReceiptPhoto()` in `library-docs.md`.
 
 Rules:
 
@@ -249,6 +249,7 @@ packages/i18n/src/resources/{en,fil}/expenses.ts
 import { z } from "zod";
 import { categoryIdSchema } from "../category/schema";
 import { localDateSchema } from "../dates";
+import { message } from "../message";
 import { centavosSchema } from "../money";
 import { paymentMethodSchema } from "../payment/schema";
 import { syncedFields } from "../synced";
@@ -256,7 +257,7 @@ import { syncedFields } from "../synced";
 /** What the form produces. */
 export const expenseInputSchema = z.object({
   id: z.string().optional(), // present when editing
-  amountCentavos: centavosSchema.positive({ error: "errors:amount.aboveZero" }),
+  amountCentavos: centavosSchema.positive(message("errors:amount.aboveZero")),
   categoryId: categoryIdSchema, // a built-in ID or the ULID of a custom category
   spentOn: localDateSchema,
   merchant: z.string().trim().max(80).default(""),
@@ -627,7 +628,7 @@ import { useExpensesByDay } from "@/lib/queries";
 import { ExpensesSkeleton } from "./ExpensesSkeleton";
 
 export function ExpensesScreen() {
-  const { t } = useTranslation("expenses");
+  const { t } = useTranslation(["expenses", "errors"]);
   const search = useSearch({ from: "/_tabs/expenses/" });
   const navigate = useNavigate({ from: "/expenses" });
   const days = useExpensesByDay(search);

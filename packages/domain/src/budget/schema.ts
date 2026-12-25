@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { categoryIdSchema } from "../category/schema";
 import { monthSchema } from "../dates";
+import { message } from "../message";
 import { centavosSchema } from "../money";
 import { syncedFields } from "../synced";
 
@@ -9,7 +10,7 @@ export const budgetInputSchema = z.object({
   id: z.string().optional(), // present when editing
   categoryId: categoryIdSchema.nullable(), // null for all spending together
   fromMonth: monthSchema,
-  amountCentavos: centavosSchema.positive({ error: "errors:amount.aboveZero" }),
+  amountCentavos: centavosSchema.positive(message("errors:amount.aboveZero")),
 });
 export const budgetSchema = budgetInputSchema.extend({ id: z.string(), ...syncedFields });
 

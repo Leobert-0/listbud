@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { message } from "../message";
 import { syncedFields } from "../synced";
 
 /** Never rename one of these once data exists. Their names, icons and defaults are in @listbud/ledger. */
@@ -23,7 +24,7 @@ export const builtInCategoryIdSchema = z.enum([
 export type BuiltInCategoryId = z.infer<typeof builtInCategoryIdSchema>;
 
 /** A built-in category, or the ID of a custom one. */
-const categoryRequired = { error: "errors:category.required" };
+const categoryRequired = message("errors:category.required");
 export const categoryIdSchema = z.union([builtInCategoryIdSchema, z.ulid(categoryRequired)], categoryRequired);
 
 export const categoryKindSchema = z.enum(["bill", "expense"]);
@@ -32,8 +33,8 @@ export type CategoryKind = z.infer<typeof categoryKindSchema>;
 const categoryNameSchema = z
   .string()
   .trim()
-  .min(1, { error: "errors:name.required" })
-  .max(40, { error: "errors:name.tooLong" });
+  .min(1, message("errors:name.required"))
+  .max(40, message("errors:name.tooLong"));
 
 export const customCategoryInputSchema = z.object({
   id: z.string().optional(), // present when editing

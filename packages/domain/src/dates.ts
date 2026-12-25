@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { message } from "./message";
 
 /** A calendar date with no time and no zone: "2026-12-28". Compares correctly as a string. */
 export type LocalDate = string;
@@ -29,8 +30,18 @@ export function todayInManila(now: Date): LocalDate {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(now);
 }
 
-export const localDateSchema = z.iso.date({ error: "errors:date.invalid" });
+export const localDateSchema = z.iso.date(message("errors:date.invalid"));
 
 /** A calendar month: "2026-12". */
-export const monthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, { error: "errors:month.invalid" });
+export const monthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, message("errors:month.invalid"));
 export type Month = z.infer<typeof monthSchema>;
+
+const dateFormats = {
+  en: new Intl.DateTimeFormat("en-PH", { dateStyle: "medium", timeZone: "UTC" }),
+  fil: new Intl.DateTimeFormat("fil-PH", { dateStyle: "medium", timeZone: "UTC" }),
+};
+
+/** "Dec 28, 2026" or "Dis 28, 2026". UTC on both sides, so the day never moves. */
+export function formatLocalDate(date: LocalDate, language: keyof typeof dateFormats): string {
+  return dateFormats[language].format(toUtc(date));
+}

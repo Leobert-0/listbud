@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { categoryIdSchema } from "../category/schema";
 import { localDateSchema } from "../dates";
+import { message } from "../message";
 import { centavosSchema } from "../money";
 import { syncedFields } from "../synced";
 
@@ -17,11 +18,11 @@ export type Recurrence = z.infer<typeof recurrenceSchema>;
 /** What the form produces. */
 export const billInputSchema = z.object({
   id: z.string().optional(), // present when editing
-  name: z.string().trim().min(1, { error: "errors:name.required" }).max(80, { error: "errors:name.tooLong" }),
+  name: z.string().trim().min(1, message("errors:name.required")).max(80, message("errors:name.tooLong")),
   provider: z.string().trim().max(80).nullable().default(null),
   categoryId: categoryIdSchema,
   /** Null when the amount changes every time. */
-  defaultAmountCentavos: centavosSchema.positive({ error: "errors:amount.aboveZero" }).nullable().default(null),
+  defaultAmountCentavos: centavosSchema.positive(message("errors:amount.aboveZero")).nullable().default(null),
   recurrence: recurrenceSchema,
   reminderDays: z.array(z.number().int().min(0).max(30)).default([]),
   /** A short name such as "ending 4417", never a full account number. */

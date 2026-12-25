@@ -1,4 +1,5 @@
 import { setConsoleLogging } from "@listbud/domain";
+import { initI18n } from "@listbud/i18n";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -9,6 +10,7 @@ import { DeviceProvider } from "@/providers/DeviceProvider";
 import { I18nProvider } from "@/providers/I18nProvider";
 import { QueryProvider } from "@/providers/QueryProvider";
 import { SyncProvider } from "@/providers/SyncProvider";
+import { loadPreferences } from "@/stores/preferences";
 import { routeTree } from "./routeTree.gen";
 import "./app.css";
 
@@ -22,23 +24,29 @@ declare module "@tanstack/react-router" {
   }
 }
 
-const container = document.getElementById("root");
-if (!container) throw new Error("index.html has no #root element");
+const root = document.getElementById("root");
+if (!root) throw new Error("index.html has no #root element");
 
-createRoot(container).render(
-  <StrictMode>
-    <I18nProvider>
-      <QueryProvider>
-        <DeviceProvider mode={appEnv.deviceMode}>
-          <DataProvider mode={appEnv.dataMode}>
-            <SyncProvider>
-              <AskProvider>
-                <RouterProvider router={router} />
-              </AskProvider>
-            </SyncProvider>
-          </DataProvider>
-        </DeviceProvider>
-      </QueryProvider>
-    </I18nProvider>
-  </StrictMode>,
-);
+async function start(container: HTMLElement) {
+  const { language } = await loadPreferences();
+  await initI18n(language);
+  createRoot(container).render(
+    <StrictMode>
+      <I18nProvider>
+        <QueryProvider>
+          <DeviceProvider mode={appEnv.deviceMode}>
+            <DataProvider mode={appEnv.dataMode}>
+              <SyncProvider>
+                <AskProvider>
+                  <RouterProvider router={router} />
+                </AskProvider>
+              </SyncProvider>
+            </DataProvider>
+          </DeviceProvider>
+        </QueryProvider>
+      </I18nProvider>
+    </StrictMode>,
+  );
+}
+
+void start(root);

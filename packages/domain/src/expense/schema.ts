@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { categoryIdSchema } from "../category/schema";
 import { localDateSchema } from "../dates";
+import { message } from "../message";
 import { centavosSchema } from "../money";
 import { paymentMethodSchema } from "../payment/schema";
 import { syncedFields } from "../synced";
@@ -8,7 +9,7 @@ import { syncedFields } from "../synced";
 /** What the form produces. */
 export const expenseInputSchema = z.object({
   id: z.string().optional(), // present when editing
-  amountCentavos: centavosSchema.positive({ error: "errors:amount.aboveZero" }),
+  amountCentavos: centavosSchema.positive(message("errors:amount.aboveZero")),
   categoryId: categoryIdSchema,
   spentOn: localDateSchema,
   merchant: z.string().trim().max(80).default(""),

@@ -15,6 +15,9 @@ export function HomeScreen() {
           <Link to="/dev/tokens" className="inline-flex min-h-12 items-center text-button text-ink-muted">
             Tokens
           </Link>
+          <Link to="/dev/language" className="inline-flex min-h-12 items-center text-button text-ink-muted">
+            Language
+          </Link>
         </nav>
       )}
     </main>
