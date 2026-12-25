@@ -1,4 +1,7 @@
 {
-  "extends": "@listbud/tsconfig/base.json",
+  "extends": "@listbud/tsconfig/react.json",
+  "compilerOptions": {
+    "paths": { "@listbud/ui/*": ["./src/*"] }
+  },
   "include": ["src"]
 }

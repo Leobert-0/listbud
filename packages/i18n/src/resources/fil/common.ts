@@ -1,4 +1,6 @@
 export const common = {
+  optional: "opsyonal",
+  notifications: "Mga abiso",
   action: {
     save: "I-save",
     cancel: "Kanselahin",

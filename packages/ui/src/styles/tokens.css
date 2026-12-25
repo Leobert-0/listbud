@@ -170,8 +170,14 @@
   --duration-fast: 120ms;
   --duration-base: 200ms;
   --duration-slow: 300ms;
+  --animate-spin: spin 1s linear infinite;
   --animate-shimmer: shimmer 1600ms linear infinite alternate;
 
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
   @keyframes shimmer {
     from {
       opacity: 0.5;

@@ -53,7 +53,25 @@ After building any component:
 
 ## Built Components
 
-_None yet. The first entries arrive with build-plan item 08._
+### Primitives (`packages/ui/src/primitives/`, item 08)
+
+Status `built`, each with its own section in `/dev/gallery`. The full class strings are in the files; the recipes are in `ui-tokens.md`. All of them are exported from `@listbud/ui`.
+
+| Component | File | Variants and states | Notes |
+|---|---|---|---|
+| Button | button.tsx | `primary`, `primary-on-dark`, `slate`, `slate-on-dark`, `danger`, `link`, `icon`, `icon-on-dark`; size `default`, `sm`; hover, pressed, focus, disabled, loading | `variant` is required. Icon buttons need an `aria-label`. `icon` is replaced by the loader after 300 ms. `asChild` for router links |
+| Dialog | dialog.tsx | `tone`: `default`, `danger` | `DialogTitle` and a cancel button always. A danger dialog ignores taps outside and opens with no button focused |
+| Drawer | drawer.tsx | `height`: `content` (up to three quarters of the screen), `full` | `DrawerTitle` always. Rows go in `DrawerBody`, which scrolls. Drag, tap outside or Escape closes it |
+| Input | input.tsx | Default, focus, error (`aria-invalid`), disabled, `icon` | `fieldClasses` is shared with Textarea and Select |
+| Textarea | textarea.tsx | Default, focus, error, disabled | Grows with its text |
+| Label | label.tsx | Default, `optional` (pass the translated word) | |
+| Checkbox | checkbox.tsx | Off, on, error, disabled | 24 px box, 48 px target. For forms that are saved |
+| Switch | switch.tsx | Off, on, disabled | 48 px target. Changes at once |
+| Select | select.tsx | Default, focus, error, disabled | Wide screens only; phones use `OptionSheet` |
+| Menu | dropdown-menu.tsx | Item `tone`: `default`, `danger`; disabled | Exports are named `DropdownMenu…` |
+| Tooltip | tooltip.tsx | `side` | Wide screens only; never the only source of a fact |
+| Skeleton | skeleton.tsx | `shape`: `line`, `row`, `tile`, `chart` | Hidden from screen readers; the list around it has `aria-busy` |
+| Toaster | sonner.tsx | Default, with action, `toast.success`, `toast.error` | One per app. `label` is translated. `bottom` keeps it clear of the tab bar. 5 seconds |
 
 ---
 
@@ -76,22 +94,6 @@ Every entry below has status `planned`.
 - Classes: `hl-month-wordmark`
 - Used by: M-04, M-16, W-02
 - Notes: hidden from screen readers; the month is already in the heading. Filipino uses `ene`, `peb`, `mar`, `abr`, `may`, `hun`, `hul`, `ago`, `set`, `okt`, `nob`, `dis`.
-
-### Primitives (`packages/ui/src/primitives/`, item 08)
-
-| Component | File | Variants and states |
-|---|---|---|
-| Button | button.tsx | `primary`, `primary-on-dark`, `slate`, `slate-on-dark`, `danger`, `link`, `icon`, `icon-on-dark`; default, hover, pressed, focus, disabled, loading |
-| Dialog | dialog.tsx | Default and danger; focus moves in and returns; Escape closes |
-| Drawer | drawer.tsx | Bottom sheet; half and full height; drag to close; safe-area padding |
-| Input / Textarea | input.tsx, textarea.tsx | Default, focus, error, disabled, with icon |
-| Label | label.tsx | Default, optional |
-| Checkbox / Switch | checkbox.tsx, switch.tsx | Off, on, disabled; 48 px target |
-| Select | select.tsx | Wide screens only; phones use `OptionSheet` |
-| Menu | dropdown-menu.tsx | Default, danger item |
-| Tooltip | tooltip.tsx | Wide screens only; never the only source of a fact |
-| Skeleton | skeleton.tsx | Line, row, tile, chart |
-| Toaster | sonner.tsx | Default, with action, error |
 
 ### Layout (app, item 12)
 
@@ -246,9 +248,10 @@ One set: `lucide-react`. These names were checked against version 1.96.0.
 | Use | Icon |
 |---|---|
 | Tabs | `House`, `ListChecks`, `Wallet`, `ReceiptText`, `TrendingUp` |
-| Actions | `Plus`, `ArrowRight`, `ArrowLeft`, `Camera`, `Images`, `RotateCw`, `Search`, `X`, `Share2`, `Download` |
+| Actions | `Plus`, `ArrowRight`, `ArrowLeft`, `Camera`, `Images`, `RotateCw`, `Search`, `X`, `Share2`, `Download`, `Pencil` |
 | Status | `CircleCheck`, `Calendar`, `Clock`, `TriangleAlert` |
-| State | `CloudOff`, `RefreshCw`, `ImageOff`, `Bell` |
+| State | `CloudOff`, `RefreshCw`, `ImageOff`, `Bell`, `LoaderCircle` (loading) |
+| Controls | `Check` (selected), `ChevronDown` (Select only) |
 | Places | `Settings`, `Users`, `MessageSquareText`, `ChevronRight` (Settings rows only) |
 | Bill categories | `Zap` electricity, `Droplet` water, `Wifi` internet, `Smartphone` mobile, `House` rent, `Landmark` loan, `ShieldCheck` insurance, `Repeat` subscription, `GraduationCap` tuition |
 | Expense categories | `ShoppingBasket` groceries, `Flame` cooking gas, `Utensils` eating out, `Bus` transport, `HeartPulse` health, `Wrench` home supplies, `Package` other |

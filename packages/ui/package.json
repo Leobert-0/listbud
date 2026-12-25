@@ -13,15 +13,32 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@listbud/domain": "workspace:*",
     "@fontsource-variable/inter": "5.3.2",
     "@fontsource-variable/space-grotesk": "5.3.1",
     "@fontsource/space-mono": "5.3.1",
+    "@listbud/domain": "workspace:*",
+    "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
-    "tailwind-merge": "3.7.3"
+    "lucide-react": "1.96.0",
+    "radix-ui": "1.9.1",
+    "sonner": "2.0.8",
+    "tailwind-merge": "3.7.3",
+    "vaul": "1.1.2"
   },
   "devDependencies": {
     "@listbud/tsconfig": "workspace:*",
-    "@listbud/vitest-config": "workspace:*"
+    "@listbud/vitest-config": "workspace:*",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "jsdom": "31.3.0"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "peerDependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }

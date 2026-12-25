@@ -1,4 +1,6 @@
 export const common = {
+  optional: "optional",
+  notifications: "Notifications",
   action: {
     save: "Save",
     cancel: "Cancel",

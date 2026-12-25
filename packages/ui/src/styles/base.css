@@ -33,6 +33,11 @@
     text-wrap: balance;
   }
 
+  /* Every icon has the same line weight. */
+  .lucide {
+    stroke-width: 1.75;
+  }
+
   ::selection {
     @apply bg-badge-blue text-badge-blue-ink;
   }
