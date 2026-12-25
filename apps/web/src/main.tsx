@@ -1,3 +1,4 @@
+import { setConsoleLogging } from "@listbud/domain";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -10,6 +11,8 @@ import { QueryProvider } from "@/providers/QueryProvider";
 import { SyncProvider } from "@/providers/SyncProvider";
 import { routeTree } from "./routeTree.gen";
 import "./app.css";
+
+setConsoleLogging(import.meta.env.DEV);
 
 const router = createRouter({ routeTree });
 

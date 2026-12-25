@@ -1,0 +1,36 @@
+import { z } from "zod";
+
+/** A calendar date with no time and no zone: "2026-12-28". Compares correctly as a string. */
+export type LocalDate = string;
+
+const DAY_MS = 86_400_000;
+const toUtc = (date: LocalDate): Date => new Date(`${date}T00:00:00Z`);
+const fromUtc = (date: Date): LocalDate => date.toISOString().slice(0, 10);
+
+export function addDays(date: LocalDate, days: number): LocalDate {
+  return fromUtc(new Date(toUtc(date).getTime() + days * DAY_MS));
+}
+
+/** Adds months and clamps to the last day when the target month is shorter. */
+export function addMonths(date: LocalDate, months: number): LocalDate {
+  const start = toUtc(date);
+  const target = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + months, 1));
+  const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  target.setUTCDate(Math.min(start.getUTCDate(), lastDay));
+  return fromUtc(target);
+}
+
+export function daysBetween(from: LocalDate, to: LocalDate): number {
+  return Math.round((toUtc(to).getTime() - toUtc(from).getTime()) / DAY_MS);
+}
+
+/** Today in the Philippines, whatever zone the phone or the test machine is set to. */
+export function todayInManila(now: Date): LocalDate {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(now);
+}
+
+export const localDateSchema = z.iso.date({ error: "errors:date.invalid" });
+
+/** A calendar month: "2026-12". */
+export const monthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, { error: "errors:month.invalid" });
+export type Month = z.infer<typeof monthSchema>;

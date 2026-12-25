@@ -1,10 +1,12 @@
 import { LocalNotifications } from "@capacitor/local-notifications";
-import { err, ok, type Result } from "@listbud/domain";
+import { err, logError, ok, type Result } from "@listbud/domain";
 import { toUnsubscribe } from "../subscription";
 import type { NotificationAdapter } from "./types";
 
-const failed = (cause: unknown, context: string): Result<never> =>
-  err({ code: "device-unavailable", messageKey: "errors:notifications.failed", cause, context });
+function failed(cause: unknown, context: string): Result<never> {
+  logError(context, cause);
+  return err({ code: "device-unavailable", messageKey: "errors:notifications.failed", cause, context });
+}
 
 export const nativeNotifications: NotificationAdapter = {
   async canNotify() {

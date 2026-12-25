@@ -1,0 +1,237 @@
+import { addDays, type ExpenseInput, newId, type PaymentInput, type ReceiptInput, type Result } from "@listbud/domain";
+import { beforeEach, describe, expect, it } from "vitest";
+import type { Repositories } from "./repositories";
+
+export const CONTRACT_TODAY = "2026-12-25";
+
+const expense: ExpenseInput = {
+  amountCentavos: 1284_50,
+  categoryId: "groceries",
+  spentOn: CONTRACT_TODAY,
+  merchant: "Contract Store",
+  method: "cash",
+  paidBy: null,
+  note: "",
+};
+const payment = (billPeriodId: string, amountCentavos: number): PaymentInput => ({
+  billPeriodId,
+  amountCentavos,
+  paidOn: CONTRACT_TODAY,
+  method: "gcash",
+  paidBy: null,
+  reference: null,
+  note: "",
+});
+const receipt = (): ReceiptInput => ({
+  id: newId(),
+  kind: "purchase",
+  linkedTo: null,
+  mimeType: "image/jpeg",
+  width: 900,
+  height: 1200,
+  sizeBytes: 1000,
+  capturedAt: "2026-12-25T01:00:00.000Z",
+});
+
+async function data<T>(result: Promise<Result<T>>): Promise<T> {
+  const settled = await result;
+  if (!settled.ok) throw new Error(`${settled.error.code} ${settled.error.context}`);
+  return settled.data;
+}
+async function error<T>(result: Promise<Result<T>>) {
+  const settled = await result;
+  return settled.ok ? null : { code: settled.error.code, messageKey: settled.error.messageKey };
+}
+
+/** What every set of repositories must do. `create` starts with the sample household at CONTRACT_TODAY. */
+export function describeRepositories(name: string, create: () => Promise<Repositories>): void {
+  describe(`${name} repositories`, () => {
+    let repositories: Repositories;
+    beforeEach(async () => {
+      repositories = await create();
+    });
+    const billNamed = async (billName: string) => {
+      const bill = (await data(repositories.bills.list())).find((candidate) => candidate.name === billName);
+      if (!bill) throw new Error("The sample bill is missing");
+      return bill;
+    };
+    const currentPeriod = async (billName: string) => {
+      const { id: billId } = await billNamed(billName);
+      const periods = await data(repositories.billPeriods.listByDueDate({ billId, to: addDays(CONTRACT_TODAY, 14) }));
+      const period = periods.at(-1);
+      if (!period) throw new Error("The sample period is missing");
+      return period;
+    };
+
+    describe("expenses", () => {
+      it("adds, edits and removes one", async () => {
+        const added = await data(repositories.expenses.save(expense));
+        expect(added).toMatchObject({ ...expense, rev: 0, deletedAt: null });
+        await data(repositories.expenses.save({ ...added, note: "Edited" }));
+        expect(await data(repositories.expenses.get(added.id))).toMatchObject({ id: added.id, note: "Edited" });
+
+        await data(repositories.expenses.remove(added.id));
+        expect(await error(repositories.expenses.get(added.id))).toMatchObject({ code: "not-found" });
+        expect(await data(repositories.expenses.list({ search: "contract store" }))).toEqual([]);
+      });
+
+      it("refuses a wrong one with the message for the form, and saves nothing", async () => {
+        const before = await data(repositories.expenses.list());
+        expect(await error(repositories.expenses.save({ ...expense, amountCentavos: 0 }))).toEqual({
+          code: "invalid-data",
+          messageKey: "errors:amount.aboveZero",
+        });
+        expect(await data(repositories.expenses.list())).toEqual(before);
+      });
+
+      it("filters by date, category and words, newest first", async () => {
+        const filter = { from: "2026-12-01", to: "2026-12-20", categoryId: "transport" };
+        const found = await data(repositories.expenses.list(filter));
+        expect(found.length).toBeGreaterThan(1);
+        for (const { spentOn, categoryId } of found) {
+          expect(spentOn >= filter.from && spentOn <= filter.to && categoryId === "transport").toBe(true);
+        }
+        const dates = found.map(({ spentOn }) => spentOn);
+        expect(dates).toEqual([...dates].sort().reverse());
+
+        const added = await data(repositories.expenses.save(expense));
+        expect(await data(repositories.expenses.list({ search: " CONTRACT " }))).toEqual([added]);
+      });
+    });
+
+    describe("bills", () => {
+      it("creates missing periods 60 days ahead, once", async () => {
+        const bill = await data(
+          repositories.bills.save({
+            name: "Condo dues",
+            provider: null,
+            categoryId: "rent",
+            defaultAmountCentavos: 1500_00,
+            recurrence: { frequency: "monthly", firstDueOn: "2026-12-31", lastDueOn: null },
+            reminderDays: [1],
+            accountLabel: null,
+            notes: "",
+          }),
+        );
+        await data(repositories.bills.ensurePeriods(CONTRACT_TODAY));
+        const periods = await data(repositories.billPeriods.listByDueDate({ billId: bill.id }));
+        expect(periods.map(({ id, amountCentavos }) => [id, amountCentavos])).toEqual([
+          [`${bill.id}_2026-12-31`, 1500_00],
+          [`${bill.id}_2027-01-31`, 1500_00],
+        ]);
+
+        const all = await data(repositories.billPeriods.listByDueDate());
+        await data(repositories.bills.ensurePeriods(CONTRACT_TODAY));
+        expect(await data(repositories.billPeriods.listByDueDate())).toEqual(all);
+      });
+
+      it("creates no more periods after a bill has ended, and keeps its history", async () => {
+        const { id: billId } = await billNamed("Internet");
+        const before = await data(repositories.billPeriods.listByDueDate({ billId }));
+        await data(repositories.bills.end(billId, CONTRACT_TODAY));
+        await data(repositories.bills.ensurePeriods(CONTRACT_TODAY));
+        expect(await data(repositories.billPeriods.listByDueDate({ billId }))).toEqual(before);
+      });
+    });
+
+    describe("payments", () => {
+      it("sets an amount that was not known yet", async () => {
+        const water = await currentPeriod("Water");
+        expect(water.amountCentavos).toBeNull();
+        await data(repositories.payments.record(payment(water.id, 498_10)));
+        expect((await data(repositories.billPeriods.get(water.id))).amountCentavos).toBe(498_10);
+      });
+
+      it("keeps the bill's amount when only a part is paid", async () => {
+        const electricity = await currentPeriod("Electricity");
+        const part = await data(repositories.payments.record(payment(electricity.id, 1000_00)));
+        expect(await data(repositories.billPeriods.get(electricity.id))).toEqual(electricity);
+        expect(await data(repositories.payments.listByPeriod(electricity.id))).toEqual([part]);
+        await data(repositories.payments.remove(part.id));
+        expect(await data(repositories.payments.listByPeriod(electricity.id))).toEqual([]);
+      });
+
+      it("refuses a payment for a period that does not exist, and one of zero", async () => {
+        expect(await error(repositories.payments.record(payment("missing", 100)))).toMatchObject({ code: "not-found" });
+        const water = await currentPeriod("Water");
+        expect(await error(repositories.payments.record(payment(water.id, 0)))).toMatchObject({ code: "invalid-data" });
+        expect((await data(repositories.billPeriods.get(water.id))).amountCentavos).toBeNull();
+      });
+    });
+
+    describe("receipts", () => {
+      it("finds the ones that nobody has linked, and links one", async () => {
+        const [loose, ...others] = await data(repositories.receipts.list({ linkedTo: null }));
+        if (!loose) throw new Error("The sample receipt is missing");
+        expect(others).toEqual([]);
+        const { id } = await data(repositories.expenses.save(expense));
+        const linkedTo = { entity: "expense", id } as const;
+        await data(repositories.receipts.link(loose.id, linkedTo));
+        expect((await data(repositories.receipts.list({ linkedTo }))).map((row) => row.id)).toEqual([loose.id]);
+        expect(await data(repositories.receipts.list({ linkedTo: null }))).toEqual([]);
+      });
+
+      it("takes five for one record and refuses the sixth", async () => {
+        const { id } = await data(repositories.expenses.save(expense));
+        const linkedTo = { entity: "expense", id } as const;
+        for (let count = 1; count <= 5; count += 1) {
+          await data(repositories.receipts.create({ ...receipt(), linkedTo }));
+        }
+        expect(await error(repositories.receipts.create({ ...receipt(), linkedTo }))).toMatchObject({
+          messageKey: "errors:receipts.tooMany",
+        });
+        const loose = await data(repositories.receipts.create(receipt()));
+        expect(await error(repositories.receipts.link(loose.id, linkedTo))).toMatchObject({ code: "invalid-data" });
+      });
+    });
+
+    describe("categories", () => {
+      it("merges built-in, changed and custom categories", async () => {
+        await data(repositories.categories.setPreference({ builtInId: "water", hidden: true, renamedTo: null }));
+        await data(repositories.categories.setPreference({ builtInId: "other", hidden: false, renamedTo: "Misc" }));
+        const pets = { name: "Pets", kind: "expense", icon: "package", hidden: false } as const;
+        const { id } = await data(repositories.categories.saveCustom(pets));
+        const list = await data(repositories.categories.list());
+        expect(list).toHaveLength(17);
+        expect(list.find((category) => category.id === "water")).toMatchObject({
+          hidden: true,
+          nameKey: "categories:water.name",
+        });
+        expect(list.find((category) => category.id === "other")).toMatchObject({ nameKey: null, customName: "Misc" });
+        expect(list.at(-1)).toMatchObject({ id, customName: "Pets" });
+        expect(await data(repositories.expenses.save({ ...expense, categoryId: id }))).toMatchObject({
+          categoryId: id,
+        });
+      });
+    });
+
+    describe("records on this device only", () => {
+      it("replaces all reminders at once, soonest first", async () => {
+        const reminder = (daysBefore: number, fireAt: string) => ({
+          billPeriodId: "b1_2026-12-28",
+          daysBefore,
+          fireAt,
+        });
+        const later = reminder(0, "2026-12-28T01:00:00.000Z");
+        const sooner = reminder(1, "2026-12-27T01:00:00.000Z");
+        await data(repositories.reminders.replaceAll([later, sooner]));
+        expect(await data(repositories.reminders.list())).toMatchObject([sooner, later]);
+        await data(repositories.reminders.replaceAll([]));
+        expect(await data(repositories.reminders.list())).toEqual([]);
+      });
+    });
+
+    describe("a new household", () => {
+      it("starts without anyone else's records", async () => {
+        const created = await data(repositories.households.create({ name: "Santos household", displayName: "Ana" }));
+        expect(await data(repositories.households.current())).toEqual(created);
+        expect(await data(repositories.members.list())).toMatchObject([{ displayName: "Ana", role: "owner" }]);
+        expect(await data(repositories.bills.list())).toEqual([]);
+        expect(await data(repositories.billPeriods.listByDueDate())).toEqual([]);
+        expect(await data(repositories.expenses.list())).toEqual([]);
+        expect(await data(repositories.receipts.list())).toEqual([]);
+        expect(await data(repositories.budgets.list())).toEqual([]);
+      });
+    });
+  });
+}

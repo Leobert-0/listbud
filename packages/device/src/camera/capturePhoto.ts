@@ -1,5 +1,5 @@
 import { Camera, CameraResultType, CameraSource } from "@capacitor/camera";
-import { err, ok, type Result } from "@listbud/domain";
+import { err, logError, ok, type Result } from "@listbud/domain";
 import type { PickedImage } from "./types";
 
 export async function takeReceiptPhoto(): Promise<Result<PickedImage>> {
@@ -48,5 +48,6 @@ export function cameraError(cause: unknown, context: string): Result<PickedImage
   if (code === CANCELLED_CODE || message === CANCELLED_MESSAGE) {
     return err({ code: "cancelled", messageKey: "errors:camera.cancelled", cause, context });
   }
+  logError(context, cause);
   return err({ code: "device-unavailable", messageKey: "errors:camera.unavailable", cause, context });
 }

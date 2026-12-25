@@ -226,7 +226,7 @@ packages/domain/src/expense/
 packages/data/src/expenses/
 ├── repository.ts             # ExpenseRepository on Dexie
 ├── sampleRepository.ts       # the same interface on sample data
-└── repository.test.ts        # one test file, run against both
+packages/data/src/repositoryContract.ts  # one set of tests, run against both
 packages/sync/src/mappers/
 └── expense.ts                # record <-> database row
 supabase/migrations/
@@ -247,29 +247,28 @@ packages/i18n/src/resources/{en,fil}/expenses.ts
 ```ts
 // packages/domain/src/expense/schema.ts
 import { z } from "zod";
+import { categoryIdSchema } from "../category/schema";
+import { localDateSchema } from "../dates";
 import { centavosSchema } from "../money";
-
-export const paymentMethodSchema = z.enum(["cash", "gcash", "maya", "bank", "card", "other"]);
+import { paymentMethodSchema } from "../payment/schema";
+import { syncedFields } from "../synced";
 
 /** What the form produces. */
 export const expenseInputSchema = z.object({
   id: z.string().optional(), // present when editing
   amountCentavos: centavosSchema.positive({ error: "errors:amount.aboveZero" }),
-  categoryId: z.string().min(1, { error: "errors:category.required" }),
-  spentOn: z.iso.date({ error: "errors:date.invalid" }),
+  categoryId: categoryIdSchema, // a built-in ID or the ULID of a custom category
+  spentOn: localDateSchema,
   merchant: z.string().trim().max(80).default(""),
   method: paymentMethodSchema.default("cash"),
   paidBy: z.string().nullable().default(null),
   note: z.string().trim().max(500).default(""),
 });
 
-/** What is stored. The last four fields exist on every synced record. */
+/** What is stored. syncedFields are householdId, rev, updatedAt and deletedAt. */
 export const expenseSchema = expenseInputSchema.extend({
   id: z.string(),
-  householdId: z.string(),
-  rev: z.number().int().nonnegative(), // 0 until the server has seen it
-  updatedAt: z.iso.datetime({ offset: true }),
-  deletedAt: z.iso.datetime({ offset: true }).nullable(),
+  ...syncedFields,
 });
 
 export type ExpenseInput = z.infer<typeof expenseInputSchema>;

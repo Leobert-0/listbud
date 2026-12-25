@@ -1,5 +1,5 @@
 import { Network } from "@capacitor/network";
-import { err, ok, type Result } from "@listbud/domain";
+import { err, logError, ok, type Result } from "@listbud/domain";
 import { toUnsubscribe, type Unsubscribe } from "../subscription";
 
 /** Whether the device has a connection. It does not say that the server can be reached. */
@@ -17,6 +17,7 @@ export const deviceNetwork: NetworkAdapter = {
       const { connected, connectionType } = await Network.getStatus();
       return ok({ connected, connection: connectionType });
     } catch (cause) {
+      logError("[device/network.current]", cause);
       return err({
         code: "device-unavailable",
         messageKey: "errors:network.unknown",

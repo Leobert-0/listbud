@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 0 (Workspace foundation), in progress
-**Last completed:** Item 05 Tokens, fonts and base styles (2026-12-25)
+**Last completed:** Item 06 Domain schemas and sample data (2026-12-25)
 **In progress:** None
-**Next:** Item 06 Domain schemas and sample data
+**Next:** Item 07 Internationalisation
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -41,7 +41,7 @@ Fill this in as items install packages. The planning references are in `library-
 | @tanstack/react-router, @tanstack/react-query | 1.172.1, 5.108.9 | Item 03 |
 | @capacitor/* | core, cli, android 9.2.1; camera 9.0.2; filesystem 9.0.0; local-notifications 9.0.1; network, app 9.0.3 | Item 04. The other plugins come with the items that use them |
 | Fontsource packages | inter 5.3.2, space-grotesk 5.3.1, space-mono 5.3.1 | Item 05, with clsx 2.1.1 and tailwind-merge 3.7.3 |
-| zod, ulid | _pending_ | Item 06 |
+| zod, ulid | 4.6.7, 3.0.2 | Item 06 |
 | i18next, react-i18next, zustand | _pending_ | Item 07 |
 | shadcn primitives and peers | _pending_ | Item 08 |
 | motion | _pending_ | Item 09 |
@@ -63,7 +63,7 @@ Fill this in as items install packages. The planning references are in `library-
 - [x] 03 Web app shell (browser) (2026-12-25, feat/03-web-shell)
 - [x] 04 Capacitor Android shell and device check screen (2026-12-25, feat/04-capacitor-android)
 - [x] 05 Tokens, fonts and base styles (2026-12-25, feat/05-tokens-fonts-base)
-- [ ] 06 Domain schemas and sample data
+- [x] 06 Domain schemas and sample data (2026-12-25, feat/06-domain-sample-data)
 - [ ] 07 Internationalisation
 
 ### Phase 1: Design System
@@ -238,6 +238,9 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | The app is named ListBud, with the app ID `com.listbud.app` and packages under `@listbud/` | The user chose the name. The folder on the developer machine keeps its old name | All |
 | 2026-12-25 | Photos are taken with the deprecated `getPhoto`; choosing one still uses `chooseFromGallery` | `takePhoto` in camera 9.0.2 loses the photo when Android closes the app behind the camera. Seen on the test phone, and open upstream (ionic-team/capacitor-camera issue 53) | library-docs.md, architecture.md |
 | 2026-12-25 | Space Mono also loads its `latin-ext` file | Without it, its ₱ came from a system font | ui-tokens.md |
+| 2026-12-25 | The built-in category IDs are listed in `@listbud/domain`; their names, icons and defaults stay in `@listbud/ledger` | The domain schema has to check a `categoryId` before every save, and `domain` may not import `ledger` | code-standards.md |
+| 2026-12-25 | Sample dates are counted from today, and the seed is `{ seed, today }` | With fixed dates every sample bill would be overdue within a few weeks. Screenshots pass a fixed today | None |
+| 2026-12-25 | Logs keep only an error's name and codes, never its message | A message can repeat what a person typed | None |
 
 ---
 
@@ -299,3 +302,7 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: Item 05 was compared with `DESIGN.md` by script, in Chrome with the network off and on the phone: 27 colours and 17 type styles, no differences. `display` and `quote` are left out on purpose, see ui-tokens.md.
 - 2026-12-25: `check:design` reports the 10 px `badge` size on `/dev/tokens`. Accepted there, because `DESIGN.md` sets that size. The rule stays on, so it still finds small text elsewhere. Use `badge` for decoration only.
 - 2026-12-25: The type `BillStatus` was added to `@listbud/domain` in item 05, because `tokens.ts` needs it.
+- 2026-12-25: `dueDatesUntil()` and `billPeriodId()` were added in item 06, copied from architecture.md, because the sample repositories create periods. `billStatus()`, editing a bill and the full set of date tests are still item 23.
+- 2026-12-25: `packages/data/src/repositoryContract.ts` holds the tests that every set of repositories must pass. Item 22 runs them against the local database. Undo after a delete is not in the interfaces yet (item 25).
+- 2026-12-25: Sample receipt pictures are SVG text drawn from the records. The receipt screens (items 19 and 28) have to put them in the file store in sample mode. `StoredFile` and `SyncStateRow` come with the database in item 22.
+- 2026-12-25: `I18nKey` accepts any `namespace:path` until item 07. New `errors:` keys in use: name.required, name.tooLong, category.required, amount.aboveZero, date.invalid, month.invalid, record.invalid, record.notFound, receipts.tooMany.
