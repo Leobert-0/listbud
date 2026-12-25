@@ -11,7 +11,7 @@ import {
 } from "@listbud/domain";
 import { describe, expect, it } from "vitest";
 import { balance } from "./balance";
-import { budgetsOf, budgetUse } from "./budgetUse";
+import { budgetChange, budgetsOf, budgetUse } from "./budgetUse";
 import { categoryTotals } from "./categoryTotals";
 import { type LedgerEntry, ledgerEntries } from "./ledgerEntries";
 import { monthsUpTo, monthTotals, sameDaysLastMonth } from "./monthTotals";
@@ -175,12 +175,37 @@ describe("budgets", () => {
       budget("health", { categoryId: "health", amountCentavos: 1000_00 }),
       budget("all", { categoryId: null, amountCentavos: 30_000_00 }),
     ];
-    expect(budgetUse(budgets, entries, "2026-12").map(({ budget: { id }, ...use }) => ({ id, ...use }))).toEqual([
+    expect(
+      budgetUse(budgets, entries, { month: "2026-12", categoryIds: existing }).map(({ budget: { id }, ...use }) => ({
+        id,
+        ...use,
+      })),
+    ).toEqual([
       { id: "all", spent: 20_534_78, left: 9_465_22, over: 0, state: "normal" },
       { id: "eating", spent: 640_00, left: 0, over: 40_00, state: "over" },
       { id: "groceries", spent: 5000_00, left: 0, over: 0, state: "near" },
       { id: "health", spent: 1_01, left: 998_99, over: 0, state: "normal" },
     ]);
+  });
+
+  it("counts a deleted category under other, the same as the reports do", () => {
+    const uses = budgetUse([budget("other", { categoryId: "other" })], entries, {
+      month: "2026-12",
+      categoryIds: existing,
+    });
+    expect(uses[0]?.spent).toBe(450_55);
+  });
+
+  it("changes a limit from the chosen month on, and leaves the months before alone", () => {
+    const budgets = [budget("first", {}), budget("overall", { categoryId: null, fromMonth: "2026-12" })];
+    const change = { categoryId: "groceries", amountCentavos: 7000_00 };
+    expect(budgetChange(budgets, { ...change, month: "2026-12" })).toEqual({
+      categoryId: "groceries",
+      fromMonth: "2026-12",
+      amountCentavos: 7000_00,
+    });
+    expect(budgetChange(budgets, { ...change, month: "2026-10" })).toMatchObject({ id: "first" });
+    expect(budgetChange(budgets, { ...change, categoryId: null, month: "2026-12" })).toMatchObject({ id: "overall" });
   });
 
   it.each([
@@ -192,7 +217,7 @@ describe("budgets", () => {
     const [use] = budgetUse(
       [budget("b", { amountCentavos: 100_00 })],
       [entry("groceries", spent), entry("groceries", 50_00, "2026-11-30")],
-      "2026-12",
+      { month: "2026-12", categoryIds: existing },
     );
     expect(use).toMatchObject({ spent, state });
   });

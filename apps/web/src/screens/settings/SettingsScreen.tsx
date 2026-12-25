@@ -9,17 +9,20 @@ import { ReadingSettings } from "./ReadingSettings";
 
 /** M-23. The other rows come with the screens they open. */
 export function SettingsScreen() {
-  const { t } = useTranslation("settings");
+  const { t } = useTranslation(["settings", "budgets"]);
   const navigate = useNavigate();
   const member = useCurrentMember();
   return (
     <StackShell title={t("title")}>
       <ReadingSettings />
-      {member && member.role !== "viewer" ? (
+      {member ? (
         <section className="grid gap-3">
           <SectionHeading title={t("records")} />
           <ListCard label={t("records")}>
-            <SettingRow label={t("categories.title")} onPress={() => void navigate({ to: "/categories" })} />
+            <SettingRow label={t("budgets:title")} onPress={() => void navigate({ to: "/budgets" })} />
+            {member.role === "viewer" ? null : (
+              <SettingRow label={t("categories.title")} onPress={() => void navigate({ to: "/categories" })} />
+            )}
           </ListCard>
         </section>
       ) : null}

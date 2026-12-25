@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { type CategoryIcon, CategoryTile } from "../category-tile/CategoryTile";
 import { ListCard } from "../list/ListCard";
 import { Money } from "../money/Money";
+import { Track } from "./Track";
 
 type Sum = { amount: Centavos /** Of everything, from 0 to 1. */; share: number };
 type Props = {
@@ -17,17 +18,16 @@ type Props = {
 
 const layout = "flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left";
 
-/** Where the money went. The bars compare with the largest one, and the words have the exact numbers. */
+/** Where the money went. A whole track is everything that was spent. */
 export function CategoryBars({ label, rows, smaller, onSelect }: Props) {
   const { t } = useTranslation("reports");
-  const largest = Math.max(rows[0]?.share ?? 0, smaller?.share ?? 0);
   return (
     <ListCard label={label}>
       {rows.map(({ id, category, ...sum }) => {
         const content = (
           <>
             <CategoryTile category={category} />
-            <Bar {...sum} name={category.name} largest={largest} />
+            <Bar {...sum} name={category.name} />
           </>
         );
         return (
@@ -49,14 +49,14 @@ export function CategoryBars({ label, rows, smaller, onSelect }: Props) {
       {smaller ? (
         <li className={layout}>
           <span className="size-10 shrink-0" />
-          <Bar {...smaller} name={t("smaller")} largest={largest} />
+          <Bar {...smaller} name={t("smaller")} />
         </li>
       ) : null}
     </ListCard>
   );
 }
 
-function Bar({ name, amount, share, largest }: Sum & { name: ReactNode; largest: number }) {
+function Bar({ name, amount, share }: Sum & { name: ReactNode }) {
   const { t } = useTranslation("reports");
   const percent = Math.round(share * 100);
   return (
@@ -69,12 +69,7 @@ function Bar({ name, amount, share, largest }: Sum & { name: ReactNode; largest:
       </span>
       {/* The words have one width in every row, or the bars could not be compared. */}
       <span className="flex items-center gap-3">
-        <span aria-hidden className="flex-1">
-          <span
-            className="block h-2 min-w-0.5 bg-navy"
-            style={{ width: `${largest ? (share / largest) * 100 : 0}%` }}
-          />
-        </span>
+        <Track share={share} />
         <span className="w-20 shrink-0 text-right text-caption text-mute tabular">
           {percent === 0 ? t("share.small") : t("share.percent", { percent })}
         </span>

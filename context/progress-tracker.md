@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 3 (Local data and bill engine), in progress
-**Last completed:** Item 33 Category trend (M-17) (2026-12-25)
+**Last completed:** Item 34 Budgets (M-18) (2026-12-25)
 **In progress:** None
-**Next:** Item 34 Budgets (M-18)
+**Next:** Item 35 Export (M-25)
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -108,7 +108,7 @@ Fill this in as items install packages. The planning references are in `library-
 
 - [x] 32 Reports (M-16) (2026-12-25, feat/32-reports)
 - [x] 33 Category trend (M-17) (2026-12-25, feat/33-category-trend)
-- [ ] 34 Budgets (M-18)
+- [x] 34 Budgets (M-18) (2026-12-25, feat/34-budgets)
 - [ ] 35 Export (M-25)
 
 ### Phase 6: Reminders
@@ -318,12 +318,17 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | "Receipts" of a bill also shows the proofs of its payments, after the paper bill | People look for both on the bill. The limit of five counts only the photos of the bill itself | apps/web/src/screens/bills/BillReceipts.tsx |
 | 2026-12-25 | A month that is over is compared with the whole month before it | The rules only cover the month in progress. All its days are over, so all days of both months count | packages/ledger/src/monthReport.ts |
 | 2026-12-25 | The chart keeps the latest six months while one of them is chosen, and its blue column is the chosen month | The columns would move away under the finger that tapped them | packages/ledger/src/monthReport.ts |
-| 2026-12-25 | A category bar is measured against the largest category, and the words say the share of the total | With many categories, bars measured against the total are too short to compare | packages/ui/src/components/charts/CategoryBars.tsx |
+| 2026-12-25 | A category bar fills its track by its share of the month | `ui-tokens.md` puts the bar on a track, and a full track beside "33%" would say the wrong thing. This corrects item 32, where the largest bar was always full | packages/ui/src/components/charts/CategoryBars.tsx |
 | 2026-12-25 | Choosing a month works like a filter: back leaves Reports, and the month stays while another tab is open | The other tabs do the same with their filters | apps/web/src/screens/reports/ReportsScreen.tsx |
 | 2026-12-25 | A ledger entry has the ID of its payment or expense | The list under a total is made from the same entries as the total, so the two cannot disagree | packages/ledger/src/ledgerEntries.ts |
 | 2026-12-25 | The trend of a category ends at the chosen month | The last point is the large amount at the top. The chart of Reports is different, because there a column is tapped | packages/ledger/src/categoryReport.ts |
 | 2026-12-25 | Usage counts in the month the bill is due, and spending in the month it was paid | A bill of December that is not paid yet has a usage, but nothing was spent. The title says "on the December bill" | packages/ledger/src/categoryReport.ts |
 | 2026-12-25 | The trend chart has no second, dashed line yet | The rules name a style for it, but no screen says what it compares with. A year before is a possible use | packages/ui/src/components/charts/TrendChart.tsx |
+| 2026-12-25 | Changing a limit counts from the chosen month on. The months before keep the limit they had | A family that raises a budget in December did not have it in November. `budgetChange()` saves a new row, or changes the row that starts in that month | packages/ledger/src/budgetUse.ts |
+| 2026-12-25 | Removing a budget removes it from every month, and says so | With only the latest row gone, the limit before it would come back | apps/web/src/lib/budgetQueries.ts |
+| 2026-12-25 | A budget for "Other" also counts the spending of deleted categories | The reports show that spending under "Other", and both must say the same | packages/ledger/src/budgetUse.ts |
+| 2026-12-25 | Budgets are built although question 9 is open | It is the next item of the plan. The feature is on a branch of its own, so it can be left out | feat/34-budgets |
+| 2026-12-25 | The root route loads the categories before the first screen | They came a moment after the records, and until then every category was called "Other" | apps/web/src/routes/__root.tsx |
 
 ---
 
@@ -353,6 +358,7 @@ These were made while writing the context files. Each can still change cheaply b
 
 _List i18n keys whose Filipino value is missing or machine-drafted. Remove them once reviewed._
 
+- `budgets` (item 34)
 - `reports:category`, `reports:trend`, `reports:usage` (item 33)
 - `home:spending.*Over`, `home:spending.chart`, `common:month`, `reports:byCategory`, `reports:smaller`, `reports:share`, `reports:empty.month` (item 32)
 - `receipts:form` (photos in the forms)
@@ -478,3 +484,4 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: Tests of whole screens wait up to 3 seconds for something to appear, and may take 15 seconds. Loading the charts for one screen held up the next test for just over the usual second.
 - 2026-12-25: Item 33 was checked in Chrome at 360, 390 and 430 px in both languages and with larger text. With 12 months, every second month has its name under the chart, so that the names fit. **Not checked:** on the emulator, because nothing in it is native.
 - 2026-12-25: The dev server does not always see a route file in a new folder. If a new route is "not found", restart it: that writes `routeTree.gen.ts` again.
+- 2026-12-25: Item 34 was checked in Chrome at 360, 390 and 430 px in both languages and with larger text. This also finishes the "Budgets" parts of Home (M-04) and Reports (M-16). **Not checked:** on the emulator, because nothing in it is native.
