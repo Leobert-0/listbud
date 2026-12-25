@@ -13,10 +13,12 @@
     "@listbud/domain": "workspace:*",
     "@listbud/ledger": "workspace:*",
     "@listbud/mocks": "workspace:*",
+    "dexie": "4.4.7",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@listbud/tsconfig": "workspace:*",
-    "@listbud/vitest-config": "workspace:*"
+    "@listbud/vitest-config": "workspace:*",
+    "fake-indexeddb": "6.2.9"
   }
 }

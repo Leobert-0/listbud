@@ -15,7 +15,20 @@ export type SystemAdapter = {
   onKeyboard(listener: (open: boolean) => void): Unsubscribe;
   /** Light icons in the status bar while a navy screen is open. */
   setDarkSurface(dark: boolean): void;
+  /** Asks that the records stay when space runs low. Without it, Android may clear them. False when refused. */
+  keepRecords(): Promise<boolean>;
 };
+
+/** The Android WebView has the same call as a browser. */
+async function keepRecords(): Promise<boolean> {
+  try {
+    const { storage } = navigator;
+    return (await storage?.persisted?.()) || ((await storage?.persist?.()) ?? false);
+  } catch (cause) {
+    logError("[device/system.keepRecords]", cause);
+    return false;
+  }
+}
 
 export const nativeSystem: SystemAdapter = {
   onBack: (listener) => toUnsubscribe(App.addListener("backButton", listener)),
@@ -37,6 +50,7 @@ export const nativeSystem: SystemAdapter = {
       logError("[device/system.setDarkSurface]", cause),
     );
   },
+  keepRecords,
 };
 
 /** A browser has its own back button, and it already moves through the history. */
@@ -51,6 +65,7 @@ export const webSystem: SystemAdapter = {
     return () => viewport.removeEventListener("resize", report);
   },
   setDarkSurface: () => undefined,
+  keepRecords,
 };
 
 export type MockSystem = SystemAdapter & {
@@ -77,6 +92,7 @@ export function createMockSystem(): MockSystem {
       return () => void keyboardListeners.delete(listener);
     },
     setDarkSurface: () => undefined,
+    keepRecords: async () => true,
     pressBack() {
       for (const listener of backListeners) listener();
     },

@@ -6,10 +6,10 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 
 ## Current Status
 
-**Phase:** 2 (Core screens), in progress
-**Last completed:** Item 21 Settings and categories (2026-12-25)
+**Phase:** 3 (Local data and bill engine), in progress
+**Last completed:** Item 22 Local database and repositories (2026-12-25)
 **In progress:** None
-**Next:** Item 22 Local database and repositories
+**Next:** Item 23 Bill cycle engine
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -47,7 +47,7 @@ Fill this in as items install packages. The planning references are in `library-
 | @testing-library/react, @testing-library/user-event, jsdom | 16.3.3, 14.6.15, 31.3.0 | Item 08 |
 | motion | 15.0.3 | Item 09 |
 | react-hook-form, @hookform/resolvers | _pending_ | Item 17 |
-| dexie, fake-indexeddb | _pending_ | Item 22 |
+| dexie, fake-indexeddb | 4.4.7, 6.2.9 | Item 22 |
 | xstate, @xstate/react | _pending_ | Item 28 |
 | recharts | 3.11.3 | Item 18, for the chart of M-07 |
 | supabase (CLI), @electric-sql/pglite | _pending_ | Items 43 to 45 |
@@ -89,7 +89,7 @@ Fill this in as items install packages. The planning references are in `library-
 
 ### Phase 3: Local Data and Bill Engine
 
-- [ ] 22 Local database and repositories
+- [x] 22 Local database and repositories (2026-12-25, feat/22-local-database)
 - [ ] 23 Bill cycle engine
 - [ ] 24 Ledger and totals
 - [ ] 25 Screens on local data
@@ -285,6 +285,9 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | Larger text and Reduce motion are on Welcome too, under the language | `project-overview.md` (Reading comfort) asks for it; `ui-rules.md` M-01 did not list them | screens/settings/ReadingSettings.tsx, ui-rules.md |
 | 2026-12-25 | The last visible category of a kind cannot be hidden | A form without any category could not be saved | screens/settings/CategoriesScreen.tsx |
 | 2026-12-25 | Settings lists only the rows whose screens exist. The others come with their items | A row that opens an unfinished screen helps nobody | screens/settings/SettingsScreen.tsx |
+| 2026-12-25 | The database also has tables for households, members, custom categories, category preferences, budgets and conversations, and indexes only what is queried | The first draft in `architecture.md` left these records out | packages/data/src/db.ts, architecture.md |
+| 2026-12-25 | Which household is open is kept in the `syncState` table, in the same transaction that creates it | In Preferences the two could disagree after a crash | packages/data/src/local/currentHousehold.ts |
+| 2026-12-25 | A new household makes no outbox entry | `create_household` tells the server about it at the first sign-in | packages/data/src/households/repository.ts |
 
 ---
 
@@ -295,7 +298,7 @@ These were made while writing the context files. Each can still change cheaply b
 | 1 | Logo, and a last check of the app ID `com.listbud.app` (the name ListBud is decided) | Team | Item 65 at the latest for the app ID |
 | 2 | Team members and adviser for `project-overview.md` | Team | Before any submission |
 | 3 | Which other Android phones will be used for testing? Since 2026-12-25 the everyday checks use an emulator, at the owner's request. A real phone, best a low-end one, is still needed for speed, the real camera and overnight reminders | Team | Item 04 |
-| 4 | Is Dexie accepted as the local database, or does the project require SQLite? | Team, adviser | Item 22 |
+| 4 | Is Dexie accepted as the local database, or does the project require SQLite? Item 22 is built with Dexie, as decided below. Another database would replace `packages/data/src/local/` and the `repository.ts` files; the screens would not change | Team, adviser | As early as possible |
 | 5 | AI provider and monthly budget for Ask. It must support tool calls and not train on the data | Team | Item 54 |
 | 6 | SMTP provider for account emails | Team | Item 47 |
 | 7 | Where the browser version is hosted, and its address | Team | Item 65 |
@@ -403,3 +406,6 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: To try a slow keyboard on the emulator: `adb shell am force-stop com.google.android.inputmethod.latin`, then open the app and a form.
 - 2026-12-25: Item 21 was checked in Chrome at 360, 390, 430 and 768 px in both languages, with normal and larger text. After a restart the larger text is there from the first drawing.
 - 2026-12-25: Settings has a developer switch to use the sample household as owner, member or viewer.
+- 2026-12-25: Item 22 was also tried in Chrome with `VITE_DATA_MODE=local`: household, expense, reload, all there. With 4,001 expenses Home opens in 0.2 s; the list of all dates takes 2.3 s, because it draws every row. Item 25 has to load it in parts.
+- 2026-12-25: **For item 25:** on Android the `started` preference survives when Android clears the web storage, but the database does not. The app must then not open Home without a household. Decide from the database, not from the preference.
+- 2026-12-25: Chrome said no to `navigator.storage.persist()` on a new profile, which is normal. Check the answer of the Android WebView in item 25.

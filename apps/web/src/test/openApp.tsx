@@ -17,7 +17,7 @@ export function openAppWith(history: RouterHistory) {
   const app = renderWithApp(
     <QueryClientProvider client={createQueryClient()}>
       <DeviceProvider mode="mock" device={{ ...createDevice("mock"), system, network }}>
-        <DataProvider mode="sample">
+        <DataProvider>
           <AppRouter history={history} />
         </DataProvider>
       </DeviceProvider>

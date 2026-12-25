@@ -31,7 +31,7 @@ export function createBlobFileStore(storage: BlobStorage): FileStore {
   };
 }
 
-/** Forgets everything on reload. For mock mode and tests, and for the browser until the database exists. */
+/** Forgets everything on reload. For sample data and tests. */
 export function createMemoryBlobStorage(): BlobStorage {
   const blobs = new Map<string, Blob>();
   return {
