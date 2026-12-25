@@ -1,0 +1,89 @@
+import { Button, DayGroup, EmptyState, ErrorNote, ExpenseRow, GroupedList, SearchField } from "@listbud/ui";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useExpenseDays } from "@/lib/expenseQueries";
+import { useCategoryLookup, useCurrentMember } from "@/lib/queries";
+import { useToday } from "@/lib/useToday";
+import { BillsSkeleton } from "@/screens/bills/BillsSkeleton";
+import { ExpenseFilters } from "./ExpenseFilters";
+import { type ExpensesSearch, filterOf } from "./expenseFilter";
+
+/** M-09 */
+export function ExpensesScreen() {
+  const { t } = useTranslation(["expenses", "errors"]);
+  const today = useToday();
+  const search = useSearch({ from: "/_tabs/expenses/" });
+  const navigate = useNavigate({ from: "/expenses/" });
+  // The address follows the letters a moment later, so the field keeps its own text.
+  const [text, setText] = useState(search.q ?? "");
+  const days = useExpenseDays(filterOf(search, today));
+  const categoryOf = useCategoryLookup();
+  const member = useCurrentMember();
+
+  if (days.isError) return <ErrorNote message={t(days.error.messageKey)} onRetry={() => void days.refetch()} />;
+  if (days.isPending || !member) return <BillsSkeleton />;
+
+  // A filter is not a screen: back leaves the tab, and the page stays where it is.
+  const show = (next: ExpensesSearch) => void navigate({ search: next, replace: true, resetScroll: false });
+  const type = (next: string) => {
+    setText(next);
+    show({ ...search, q: next.trim() || undefined });
+  };
+  const isFiltered = Object.values(search).some(Boolean);
+  const isEmpty = days.data.length === 0;
+
+  if (isEmpty && !isFiltered && !days.isPlaceholderData) {
+    return (
+      <EmptyState
+        message={t("empty.none")}
+        action={
+          member.role === "viewer" ? null : (
+            <Button variant="slate" asChild>
+              <Link to="/expenses/new">{t("empty.action")}</Link>
+            </Button>
+          )
+        }
+      />
+    );
+  }
+
+  return (
+    <div className="grid gap-4">
+      <SearchField label={t("search")} value={text} onChange={type} />
+      <ExpenseFilters search={search} today={today} onChange={show} />
+      {isEmpty ? (
+        <EmptyState
+          message={search.q ? t("empty.noMatch", { search: search.q }) : t("empty.noneFiltered")}
+          action={
+            <Button
+              variant="slate"
+              onClick={() => {
+                setText("");
+                show({});
+              }}
+            >
+              {t("filter.clear")}
+            </Button>
+          }
+        />
+      ) : (
+        <GroupedList>
+          {days.data.map(({ date, total, expenses }) => (
+            <DayGroup key={date} date={date} today={today} total={total}>
+              {expenses.map(({ id, merchant, categoryId, amountCentavos }) => (
+                <ExpenseRow
+                  key={id}
+                  merchant={merchant}
+                  category={categoryOf(categoryId)}
+                  amount={amountCentavos}
+                  onPress={() => void navigate({ to: "/expenses/$expenseId", params: { expenseId: id } })}
+                />
+              ))}
+            </DayGroup>
+          ))}
+        </GroupedList>
+      )}
+    </div>
+  );
+}

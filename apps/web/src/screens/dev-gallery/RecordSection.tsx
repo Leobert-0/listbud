@@ -3,6 +3,7 @@ import {
   AskField,
   BillRow,
   Card,
+  DayGroup,
   ExpenseRow,
   GroupedList,
   ListCard,
@@ -74,12 +75,11 @@ export function RecordSection() {
           <ExpenseRow
             merchant="Bayan Public Market"
             category={groceries}
-            spentOn={addDays(TODAY, -1)}
-            today={TODAY}
+            date={{ spentOn: addDays(TODAY, -1), today: TODAY }}
             amount={1_284_50}
             onPress={noop}
           />
-          <ExpenseRow merchant="" category={groceries} spentOn="2026-12-10" today={TODAY} amount={95_00} />
+          <ExpenseRow merchant="" category={groceries} date={{ spentOn: "2026-12-10", today: TODAY }} amount={95_00} />
         </ListCard>
       </Section>
       <Section title="Grouped list">
@@ -104,6 +104,17 @@ export function RecordSection() {
               status="upcoming"
             />
           </ListGroup>
+        </GroupedList>
+      </Section>
+      <Section title="Day groups">
+        <GroupedList>
+          <DayGroup date={TODAY} today={TODAY} total={1_379_50}>
+            <ExpenseRow merchant="Bayan Public Market" category={groceries} amount={1_284_50} onPress={noop} />
+            <ExpenseRow merchant="" category={groceries} amount={95_00} onPress={noop} />
+          </DayGroup>
+          <DayGroup date="2026-12-10" today={TODAY} total={95_00}>
+            <ExpenseRow merchant="Suki Supermarket" category={groceries} amount={95_00} onPress={noop} />
+          </DayGroup>
         </GroupedList>
       </Section>
       <Section title="Step chart">

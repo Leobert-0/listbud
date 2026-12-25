@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 2 (Core screens), in progress
-**Last completed:** Item 18 Bill detail and record payment (2026-12-25)
+**Last completed:** Item 19 Expenses and expense detail (2026-12-25)
 **In progress:** None
-**Next:** Item 19 Expenses and expense detail
+**Next:** Item 20 Add or edit expense
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -83,7 +83,7 @@ Fill this in as items install packages. The planning references are in `library-
 - [x] 16 Bills (M-05) (2026-12-25, feat/16-bills)
 - [x] 17 Add or edit bill (M-06) (2026-12-25, feat/17-bill-form)
 - [x] 18 Bill detail and record payment (M-07, M-08) (2026-12-25, feat/18-bill-detail)
-- [ ] 19 Expenses and expense detail (M-09, M-11)
+- [x] 19 Expenses and expense detail (M-09, M-11) (2026-12-25, feat/19-expenses)
 - [ ] 20 Add or edit expense (M-10)
 - [ ] 21 Settings and categories (M-23, M-19)
 
@@ -276,6 +276,9 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | "End this bill" keeps the due date on the screen as the last one. It can be started again from the same menu | The bill that is already there still has to be paid | screens/bills/BillMenu.tsx |
 | 2026-12-25 | A payment may be more than what is left. The form says by how much and still saves | People do pay a little extra. The line catches one zero too many | screens/bills/PayBillScreen.tsx |
 | 2026-12-25 | Undo of a payment that had set the amount also clears the amount | The amount was only known because of that payment | lib/billQueries.ts |
+| 2026-12-25 | Expenses opens with all dates, and has a chip "All dates" that M-09 does not list | A search has to find old expenses too, and a chosen period needs a way back | screens/expenses/ExpenseFilters.tsx |
+| 2026-12-25 | The address of Expenses keeps `period=this-month` by name, and `from` and `to` only for chosen dates | A kept filter must still be right after the month changes. The example in code-standards.md used `month` | screens/expenses/expenseFilter.ts |
+| 2026-12-25 | In sample mode the receipt pictures come from the sample data, and are never written to the device | The Android file store saves `.jpg` files, and the samples are SVG | lib/sampleImages.ts |
 
 ---
 
@@ -295,6 +298,7 @@ These were made while writing the context files. Each can still change cheaply b
 | 10 | Which families will try the app, and how is their consent recorded? | Team | Phase 12 |
 | 11 | Check the two survey figures in `project-overview.md` against the PSA release | Team | Before any paper or pitch |
 | 12 | May `@listbud/ui` import functions from `@listbud/domain`, not only types? `architecture.md` says types only, but `ui-registry.md` gives `Money` and `AmountField` jobs that need `formatPesos()` and `parsePesos()`. For now the app passes the functions in with `DomainHelpersProvider`. Allowing the import would remove that provider | Team | Any time; it works as it is |
+| 13 | Must an expense show who added it? `ui-rules.md` (M-11) lists "added by", but the record only has "paid by". Adding it changes the data model, so decide before item 22 if possible | Team | Item 22 |
 
 ---
 
@@ -381,3 +385,7 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - - 2026-12-25: Undo of a delete saves the old record again. Item 25 has to keep that working on the local database, with the sync columns.
 - - 2026-12-25: After a resize a Recharts chart needs a moment to redraw (about 200 ms on a slow phone). A layout check has to wait for it.
 - - 2026-12-25: The TrendLine file is 114 KB gzipped. It is not part of the first load.
+- - 2026-12-25: Item 19 was checked in Chrome at 360, 390, 430 and 768 px in both languages, with normal and larger text.
+- - 2026-12-25: M-11 leaves out "added by" (open question 13). A tap on the photo does nothing until the receipt viewer (item 31).
+- - 2026-12-25: The list of expenses draws every row. Measure it with a year of records in item 25, and show older ones in parts if it is slow.
+- - 2026-12-25: In jsdom a sheet never finishes closing, so the page stays hidden for getByRole. Look inside `main` with `hidden: true`.
