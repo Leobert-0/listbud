@@ -15,4 +15,5 @@ export {
   monthTotals,
   sameDaysLastMonth,
 } from "./monthTotals";
+export { mostUsedFirst } from "./mostUsedFirst";
 export { billPeriodId, dueDatesUntil } from "./recurrence";

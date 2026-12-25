@@ -6,7 +6,8 @@ import { useTranslation } from "react-i18next";
 export function FormError({ error }: { error: AppError | null }) {
   const { t } = useTranslation(["common", "errors"]);
   return (
-    <div role="alert">
+    // Always there, so that a screen reader hears a new error. Empty, it takes no place.
+    <div role="alert" className="empty:absolute">
       {error ? (
         <p className="flex items-center gap-2 text-body text-danger">
           <TriangleAlert aria-hidden className="size-5 shrink-0" />

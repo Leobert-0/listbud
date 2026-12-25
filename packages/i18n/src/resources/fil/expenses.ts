@@ -6,7 +6,16 @@ export const expenses = {
     noMatch: 'Walang gastos na tugma sa "{{search}}".',
     noneFiltered: "Walang gastos na tugma sa filter na ito.",
   },
-  form: { titleNew: "Magdagdag ng gastos" },
+  form: {
+    titleNew: "Magdagdag ng gastos",
+    amount: "Halaga",
+    category: "Kategorya",
+    date: "Petsa",
+    merchant: "Tindahan",
+    save: "I-save ang gastos",
+    draft: "Ito ang gastos na hindi mo natapos.",
+    startOver: "Magsimula ulit",
+  },
   search: "Maghanap ng tindahan o tala",
   filter: {
     dates: "Mga petsa",
@@ -33,5 +42,5 @@ export const expenses = {
     photo: "Larawan {{number}} ng resibo",
   },
   menu: { edit: "I-edit ang gastos", delete: "Burahin ang gastos" },
-  done: { deleted: "Nabura ang gastos" },
+  done: { saved: "Na-save ang gastos", addAnother: "Magdagdag pa", deleted: "Nabura ang gastos" },
 } as const;

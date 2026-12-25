@@ -1,11 +1,15 @@
 import type { ExpenseFilter } from "@listbud/data";
-import type { Expense } from "@listbud/domain";
-import { expenseDays } from "@listbud/ledger";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { addDays, type Expense, type ExpenseInput, type LocalDate } from "@listbud/domain";
+import { expenseDays, mostUsedFirst } from "@listbud/ledger";
+import { toast } from "@listbud/ui";
+import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useRepositories } from "@/providers/DataProvider";
-import { queryKeys, unwrap } from "./queries";
-import { useWithUndo } from "./useChange";
+import { queryKeys, unwrap, useFormCategories } from "./queries";
+import { useRefresh, useWithUndo } from "./useChange";
+
+/** Long enough to know a habit, short enough to follow a new one. */
+const HABIT_DAYS = 90;
 
 export function useExpenseDays(filter: ExpenseFilter) {
   const { expenses } = useRepositories();
@@ -42,4 +46,34 @@ export function useRemoveExpense() {
       () => expenses.remove(expense.id),
       () => expenses.save(expense),
     );
+}
+
+/** What the form starts with, from the latest expenses. Undefined while loading. */
+export function useExpenseHabits(today: LocalDate, chosenId?: string) {
+  const { expenses } = useRepositories();
+  const categories = useFormCategories("expense", chosenId);
+  const latest = useQuery({
+    queryKey: queryKeys.expenses.habits(today),
+    queryFn: async () => unwrap(await expenses.list({ from: addDays(today, -HABIT_DAYS) })),
+  });
+  if (!categories || latest.isPending) return undefined;
+  // The form works without habits, so a failure here must not stop anybody.
+  const records = latest.data ?? [];
+  return { categories: mostUsedFirst(categories, records), lastMethod: records[0]?.method ?? "cash" };
+}
+
+/** `original` is the expense before the change, or null for a new one. */
+export function useSaveExpense(original: Expense | null, onAddAnother: () => void) {
+  const { t } = useTranslation("expenses");
+  const { expenses } = useRepositories();
+  const refresh = useRefresh(queryKeys.expenses.all);
+  const { offerUndo } = useWithUndo(queryKeys.expenses.all);
+  return useMutation({
+    mutationFn: async (input: ExpenseInput) => unwrap(await expenses.save(input)),
+    onSuccess: async () => {
+      await refresh({ whenShown: true });
+      if (original) offerUndo(t("done.saved"), () => expenses.save(original));
+      else toast(t("done.saved"), { action: { label: t("done.addAnother"), onClick: onAddAnother } });
+    },
+  });
 }

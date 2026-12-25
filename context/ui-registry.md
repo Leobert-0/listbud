@@ -129,7 +129,7 @@ Status `built`.
 | StepChart | `packages/ui/src/components/charts/StepChart.tsx` | `months` (oldest first), `currentMonth`, `onSelect`. An amount of 0 says "No records" |
 | TrendChart | `packages/ui/src/components/charts/TrendChart.tsx` | `label`, `points` (oldest first: `id`, `label`, `value`), `unit` (`peso`, `kWh`, `m³`). Recharts loads with the first chart. The numbers are also a table for screen readers |
 | AskField | `packages/ui/src/components/ask-field/AskField.tsx` | `example`, `onPress`. It is a button |
-| Totals | `@listbud/ledger` | `ledgerEntries()`, `monthTotals()`, `sameDaysLastMonth()`, `billSummaries()`, `currentSummary()`, `nextDue()`, `billMonths()`, `stillToPay()`. Screens never add amounts themselves |
+| Totals | `@listbud/ledger` | `ledgerEntries()`, `monthTotals()`, `sameDaysLastMonth()`, `billSummaries()`, `currentSummary()`, `nextDue()`, `billMonths()`, `stillToPay()`, `expenseDays()`, `mostUsedFirst()`. Screens never add amounts themselves |
 | BillSummaryRow | `apps/web/src/screens/bills/BillSummaryRow.tsx` | `summary`, `categoryOf`, `today`. A BillRow that opens its bill at that due date |
 | PeriodSummary, DueWords | `apps/web/src/screens/bills/PeriodSummary.tsx` | `summary`, `today`. The large amount, the status and the date in words of one due date |
 | BillTrend | `apps/web/src/screens/bills/BillTrend.tsx` | `summaries`, `until`. The last 6 amounts, and the usage in a second chart. Hidden with fewer than 2 amounts |
@@ -138,6 +138,8 @@ Status `built`.
 | useBillActions, useRecordPayment | `apps/web/src/lib/billQueries.ts` | Every change to a bill or a payment, with Undo in the toast |
 | useShortDate | `apps/web/src/lib/useShortDate.ts` | A date inside a sentence. DateText is for a date by itself |
 | ExpenseFilters | `apps/web/src/screens/expenses/ExpenseFilters.tsx` | `search`, `today`, `onChange`. Dates and category. The address holds the choice |
+| ExpenseFields, useExpenseHabits | `apps/web/src/screens/expenses/ExpenseFields.tsx`, `apps/web/src/lib/expenseQueries.ts` | The fields of M-10. The habits are the categories, most used first in 90 days, and the last method |
+| useFieldAboveKeyboard | `apps/web/src/lib/useFieldAboveKeyboard.ts` | In StackShell. Brings the focused field back when a slow keyboard makes Android scroll it under the title bar |
 | ReceiptPhoto, useReceiptUrl | `apps/web/src/screens/receipts/ReceiptPhoto.tsx`, `apps/web/src/lib/useReceiptUrl.ts` | A receipt at full width. Keeps its place while loading, and says so when the photo is not on this device |
 | useRefresh, useWithUndo | `apps/web/src/lib/useChange.ts` | Refreshes what a change touches. `run(message, work, undo)` does it and offers Undo |
 | useCategoryLookup | `apps/web/src/lib/queries.ts` | Name and icon for a category ID, for the rows |

@@ -6,7 +6,16 @@ export const expenses = {
     noMatch: 'No expenses match "{{search}}".',
     noneFiltered: "No expenses match this filter.",
   },
-  form: { titleNew: "Add an expense" },
+  form: {
+    titleNew: "Add an expense",
+    amount: "Amount",
+    category: "Category",
+    date: "Date",
+    merchant: "Shop",
+    save: "Save expense",
+    draft: "This is the expense you did not finish.",
+    startOver: "Start over",
+  },
   search: "Search a shop or a note",
   filter: {
     dates: "Dates",
@@ -33,5 +42,5 @@ export const expenses = {
     photo: "Photo {{number}} of the receipt",
   },
   menu: { edit: "Edit expense", delete: "Delete expense" },
-  done: { deleted: "Expense deleted" },
+  done: { saved: "Expense saved", addAnother: "Add another", deleted: "Expense deleted" },
 } as const;
