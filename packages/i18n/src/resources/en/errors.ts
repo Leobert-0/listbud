@@ -47,6 +47,7 @@ export const errors = {
   },
   camera: {
     cancelled: "No photo was taken",
+    denied: "ListBud may not use the camera. Allow it in the settings of your phone, or choose a photo instead.",
     noPhoto: "The photo did not arrive. Take it again.",
     unavailable: "The camera could not be opened. You can choose a photo instead.",
   },

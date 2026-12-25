@@ -18,6 +18,7 @@ export { EmptyState } from "./components/empty-state/EmptyState";
 export { ErrorNote } from "./components/error-note/ErrorNote";
 export { ExpenseRow } from "./components/expense-row/ExpenseRow";
 export { Field } from "./components/field/Field";
+export { FileDrop } from "./components/file-drop/FileDrop";
 export { IconPicker } from "./components/icon-picker/IconPicker";
 export { InitialsAvatar } from "./components/initials-avatar/InitialsAvatar";
 export { LabelBadge } from "./components/label-badge/LabelBadge";

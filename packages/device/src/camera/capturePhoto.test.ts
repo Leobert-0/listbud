@@ -32,6 +32,12 @@ describe("takeReceiptPhoto", () => {
     expect(!result.ok && result.error.code).toBe("cancelled");
   });
 
+  it("knows when the person did not allow the camera", async () => {
+    vi.mocked(Camera.getPhoto).mockRejectedValue(new Error("User denied access to camera"));
+    const result = await takeReceiptPhoto();
+    expect(!result.ok && result.error.code).toBe("permission-denied");
+  });
+
   it("reports any other failure as unavailable", async () => {
     vi.mocked(Camera.getPhoto).mockRejectedValue(Object.assign(new Error("No camera"), { code: "OS-PLUG-CAMR-0007" }));
     const result = await takeReceiptPhoto();

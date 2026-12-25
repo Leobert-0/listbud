@@ -35,7 +35,8 @@ export function PhotoShell({ title, photo, controls, footer }: Props) {
         <h1 className="min-w-0 flex-1 text-body-strong text-on-dark">{title}</h1>
       </header>
       <main className="flex min-h-0 flex-1 flex-col gap-4 px-4">
-        <div className="grid min-h-0 flex-1 place-items-center">{photo}</div>
+        {/* One row of a fixed height. Without it, a long receipt makes the row grow and runs off the screen. */}
+        <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-1 place-items-center">{photo}</div>
         <div className="mx-auto flex w-full max-w-phone shrink-0 justify-evenly">{controls}</div>
         {footer ? <div className="mx-auto grid w-full max-w-phone shrink-0">{footer}</div> : null}
       </main>

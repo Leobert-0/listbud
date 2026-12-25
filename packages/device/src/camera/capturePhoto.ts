@@ -42,12 +42,18 @@ const CANCELLED_CODE = "OS-PLUG-CAMR-0020";
 /** getPhoto and the browser send no code, only this text. See library-docs.md, Camera. */
 const CANCELLED_MESSAGE = "User cancelled photos app";
 
+/** Android only, when the person said no. */
+const DENIED_MESSAGE = "User denied access to camera";
+
 /** Closing the camera or the picker is not a failure, so the screen shows nothing for "cancelled". */
 export function cameraError(cause: unknown, context: string): Result<PickedImage> {
   const code = cause instanceof Error && "code" in cause ? String(cause.code) : "";
   const message = cause instanceof Error ? cause.message : "";
   if (code === CANCELLED_CODE || message === CANCELLED_MESSAGE) {
     return err({ code: "cancelled", messageKey: "errors:camera.cancelled", cause, context });
+  }
+  if (message === DENIED_MESSAGE) {
+    return err({ code: "permission-denied", messageKey: "errors:camera.denied", cause, context });
   }
   logError(context, cause);
   return err({ code: "device-unavailable", messageKey: "errors:camera.unavailable", cause, context });

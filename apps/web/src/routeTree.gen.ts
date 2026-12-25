@@ -17,6 +17,7 @@ import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as TabsIndexRouteImport } from './routes/_tabs/index'
 import { Route as BillsNewRouteImport } from './routes/bills/new'
 import { Route as CaptureIndexRouteImport } from './routes/capture/index'
+import { Route as CaptureReviewRouteImport } from './routes/capture/review'
 import { Route as DevDeviceRouteImport } from './routes/dev/device'
 import { Route as DevGalleryRouteImport } from './routes/dev/gallery'
 import { Route as DevLanguageRouteImport } from './routes/dev/language'
@@ -72,6 +73,11 @@ const BillsNewRoute = BillsNewRouteImport.update({
 const CaptureIndexRoute = CaptureIndexRouteImport.update({
   id: '/capture/',
   path: '/capture/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CaptureReviewRoute = CaptureReviewRouteImport.update({
+  id: '/capture/review',
+  path: '/capture/review',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevDeviceRoute = DevDeviceRouteImport.update({
@@ -167,6 +173,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/sign-in': typeof SignInRoute
   '/bills/new': typeof BillsNewRoute
+  '/capture/review': typeof CaptureReviewRoute
   '/dev/device': typeof DevDeviceRoute
   '/dev/gallery': typeof DevGalleryRoute
   '/dev/language': typeof DevLanguageRoute
@@ -192,6 +199,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/sign-in': typeof SignInRoute
   '/bills/new': typeof BillsNewRoute
+  '/capture/review': typeof CaptureReviewRoute
   '/dev/device': typeof DevDeviceRoute
   '/dev/gallery': typeof DevGalleryRoute
   '/dev/language': typeof DevLanguageRoute
@@ -220,6 +228,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/sign-in': typeof SignInRoute
   '/bills/new': typeof BillsNewRoute
+  '/capture/review': typeof CaptureReviewRoute
   '/dev/device': typeof DevDeviceRoute
   '/dev/gallery': typeof DevGalleryRoute
   '/dev/language': typeof DevLanguageRoute
@@ -249,6 +258,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sign-in'
     | '/bills/new'
+    | '/capture/review'
     | '/dev/device'
     | '/dev/gallery'
     | '/dev/language'
@@ -274,6 +284,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sign-in'
     | '/bills/new'
+    | '/capture/review'
     | '/dev/device'
     | '/dev/gallery'
     | '/dev/language'
@@ -301,6 +312,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sign-in'
     | '/bills/new'
+    | '/capture/review'
     | '/dev/device'
     | '/dev/gallery'
     | '/dev/language'
@@ -329,6 +341,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   SignInRoute: typeof SignInRoute
   BillsNewRoute: typeof BillsNewRoute
+  CaptureReviewRoute: typeof CaptureReviewRoute
   DevDeviceRoute: typeof DevDeviceRoute
   DevGalleryRoute: typeof DevGalleryRoute
   DevLanguageRoute: typeof DevLanguageRoute
@@ -401,6 +414,13 @@ declare module '@tanstack/react-router' {
       path: '/capture'
       fullPath: '/capture/'
       preLoaderRoute: typeof CaptureIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/capture/review': {
+      id: '/capture/review'
+      path: '/capture/review'
+      fullPath: '/capture/review'
+      preLoaderRoute: typeof CaptureReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dev/device': {
@@ -550,6 +570,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   SignInRoute: SignInRoute,
   BillsNewRoute: BillsNewRoute,
+  CaptureReviewRoute: CaptureReviewRoute,
   DevDeviceRoute: DevDeviceRoute,
   DevGalleryRoute: DevGalleryRoute,
   DevLanguageRoute: DevLanguageRoute,

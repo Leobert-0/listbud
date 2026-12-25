@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 3 (Local data and bill engine), in progress
-**Last completed:** Item 27 Image pipeline and file store (2026-12-25)
+**Last completed:** Item 28 Capture receipt (M-12) (2026-12-25)
 **In progress:** None
-**Next:** Item 28 Capture receipt (M-12)
+**Next:** Item 29 Review receipt (M-13)
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -99,7 +99,7 @@ Fill this in as items install packages. The planning references are in `library-
 ### Phase 4: Receipts
 
 - [x] 27 Image pipeline and file store (2026-12-25, feat/27-image-pipeline)
-- [ ] 28 Capture receipt (M-12)
+- [x] 28 Capture receipt (M-12) (2026-12-25, feat/28-capture-receipt)
 - [ ] 29 Review receipt (M-13)
 - [ ] 30 Receipts (M-14)
 - [ ] 31 Receipt viewer (M-15)
@@ -300,6 +300,8 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | The clean-up deletes only files whose saving was announced and never finished, one hour later or more | Deleting every file without a record would delete all photos of a family after Android cleared the database (open question 15) | packages/data/src/receipts/announced.ts |
 | 2026-12-25 | A thumbnail has its shortest side at 320 px, not its longest | A long receipt would be about 100 px wide, and its shop name unreadable | packages/receipts/src/fitImage.ts |
 | 2026-12-25 | Photos that were taken and never saved are deleted a day later | They hold the GPS position, and Android never empties the camera's folder. A day leaves time for a photo that came back after a restart | packages/device/src/camera/discardCopy.ts |
+| 2026-12-25 | The capture machine takes its work from outside through `createCaptureMachine()`, and the draft's ID becomes the receipt's ID | The machine can be tested without a camera, and a second try after a failed save cannot add the receipt twice | packages/receipts/src/receiptCaptureMachine.ts |
+| 2026-12-25 | Retake keeps the first photo until another one is there | Somebody who closes the camera would otherwise lose the photo they had | packages/receipts/src/receiptCaptureMachine.ts |
 
 ---
 
@@ -430,3 +432,6 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: Item 26: four Playwright flows pass with the network off, and found nothing to fix in the app. In a browser the very first visit still needs a connection, to fetch the app; the APK does not. The household, bill, part payment and expense were repeated on the emulator in airplane mode from a clean install, and were there after a force-stop. Not yet repeated on a real phone.
 - 2026-12-25: Item 27: in Chrome an invented photo of 4000 x 3000 pixels and 2.8 MB, stored sideways and with a GPS position, became 1500 x 2000, 275 KB, upright and without EXIF in 0.25 s. It is a Playwright test now. On the emulator the camera, the preparation (0.2 s) and the deleting of the original were checked, but its camera takes only 1280 x 960. **Still open:** a real 12-megapixel photo on a real phone, for the 2 seconds in `code-standards.md`.
 - 2026-12-25: The camera's original is in the app's own external `Pictures` folder, not in the cache folder as noted above. Item 27 deletes it.
+- 2026-12-25: Item 28: on the emulator, taking a photo, closing the camera, choosing a photo and closing the picker were checked. A photo also came back after the app was killed while the camera was open. In Chrome: the sheet, the dialog, a dropped PDF and a text file that says it is a photo. **Not seen on a device:** a refused camera permission, because Android never asks for one (see `library-docs.md`). A test covers its text.
+- 2026-12-25: `PhotoShell` let a long receipt run off the bottom of the screen. Fixed in item 28.
+- 2026-12-25: M-13 shows only the photo until item 29. Leaving it keeps the photo in memory, so item 29 has to ask before it is given up.
