@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 3 (Local data and bill engine), in progress
-**Last completed:** Item 23 Bill cycle engine (2026-12-25)
+**Last completed:** Item 24 Ledger and totals (2026-12-25)
 **In progress:** None
-**Next:** Item 24 Ledger and totals
+**Next:** Item 25 Screens on local data
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -91,7 +91,7 @@ Fill this in as items install packages. The planning references are in `library-
 
 - [x] 22 Local database and repositories (2026-12-25, feat/22-local-database)
 - [x] 23 Bill cycle engine (2026-12-25, feat/23-bill-cycle)
-- [ ] 24 Ledger and totals
+- [x] 24 Ledger and totals (2026-12-25, feat/24-ledger)
 - [ ] 25 Screens on local data
 - [ ] 26 Offline dry run
 
@@ -291,6 +291,7 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | `bills.save()` takes today's date and saves the bill with its periods in one transaction | A bill without its periods would be invisible in every list | packages/data/src/repositories.ts |
 | 2026-12-25 | An amount that somebody typed for a coming bill survives every edit of the bill | "Never lose what someone typed" is stronger than "removed and created again" | packages/ledger/src/billPeriods.ts |
 | 2026-12-25 | After a change, a screen that is still loading for the first time is loaded again | TanStack Query would keep the old answer. New bills stayed invisible after the app started | apps/web/src/lib/useChange.ts |
+| 2026-12-25 | "Smaller categories" needs at least two small categories | One category alone under another name would only be hidden | packages/ledger/src/categoryTotals.ts |
 
 ---
 
@@ -413,3 +414,4 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: **For item 25:** on Android the `started` preference survives when Android clears the web storage, but the database does not. The app must then not open Home without a household. Decide from the database, not from the preference.
 - 2026-12-25: Chrome said no to `navigator.storage.persist()` on a new profile, which is normal. Check the answer of the Android WebView in item 25.
 - 2026-12-25: Item 23 was checked in Chrome in both languages: bill list, bill detail and Home. In sample mode the engine now adds 8 bills for January and February at the start.
+- 2026-12-25: Item 24: the totals of an invented household of 28 records were worked out with a separate Python script and exact decimals, and match to the centavo. Nobody has checked them in a spreadsheet yet. The records are a CSV at the top of `packages/ledger/src/workedOut.test.ts`, ready to paste into one.

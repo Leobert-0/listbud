@@ -1,9 +1,12 @@
+export { balance } from "./balance";
 export { type BillMonth, billMonths, type StillToPay, stillToPay } from "./billList";
 export { type EditPlan, ensureBillPeriods, type PlannedPeriod, replanBillPeriods } from "./billPeriods";
 export { type BillStatusInput, billStatus, DUE_SOON_DAYS } from "./billStatus";
 export { type BillSummary, billSummaries, currentSummary, NEXT_DUE_DAYS, type NextDue, nextDue } from "./billSummary";
+export { type BudgetUse, budgetsOf, budgetUse } from "./budgetUse";
 export { type CategoryDefinition, type CategoryIconName, categoryIconNames } from "./categories/contract";
 export { builtInCategories } from "./categories/registry";
+export { type CategoryTotal, type CategoryTotals, categoryTotals } from "./categoryTotals";
 export { DEFAULT_REMINDER_DAYS, PERIODS_AHEAD_DAYS } from "./constants";
 export { type ExpenseDay, expenseDays } from "./expenseDays";
 export { type LedgerEntry, ledgerEntries } from "./ledgerEntries";
