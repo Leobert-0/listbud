@@ -24,3 +24,8 @@ coverage/
 # Playwright
 test-results/
 playwright-report/
+
+# Tools installed per machine. Reinstall Impeccable with: npx impeccable install
+.claude/
+.impeccable/*
+!.impeccable/config.json

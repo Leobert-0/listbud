@@ -1,5 +1,11 @@
 {
   "name": "@homeledger/vitest-config",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "vitest": "5.1.2"
+  },
+  "exports": {
+    "./node": "./node.ts"
+  }
 }

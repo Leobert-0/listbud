@@ -6,9 +6,11 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "devDependencies": {
-    "@homeledger/tsconfig": "workspace:*"
+    "@homeledger/tsconfig": "workspace:*",
+    "@homeledger/vitest-config": "workspace:*"
   }
 }
