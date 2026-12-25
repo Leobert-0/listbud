@@ -304,6 +304,7 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | Retake keeps the first photo until another one is there | Somebody who closes the camera would otherwise lose the photo they had | packages/receipts/src/receiptCaptureMachine.ts |
 | 2026-12-25 | "New expense" saves the photo first, as not linked, and the expense takes it when it is saved | Somebody who leaves the expense form still has the photo | apps/web/src/screens/capture/ReviewScreen.tsx |
 | 2026-12-25 | A photo counts as small below 500 px across and as dark below 50 of 255. It is only a hint | The rules ask for the hint and give no numbers. These are first guesses, to be checked with real receipts | packages/receipts/src/photoProblem.ts |
+| 2026-12-25 | The code is on GitHub, and commits use GitHub's no-reply address | The repository is public, so a private address in the commits would be public too | `git config user.email` in this folder |
 
 ---
 
@@ -440,3 +441,4 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: Item 29: checked in Chrome in both languages at 360, 390 and 430 px and with large text, and on the emulator: double tap, moving the photo, save for later, and the original deleted. **Not checked:** a pinch with two real fingers, and `/impeccable polish` was not run.
 - 2026-12-25: **Still to do, photos in the forms:** "Add a photo" in M-06, M-07 and M-08, and in M-10 except for a photo that came from the capture. Until then a photo that was linked to a bill or a payment is saved but not shown there. The capture has to open on top of the form, or what was typed is lost. `PhotoField` is ready for it.
 - 2026-12-25: For item 30: a receipt can be linked to a record that is gone, after a deleted expense or a changed due date. Show it under "Not linked yet". Thumbnails of the sample household need their `.thumb` names in `withSampleImages()`.
+- 2026-12-25: The repository now has a remote, https://github.com/Leobert-0/listbud, with `dev` and `main`. From here on an item can be a pull request. **Still to do on GitHub:** make `dev` the default branch and fill in the description.
