@@ -1,0 +1,59 @@
+# ListBud
+
+**A household expense and bill tracker that works offline, for the browser and Android.**
+
+ListBud helps a family record what it spends, keep track of monthly bills, keep photos of receipts, and see what is due next. Everything is saved on the device first, so no screen waits for the internet. The app is in English and Filipino, and amounts are in Philippine pesos.
+
+> **Status: in development.** 29 of the items in the [build plan](context/build-plan.md) are done. The [progress tracker](context/progress-tracker.md) has the details.
+
+## What works now
+
+- **Bills:** add, edit and end bills, repeat them, record full or part payments, and see each one as Paid, Upcoming, Due soon or Overdue.
+- **Expenses:** add, edit, search and filter, with totals by day.
+- **Receipts:** take, choose or drop a photo or a PDF, and link it to a new expense, a bill or a payment. Photos are made smaller, and their GPS position is removed.
+- **Offline:** records and photos stay on the device.
+- **Reading settings:** larger text, less motion, English or Filipino.
+
+## Planned
+
+- The Receipts tab, reports, budgets and reminders.
+- Accounts, a shared household and sync, with Supabase.
+- Ask, a chat box that answers questions about the household's own records.
+
+## Built with
+
+React, TypeScript, Vite, Tailwind CSS, TanStack Router and Query, Dexie (IndexedDB), XState and Capacitor, in a Bun and Turborepo monorepo.
+
+## Run it
+
+You need [Bun](https://bun.sh) 1.4 or newer and Node.js 24 or newer.
+
+```sh
+bun install
+bun run dev
+```
+
+Then open `http://localhost:5173`. This version uses an invented sample household.
+
+| Command | What it does |
+|---|---|
+| `bun run test` | Unit and screen tests |
+| `bun run e2e` | Offline tests in Chrome, on a build |
+| `bun run typecheck` | TypeScript |
+| `bun run lint` | Lint and format check |
+| `bun run check:deps` | Which package may use which |
+| `bun run android:run` | Build and open on a connected Android phone. Needs Android Studio |
+
+## Where things are
+
+| Folder | What is in it |
+|---|---|
+| `apps/web` | The app, and its Android project |
+| `packages` | Shared parts: UI, records, money and date rules, receipts, camera and files, languages |
+| `context` | Product overview, architecture, design rules, build plan and progress |
+
+New to the project? Start with [AGENTS.md](AGENTS.md). Work happens on `dev`. `main` is for releases.
+
+## Credits
+
+[DESIGN.md](DESIGN.md) is a third-party design analysis by [getdesign.md](https://getdesign.md), under its own [license](https://getdesign.md/license). ListBud is not affiliated with CircleCI.
