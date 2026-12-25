@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 0 (Workspace foundation), in progress
-**Last completed:** Item 04 Capacitor Android shell and device check screen (2026-12-25)
+**Last completed:** Item 05 Tokens, fonts and base styles (2026-12-25)
 **In progress:** None
-**Next:** Item 05 Tokens, fonts and base styles
+**Next:** Item 06 Domain schemas and sample data
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -40,7 +40,7 @@ Fill this in as items install packages. The planning references are in `library-
 | react, react-dom, vite, tailwindcss, vite-plugin-pwa | 19.3.1, 19.3.1, 8.4.6, 4.3.5, 2.0.0 | Item 03 |
 | @tanstack/react-router, @tanstack/react-query | 1.172.1, 5.108.9 | Item 03 |
 | @capacitor/* | core, cli, android 9.2.1; camera 9.0.2; filesystem 9.0.0; local-notifications 9.0.1; network, app 9.0.3 | Item 04. The other plugins come with the items that use them |
-| Fontsource packages | _pending_ | Item 05 |
+| Fontsource packages | inter 5.3.2, space-grotesk 5.3.1, space-mono 5.3.1 | Item 05, with clsx 2.1.1 and tailwind-merge 3.7.3 |
 | zod, ulid | _pending_ | Item 06 |
 | i18next, react-i18next, zustand | _pending_ | Item 07 |
 | shadcn primitives and peers | _pending_ | Item 08 |
@@ -62,7 +62,7 @@ Fill this in as items install packages. The planning references are in `library-
 - [x] 02 Tooling (2026-12-25, feat/02-tooling)
 - [x] 03 Web app shell (browser) (2026-12-25, feat/03-web-shell)
 - [x] 04 Capacitor Android shell and device check screen (2026-12-25, feat/04-capacitor-android)
-- [ ] 05 Tokens, fonts and base styles
+- [x] 05 Tokens, fonts and base styles (2026-12-25, feat/05-tokens-fonts-base)
 - [ ] 06 Domain schemas and sample data
 - [ ] 07 Internationalisation
 
@@ -237,6 +237,7 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | The browser file store receives its storage from the app | `device` may not import `data`, where the database will be. Until item 22 the browser keeps files in memory only | None |
 | 2026-12-25 | The app is named ListBud, with the app ID `com.listbud.app` and packages under `@listbud/` | The user chose the name. The folder on the developer machine keeps its old name | All |
 | 2026-12-25 | Photos are taken with the deprecated `getPhoto`; choosing one still uses `chooseFromGallery` | `takePhoto` in camera 9.0.2 loses the photo when Android closes the app behind the camera. Seen on the test phone, and open upstream (ionic-team/capacitor-camera issue 53) | library-docs.md, architecture.md |
+| 2026-12-25 | Space Mono also loads its `latin-ext` file | Without it, its ₱ came from a system font | ui-tokens.md |
 
 ---
 
@@ -295,3 +296,6 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: The device check screen is temporary and for developers, so its text is in English only. In a build it shows only with `VITE_ENABLE_GALLERY=true`.
 - 2026-12-25: The notification icon `ic_stat_listbud` arrives in item 11. Until then Android shows its own info icon.
 - 2026-12-25: The camera leaves its original photo in the app's cache folder. Item 27 should delete it once the prepared image is saved, because it still holds the GPS data.
+- 2026-12-25: Item 05 was compared with `DESIGN.md` by script, in Chrome with the network off and on the phone: 27 colours and 17 type styles, no differences. `display` and `quote` are left out on purpose, see ui-tokens.md.
+- 2026-12-25: `check:design` reports the 10 px `badge` size on `/dev/tokens`. Accepted there, because `DESIGN.md` sets that size. The rule stays on, so it still finds small text elsewhere. Use `badge` for decoration only.
+- 2026-12-25: The type `BillStatus` was added to `@listbud/domain` in item 05, because `tokens.ts` needs it.

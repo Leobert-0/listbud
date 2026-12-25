@@ -1,1 +1,44 @@
+@import "./fonts.css";
 @import "./tokens.css";
+@import "./shadcn.css";
+@import "./base.css";
+
+@layer components {
+  .hl-button-primary,
+  .hl-button-primary-on-dark,
+  .hl-button-slate,
+  .hl-button-slate-on-dark,
+  .hl-button-danger {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full border px-6 py-2 text-center transition-transform duration-fast active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40;
+  }
+  .hl-button-primary {
+    @apply border-primary-edge bg-primary text-button text-on-primary hover:bg-primary-glow;
+  }
+  .hl-button-primary-on-dark {
+    @apply border-primary-glow bg-primary text-button text-on-primary hover:bg-primary-glow;
+  }
+  .hl-button-slate {
+    @apply border-ink bg-slate text-body-lg text-surface hover:bg-slate-light;
+  }
+  .hl-button-slate-on-dark {
+    @apply border-slate-edge bg-slate text-body-lg text-surface hover:bg-slate-light;
+  }
+  .hl-button-danger {
+    @apply border-danger bg-surface text-button text-danger hover:bg-danger-pale;
+  }
+
+  .hl-card {
+    @apply rounded-lg bg-surface p-4 lg:p-6;
+  }
+
+  /* The one navy card with the blue glow. Used by NextDueCard only. */
+  .hl-next-due {
+    @apply rounded-lg bg-navy p-6 text-on-dark;
+    background-image: radial-gradient(circle at 100% 0%, var(--color-accent-blue), transparent 50%);
+  }
+
+  .hl-month-wordmark {
+    @apply overflow-hidden whitespace-nowrap font-display text-wordmark lowercase text-ink;
+    margin-inline-start: -0.06em; /* sits hard against the left edge */
+  }
+}
