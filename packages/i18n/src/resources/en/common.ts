@@ -22,6 +22,7 @@ export const common = {
     overdue_one: "{{count}} day overdue",
     overdue_other: "{{count}} days overdue",
   },
+  month: { choose: "Choose a month", earlier: "Month before", later: "Month after" },
   search: { clear: "Clear the search" },
   spoken: {
     pesos_one: "{{count}} peso",

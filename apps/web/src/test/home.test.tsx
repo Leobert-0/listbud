@@ -27,9 +27,7 @@ describe("Home with the sample household", () => {
     expect(first?.textContent).toContain("Internet");
     expect(first?.textContent).toContain("Overdue");
     expect(within(screen.getByRole("list", { name: "Latest expenses" })).getAllByRole("listitem")).toHaveLength(3);
-    expect(within(screen.getByRole("list", { name: /^Spending in the last/ })).getAllByRole("listitem")).toHaveLength(
-      6,
-    );
+    expect(within(screen.getByRole("list", { name: /^Spending in/ })).getAllByRole("listitem")).toHaveLength(6);
   });
 
   it("asks about what is overdue", async () => {

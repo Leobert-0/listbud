@@ -1,4 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { NotBuiltNote } from "@/screens/not-built/NotBuilt";
+import { ReportsScreen } from "@/screens/reports/ReportsScreen";
+import { reportsSearchSchema } from "@/screens/reports/reportSearch";
 
-export const Route = createFileRoute("/_tabs/reports/")({ component: NotBuiltNote });
+export const Route = createFileRoute("/_tabs/reports/")({
+  validateSearch: reportsSearchSchema,
+  component: ReportsScreen,
+});

@@ -22,6 +22,7 @@ export const common = {
     overdue_one: "{{count}} araw nang lagpas",
     overdue_other: "{{count}} araw nang lagpas",
   },
+  month: { choose: "Pumili ng buwan", earlier: "Naunang buwan", later: "Sumunod na buwan" },
   search: { clear: "Burahin ang hinahanap" },
   spoken: {
     pesos_one: "{{count}} piso",

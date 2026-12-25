@@ -52,6 +52,7 @@ export const queryKeys = {
     bill: (id: string, today: LocalDate) => ["ledger", "bill", id, today],
     home: (today: LocalDate) => ["ledger", "home", today],
     payments: ["ledger", "payments"],
+    spending: (today: LocalDate) => ["ledger", "spending", today],
     receipts: ["ledger", "receipts"],
   },
 } as const;

@@ -12,6 +12,7 @@ export type StepMonth = { month: Month; amount: Centavos };
 type Props = {
   /** Oldest first. */
   months: readonly StepMonth[];
+  /** The one in blue. */
   currentMonth: Month;
   onSelect?: (month: Month) => void;
 };
@@ -26,7 +27,12 @@ export function StepChart({ months, currentMonth, onSelect }: Props) {
         return (
           <li key={month} className="group flex min-w-0 flex-1">
             {onSelect ? (
-              <button type="button" onClick={() => onSelect(month)} className="w-full">
+              <button
+                type="button"
+                aria-current={month === currentMonth}
+                onClick={() => onSelect(month)}
+                className="w-full"
+              >
                 {column}
               </button>
             ) : (

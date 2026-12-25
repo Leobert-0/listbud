@@ -1,9 +1,10 @@
-import { Check, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useId, useState } from "react";
 import { cn } from "../../lib/cn";
-import { Drawer, DrawerBody, DrawerContent, DrawerTitle, DrawerTrigger } from "../../primitives/drawer";
+import { Drawer, DrawerTrigger } from "../../primitives/drawer";
 import { fieldClasses } from "../../primitives/input";
 import type { Choice } from "../chip-group/ChipGroup";
+import { OptionList } from "./OptionList";
 
 type Props<Value extends string> = {
   label: string;
@@ -36,29 +37,15 @@ export function OptionSheet<Value extends string>({ label, placeholder, options,
           </span>
           <ChevronDown aria-hidden className="size-5 shrink-0 text-mute" />
         </DrawerTrigger>
-        <DrawerContent aria-describedby={undefined}>
-          <DrawerTitle>{label}</DrawerTitle>
-          <DrawerBody>
-            <ul className="divide-y divide-hairline">
-              {options.map((option) => (
-                <li key={option.value}>
-                  <button
-                    type="button"
-                    aria-current={option.value === value}
-                    onClick={() => {
-                      onChange(option.value);
-                      setOpen(false);
-                    }}
-                    className="flex min-h-14 w-full items-center justify-between gap-3 text-left text-body text-ink focus-visible:-outline-offset-2"
-                  >
-                    {option.label}
-                    {option.value === value ? <Check aria-hidden className="size-5 shrink-0" /> : null}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </DrawerBody>
-        </DrawerContent>
+        <OptionList
+          title={label}
+          options={options}
+          value={value}
+          onChoose={(chosen) => {
+            onChange(chosen);
+            setOpen(false);
+          }}
+        />
       </Drawer>
     </div>
   );
