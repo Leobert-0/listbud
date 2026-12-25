@@ -20,4 +20,13 @@ export {
   sameDaysLastMonth,
 } from "./monthTotals";
 export { mostUsedFirst } from "./mostUsedFirst";
+export {
+  filterReceipts,
+  type ReceiptFilter,
+  type ReceiptItem,
+  type ReceiptMonth,
+  type ReceiptRecord,
+  receiptItems,
+  receiptMonths,
+} from "./receiptList";
 export { billPeriodId, dueDatesUntil } from "./recurrence";

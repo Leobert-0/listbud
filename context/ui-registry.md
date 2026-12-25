@@ -219,7 +219,9 @@ Status `built`, in the gallery section Motion. Sheets are under Drawer; press fe
 
 | Component | Notes | Used by |
 |---|---|---|
-| ReceiptTile | Photo, name, amount; states: linked, not linked, waiting to upload, downloading, missing file, PDF | M-14, W-05 |
+| ReceiptTile | `packages/ui/src/components/receipt-tile/ReceiptTile.tsx`. `name` (null: not linked), `amount`, `takenOn` (read aloud only), `url` (undefined: loading, null: not on this device), `isPdf`, `transfer` (uploading or downloading), `onPress`. A `<li>` | M-14, W-05 |
+| ReceiptGroup | `packages/ui/src/components/receipt-tile/ReceiptGroup.tsx`. A month with its tiles, three across, on the canvas | M-14 |
+| ReceiptThumbnail | `apps/web/src/screens/receipts/ReceiptThumbnail.tsx`. A `ReceiptTile` with its small photo from the device | M-14 |
 | PhotoViewer | `src`, `alt`, `rotateDeg`, `zoom`, `onZoomChange`, `onError`. Pinch and double tap zoom, a finger or the arrow keys move it. The screen has the Zoom button and uses `PHOTO_ZOOM` | M-13, M-15 |
 | PhotoControl | One labelled 48 px button on navy: `icon`, `label`, `onPress`, `disabled`. `PhotoShell` puts them in a row | M-13, M-15 |
 | LinkSheet | `apps/web/src/screens/capture/LinkSheet.tsx`. New expense, a bill, a payment, save for later. `onChoose` gets the destination | M-13, M-15 |

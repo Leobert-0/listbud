@@ -1,12 +1,11 @@
-import { formatLocalDate } from "@listbud/domain";
-import { billMonths, firstDayOf } from "@listbud/ledger";
+import { billMonths } from "@listbud/ledger";
 import { Button, ChipGroup, EmptyState, ErrorNote, GroupedList, ListGroup, ShowMore } from "@listbud/ui";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useBills, useCategoryLookup, useCurrentMember } from "@/lib/queries";
 import { useListParts } from "@/lib/useListParts";
+import { useMonthTitle } from "@/lib/useMonthTitle";
 import { useToday } from "@/lib/useToday";
-import { usePreferences } from "@/stores/preferences";
 import { BillSummaryRow } from "./BillSummaryRow";
 import { BillsSkeleton } from "./BillsSkeleton";
 import { type BillFilter, billFilters } from "./billFilter";
@@ -15,8 +14,8 @@ import { StillToPayLine } from "./StillToPayLine";
 /** M-05 */
 export function BillsScreen() {
   const { t } = useTranslation(["bills", "errors"]);
-  const language = usePreferences((state) => state.language);
   const today = useToday();
+  const monthTitle = useMonthTitle(today);
   const { status: filter = "all" } = useSearch({ from: "/_tabs/bills/" });
   const navigate = useNavigate({ from: "/bills/" });
   const bills = useBills(today);
@@ -52,11 +51,6 @@ export function BillsScreen() {
   const show = (next: BillFilter) =>
     // A filter is not a screen: back leaves the tab, and the page stays where it is.
     void navigate({ search: next === "all" ? {} : { status: next }, replace: true, resetScroll: false });
-  const monthTitle = (month: string) => {
-    const name = formatLocalDate(firstDayOf(month), language, "monthLong");
-    const year = month.slice(0, 4);
-    return year === today.slice(0, 4) ? name : `${name} ${year}`;
-  };
 
   return (
     <>

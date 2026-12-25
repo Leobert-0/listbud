@@ -35,6 +35,8 @@ export { OptionSheet } from "./components/option-sheet/OptionSheet";
 export { PhotoField } from "./components/photo-field/PhotoField";
 export { PhotoControl } from "./components/photo-viewer/PhotoControl";
 export { PHOTO_ZOOM, PhotoViewer } from "./components/photo-viewer/PhotoViewer";
+export { ReceiptGroup } from "./components/receipt-tile/ReceiptGroup";
+export { ReceiptTile } from "./components/receipt-tile/ReceiptTile";
 export { ReminderPicker } from "./components/reminder-picker/ReminderPicker";
 export { RepeatPicker } from "./components/repeat-picker/RepeatPicker";
 export { SearchField } from "./components/search-field/SearchField";

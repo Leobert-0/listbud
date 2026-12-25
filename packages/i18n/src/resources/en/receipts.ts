@@ -4,6 +4,23 @@ export const receipts = {
     none: "Photos of receipts you take will show here, latest first.",
     action: "Add a receipt",
     noMatch: 'No receipts match "{{search}}".',
+    noneFiltered: "No receipts match this filter.",
+    allLinked: "Every receipt is linked to a record.",
+  },
+  search: "Search a name or an amount",
+  filter: {
+    label: "Show receipts by record",
+    all: "All",
+    unlinked: "Not linked yet",
+    billPeriod: "Bills",
+    payment: "Payments",
+    expense: "Purchases",
+    clear: "Show all receipts",
+  },
+  tile: {
+    missing: "Not on this device",
+    uploading: "Waiting to upload",
+    downloading: "Downloading",
   },
   capture: {
     title: "Add a receipt",

@@ -4,6 +4,23 @@ export const receipts = {
     none: "Dito lalabas ang mga litrato ng resibo, una ang pinakabago.",
     action: "Magdagdag ng resibo",
     noMatch: 'Walang resibong tugma sa "{{search}}".',
+    noneFiltered: "Walang resibong tugma sa filter na ito.",
+    allLinked: "Naka-link na ang lahat ng resibo.",
+  },
+  search: "Maghanap ng pangalan o halaga",
+  filter: {
+    label: "Ipakita ang mga resibo ayon sa talaan",
+    all: "Lahat",
+    unlinked: "Hindi pa naka-link",
+    billPeriod: "Mga bill",
+    payment: "Mga bayad",
+    expense: "Mga binili",
+    clear: "Ipakita ang lahat ng resibo",
+  },
+  tile: {
+    missing: "Wala sa device na ito",
+    uploading: "Naghihintay ma-upload",
+    downloading: "Dina-download",
   },
   capture: {
     title: "Magdagdag ng resibo",

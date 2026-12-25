@@ -1,0 +1,16 @@
+import { type ReactNode, useId } from "react";
+
+/** A month of receipts, on the canvas. Its children are ReceiptTiles. */
+export function ReceiptGroup({ title, children }: { title: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <section aria-labelledby={id} className="grid gap-3">
+      <h2 id={id} className="text-body-strong">
+        {title}
+      </h2>
+      <ul aria-labelledby={id} className="grid grid-cols-3 gap-x-3 gap-y-6">
+        {children}
+      </ul>
+    </section>
+  );
+}
