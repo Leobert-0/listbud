@@ -278,7 +278,7 @@ export type Expense = z.infer<typeof expenseSchema>;
 
 ### Repository save
 
-The record and its outbox entry are written together. `saveExpense()` in `architecture.md`, Data Flows, is the pattern for every record.
+The record and its outbox entry are written together. `createLocalTable()` in `packages/data/src/local/` does this for every record, with `noteChange()` for the entry. Rules that the sample and local repositories share, such as an order or a filter, are in a file of their own beside them.
 
 ### Mapper
 

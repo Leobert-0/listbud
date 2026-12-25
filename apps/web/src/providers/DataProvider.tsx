@@ -1,8 +1,7 @@
-import { createSampleRepositories, type Repositories } from "@listbud/data";
+import { createLocalRepositories, createSampleRepositories, type ListBudDb, type Repositories } from "@listbud/data";
 import type { FileStore } from "@listbud/device";
 import { todayInManila } from "@listbud/domain";
-import { createContext, type ReactNode, useContext, useState } from "react";
-import type { DataMode } from "@/lib/appEnv";
+import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 import { withSampleImages } from "@/lib/sampleImages";
 import { useDevice } from "./DeviceProvider";
 
@@ -17,11 +16,18 @@ type DataContextValue = {
 
 const DataContext = createContext<DataContextValue | null>(null);
 
-type Props = { mode: DataMode; children: ReactNode };
+type Props = {
+  /** The records on this device. Without it, the invented sample household. */
+  db?: ListBudDb | undefined;
+  children: ReactNode;
+};
 
-export function DataProvider({ mode, children }: Props) {
-  const { files } = useDevice();
-  const [data] = useState(() => createData(mode, files));
+export function DataProvider({ db, children }: Props) {
+  const { files, system } = useDevice();
+  const [data] = useState(() => createData(db, files));
+  useEffect(() => {
+    if (db) void system.keepRecords();
+  }, [db, system]);
   return <DataContext value={data}>{children}</DataContext>;
 }
 
@@ -34,8 +40,8 @@ function useData(): DataContextValue {
 export const useRepositories = (): Repositories => useData().repositories;
 export const useReceiptFiles = (): FileStore => useData().files;
 
-function createData(mode: DataMode, files: FileStore): DataContextValue {
-  if (mode === "local") throw new Error("VITE_DATA_MODE=local arrives with item 22");
+function createData(db: ListBudDb | undefined, files: FileStore): DataContextValue {
+  if (db) return { repositories: createLocalRepositories(db), files };
   const seed = { seed: SAMPLE_SEED, today: todayInManila(new Date()) };
   return { repositories: createSampleRepositories(seed), files: withSampleImages(files, seed) };
 }

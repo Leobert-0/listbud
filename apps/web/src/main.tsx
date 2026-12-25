@@ -1,3 +1,4 @@
+import { createBlobStorage, openDb } from "@listbud/data";
 import { setConsoleLogging } from "@listbud/domain";
 import { initI18n } from "@listbud/i18n";
 import { DomainHelpersProvider } from "@listbud/ui";
@@ -20,6 +21,9 @@ setConsoleLogging(import.meta.env.DEV);
 const root = document.getElementById("root");
 if (!root) throw new Error("index.html has no #root element");
 
+/** Opened at its first use. */
+const db = appEnv.dataMode === "local" ? openDb() : undefined;
+
 async function start(container: HTMLElement) {
   const { language } = await loadPreferences();
   await initI18n(language);
@@ -28,8 +32,8 @@ async function start(container: HTMLElement) {
       <I18nProvider>
         <DomainHelpersProvider helpers={domainHelpers}>
           <QueryProvider>
-            <DeviceProvider mode={appEnv.deviceMode}>
-              <DataProvider mode={appEnv.dataMode}>
+            <DeviceProvider mode={appEnv.deviceMode} browserStorage={db && createBlobStorage(db)}>
+              <DataProvider db={db}>
                 <SyncProvider>
                   <AskProvider>
                     <AppRouter />

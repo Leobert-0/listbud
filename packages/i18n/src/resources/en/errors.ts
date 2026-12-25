@@ -33,6 +33,9 @@ export const errors = {
     invalid: "This could not be saved. Check what you entered.",
     notFound: "This is no longer here. Someone may have deleted it.",
   },
+  database: {
+    failed: "Your records could not be reached. Close the app, open it again and try once more.",
+  },
   receipts: {
     tooMany: "You can keep up to 5 photos here. Remove one first.",
   },

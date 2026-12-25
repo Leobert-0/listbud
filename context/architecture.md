@@ -980,31 +980,26 @@ Step-by-step flows for the main operations.
 6. On failure, the form keeps its values and shows `t(error.messageKey)`.
 
 ```ts
-// packages/data/src/expenses/saveExpense.ts
+// packages/data/src/local/noteChange.ts
+import { type EntityName, newId } from "@listbud/domain";
 import type { ListBudDb } from "../db";
-import { type Expense, newId } from "@listbud/domain";
 
-/** The record and its outbox entry are written in one transaction, so neither can exist alone. */
-export async function saveExpense(db: ListBudDb, expense: Expense): Promise<void> {
-  await db.transaction("rw", db.expenses, db.outbox, async () => {
-    const existing = await db.expenses.get(expense.id);
-    await db.expenses.put(expense);
-    // An unsent entry always sends the newest version of the record, so one is enough.
-    // An entry that was already sent once may have been applied, so it is never reused.
-    const unsent = await db.outbox
-      .where({ entity: "expenses", entityId: expense.id })
-      .filter((entry) => entry.attempts === 0)
-      .first();
-    if (unsent) return;
-    await db.outbox.add({
-      id: newId(),
-      entity: "expenses",
-      entityId: expense.id,
-      op: existing ? "update" : "insert",
-      createdAt: new Date().toISOString(),
-      attempts: 0,
-    });
-  });
+/** Call this in the transaction that writes the record, so that neither can exist alone. */
+export async function noteChange(
+  db: ListBudDb,
+  entity: EntityName,
+  entityId: string,
+  op: "insert" | "update",
+): Promise<void> {
+  // An unsent entry always sends the newest version of the record, so one is enough.
+  // An entry that was already sent once may have been applied, so it is never reused.
+  const unsent = await db.outbox
+    .where({ entity, entityId })
+    .filter(({ attempts }) => attempts === 0)
+    .first();
+  if (unsent) return;
+  const createdAt = new Date().toISOString();
+  await db.outbox.add({ id: newId(), entity, entityId, op, createdAt, attempts: 0, lastError: null });
 }
 ```
 
@@ -1095,7 +1090,7 @@ export type Repositories = {
 ```
 
 - `createSampleRepositories(seed)` builds everything from `@listbud/mocks` in memory, with a delay of 0 to 150 ms so loading states are visible.
-- `createLocalRepositories(db, fileStore)` uses Dexie.
+- `createLocalRepositories(db)` uses Dexie. Its tables are made by `createLocalTable()`, which filters by household, hides deleted records, checks each record and writes the outbox entry. Inside a transaction an error is thrown, because only that undoes the earlier writes; `attempt()` turns it into a `Result`.
 - Every method returns `Promise<Result<T>>` (see `code-standards.md`).
 - Screens never import a repository. They use hooks from `apps/web/src/lib/queries.ts`.
 
@@ -1103,44 +1098,67 @@ export type Repositories = {
 
 ```ts
 // packages/data/src/db.ts
-import Dexie, { type EntityTable, type Table } from "dexie";
 import type {
   Bill,
   BillPeriod,
+  Budget,
+  CategoryPreference,
+  Conversation,
+  CustomCategory,
   Expense,
+  Household,
+  Member,
   OutboxEntry,
   Payment,
   Receipt,
   Reminder,
-  StoredFile,
   SyncConflict,
-  SyncStateRow,
 } from "@listbud/domain";
+import Dexie, { type Table } from "dexie";
 
+/** Only a browser keeps receipt images here. On Android they are files. */
+export type StoredFile = { id: string; blob: Blob };
+/** Small facts about this device, such as which household is open. */
+export type SyncStateRow = { key: string; value: string };
+
+/** Every ID is made by the app and never by the database, so Dexie's EntityTable is not used: it makes the ID optional. */
 export type ListBudDb = Dexie & {
-  bills: EntityTable<Bill, "id">;
-  billPeriods: EntityTable<BillPeriod, "id">;
-  payments: EntityTable<Payment, "id">;
-  expenses: EntityTable<Expense, "id">;
-  receipts: EntityTable<Receipt, "id">;
-  files: EntityTable<StoredFile, "id">;
-  reminders: EntityTable<Reminder, "id">;
-  outbox: EntityTable<OutboxEntry, "id">;
-  conflicts: EntityTable<SyncConflict, "id">;
+  households: Table<Household, string>;
+  members: Table<Member, [householdId: string, userId: string]>;
+  bills: Table<Bill, string>;
+  billPeriods: Table<BillPeriod, string>;
+  payments: Table<Payment, string>;
+  expenses: Table<Expense, string>;
+  receipts: Table<Receipt, string>;
+  customCategories: Table<CustomCategory, string>;
+  categoryPreferences: Table<CategoryPreference, [householdId: string, builtInId: string]>;
+  budgets: Table<Budget, string>;
+  files: Table<StoredFile, string>;
+  reminders: Table<Reminder, number>;
+  conversations: Table<Conversation, string>;
+  outbox: Table<OutboxEntry, string>;
+  conflicts: Table<SyncConflict, string>;
   syncState: Table<SyncStateRow, string>;
 };
 
 export function openDb(name = "listbud"): ListBudDb {
   const db = new Dexie(name) as ListBudDb;
   // List only the fields you query by. Everything else is stored without being indexed.
+  // Once a version has shipped, never edit it: add db.version(n).
   db.version(1).stores({
-    bills: "id, householdId, categoryId",
-    billPeriods: "id, billId, dueOn, [householdId+dueOn]",
+    households: "id",
+    members: "[householdId+userId], householdId",
+    bills: "id, householdId",
+    billPeriods: "id, billId, [householdId+dueOn]",
     payments: "id, billPeriodId, [householdId+paidOn]",
-    expenses: "id, categoryId, [householdId+spentOn]",
-    receipts: "id, uploadStatus, [householdId+capturedAt]",
+    expenses: "id, [householdId+spentOn]",
+    receipts: "id, householdId, uploadStatus",
+    customCategories: "id, householdId",
+    categoryPreferences: "[householdId+builtInId], householdId",
+    budgets: "id, householdId",
     files: "id",
-    reminders: "++id, billPeriodId, fireAt",
+    reminders: "id, fireAt",
+    conversations: "id",
     outbox: "id, [entity+entityId], createdAt",
     conflicts: "id, createdAt",
     syncState: "key",

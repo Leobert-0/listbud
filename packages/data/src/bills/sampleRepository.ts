@@ -3,6 +3,7 @@ import { billPeriodId, dueDatesUntil, PERIODS_AHEAD_DAYS } from "@listbud/ledger
 import { isInRange } from "../dateRange";
 import type { BillPeriodRepository, BillRepository } from "../repositories";
 import type { SampleStore } from "../sample/sampleStore";
+import { byDueDate, byName } from "./order";
 
 export function createSampleBills({ bills, billPeriods }: SampleStore): BillRepository {
   function ensurePeriodsOf(bill: Bill, until: LocalDate): Result<void> {
@@ -17,7 +18,7 @@ export function createSampleBills({ bills, billPeriods }: SampleStore): BillRepo
   }
 
   return {
-    list: async () => ok(bills.list().sort((a, b) => a.name.localeCompare(b.name))),
+    list: async () => ok(bills.list().sort(byName)),
     get: async (id) => bills.find(id),
     save: async (input) => bills.save(input),
     async end(id, lastDueOn) {
@@ -42,7 +43,7 @@ export function createSampleBillPeriods({ billPeriods }: SampleStore): BillPerio
       const matches = billPeriods
         .list()
         .filter(({ billId, dueOn }) => isInRange(dueOn, filter) && (filter.billId ?? billId) === billId);
-      return ok(matches.sort((a, b) => a.dueOn.localeCompare(b.dueOn) || a.id.localeCompare(b.id)));
+      return ok(matches.sort(byDueDate));
     },
     get: async (id) => billPeriods.find(id),
     async setAmount(id, change) {

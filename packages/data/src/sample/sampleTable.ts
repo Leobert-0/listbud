@@ -1,15 +1,7 @@
 import { newId, ok, type Result } from "@listbud/domain";
 import type { z } from "zod";
+import type { SyncedKeys, SyncedRecord } from "../syncedRecord";
 import { notFound, validate } from "../validate";
-
-type SyncedRecord = {
-  id: string;
-  householdId: string;
-  rev: number;
-  updatedAt: string;
-  deletedAt: string | null;
-};
-type SyncedKeys = keyof SyncedRecord;
 
 /** One kind of record, in memory, with the same rules as the database: checked, filtered and never really deleted. */
 export type SampleTable<T extends SyncedRecord> = {

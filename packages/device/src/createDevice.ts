@@ -28,7 +28,7 @@ export function createDevice(
     return {
       kind: "mock",
       camera: createMockCamera(),
-      files: createBlobFileStore(createMemoryBlobStorage()),
+      files: createBlobFileStore(browserStorage),
       notifications: createMockNotifications(),
       network: createMockNetwork(),
       system: createMockSystem(),

@@ -33,6 +33,9 @@ export const errors = {
     invalid: "Hindi ito na-save. Tingnan ulit ang inilagay mo.",
     notFound: "Wala na ito rito. Baka may nagbura na nito.",
   },
+  database: {
+    failed: "Hindi mabuksan ang mga tala mo. Isara ang app, buksan ulit, at subukang muli.",
+  },
   receipts: {
     tooMany: "Hanggang 5 litrato lang ang kasya rito. Mag-alis muna ng isa.",
   },
