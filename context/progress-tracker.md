@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 1 (Design system), in progress
-**Last completed:** Item 12 Shells and navigation (2026-12-25)
+**Last completed:** Item 13 Component gallery (2026-12-25)
 **In progress:** None
-**Next:** Item 13 Component gallery
+**Next:** Item 14 Welcome, sign-in and household setup
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -74,7 +74,7 @@ Fill this in as items install packages. The planning references are in `library-
 - [x] 10 Core components (2026-12-25, feat/10-core-components)
 - [x] 11 Brand, icons and empty states (2026-12-25, feat/11-brand)
 - [x] 12 Shells and navigation (2026-12-25, feat/12-shells)
-- [ ] 13 Component gallery
+- [x] 13 Component gallery (2026-12-25, feat/13-gallery)
 
 ### Phase 2: Core Screens
 
@@ -255,6 +255,7 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | Tabs replace each other in the history | Android back leaves the app from a tab and does not walk through every tab visited | layout/TabBar.tsx |
 | 2026-12-25 | Back from Home puts the app in the background (`minimizeApp`) and does not end it | This is what Android itself does, and it reopens at once | packages/device/src/system |
 | 2026-12-25 | `@listbud/device` has a `system` adapter: back button, keyboard, status bar style | Every native capability goes through the device package | packages/device |
+| 2026-12-25 | A date in words, such as "Sa loob ng 3 araw", may wrap; a written date may not | In Filipino with larger text the words ran under the status badge | components/date-text |
 
 ---
 
@@ -338,3 +339,5 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: The router's memory history never asks a blocker on the way back. Tests of `UnsavedChangesGuard` need `createBrowserHistory`.
 - 2026-12-25: Android back, the keyboard and the status bar icons are tested with the mock device only. They still have to be tried on the phone.
 - 2026-12-25: A tab keeps its scroll position. Its filters are kept once a screen has filters, from item 16.
+- 2026-12-25: The detector's one finding on the gallery is the 10 px "Sample data" badge, which DESIGN.md sets (accepted in item 10).
+- 2026-12-25: Phase 1 is complete in the browser. Still to be tried on the phone, with its screen on: motion frame rate, the gallery in both languages and sizes, Android back, the keyboard hiding the Add button, light status bar icons on navy, the app icon and the splash.

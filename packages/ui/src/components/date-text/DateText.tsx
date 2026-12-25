@@ -1,5 +1,6 @@
 import type { LocalDate } from "@listbud/domain";
 import { useTranslation } from "react-i18next";
+import { cn } from "../../lib/cn";
 import { useDomainHelpers } from "../../lib/domainHelpers";
 import { useLanguage } from "../../lib/useLanguage";
 
@@ -22,21 +23,19 @@ export function DateText({ date, today, style = "relative" }: Props) {
   const { daysBetween, formatLocalDate } = useDomainHelpers();
   const language = useLanguage();
 
-  const text = () => {
-    if (style === "relative") {
-      const days = daysBetween(today, date);
-      if (days === 0) return t("day.today");
-      if (days === 1) return t("day.tomorrow");
-      if (days === -1) return t("day.yesterday");
-      if (days > 1 && days < WORDS_UNTIL_DAYS) return t("day.ahead", { count: days });
-    }
-    const sameYear = date.slice(0, 4) === today.slice(0, 4);
-    return formatLocalDate(date, language, style !== "long" && sameYear ? "short" : "long");
+  const words = () => {
+    const days = daysBetween(today, date);
+    if (days === 0) return t("day.today");
+    if (days === 1) return t("day.tomorrow");
+    if (days === -1) return t("day.yesterday");
+    return days > 1 && days < WORDS_UNTIL_DAYS ? t("day.ahead", { count: days }) : null;
   };
+  const inWords = style === "relative" ? words() : null;
+  const sameYear = date.slice(0, 4) === today.slice(0, 4);
 
   return (
-    <time dateTime={date} className="whitespace-nowrap tabular">
-      {text()}
+    <time dateTime={date} className={cn("tabular", !inWords && "whitespace-nowrap")}>
+      {inWords ?? formatLocalDate(date, language, style !== "long" && sameYear ? "short" : "long")}
     </time>
   );
 }

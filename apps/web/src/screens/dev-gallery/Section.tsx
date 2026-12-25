@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section id={title.toLowerCase().replaceAll(" ", "-")} className="grid gap-4">
-      <h2 className="text-heading-md">{title}</h2>
+      <h3 className="text-heading-md">{title}</h3>
       {children}
     </section>
   );

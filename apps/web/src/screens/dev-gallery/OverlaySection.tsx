@@ -141,6 +141,9 @@ export function OverlaySection() {
           >
             With an action
           </Button>
+          <Button variant="slate" onClick={() => toast.success("Backup saved")}>
+            Success
+          </Button>
           <Button variant="slate" onClick={() => toast.error(t("errors:files.failed"))}>
             Error
           </Button>

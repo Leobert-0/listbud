@@ -34,13 +34,22 @@ export function FormSection() {
   const [amount, setAmount] = useState<Centavos | null>(2_450_75);
   const [empty, setEmpty] = useState<Centavos | null>(null);
   const [category, setCategory] = useState<string | null>(null);
+  const [chosen, setChosen] = useState("tuition");
   const [spentOn, setSpentOn] = useState<LocalDate>(TODAY);
+  const [badDate, setBadDate] = useState<LocalDate>("2026-12-28");
   const [firstDueOn, setFirstDueOn] = useState<LocalDate>("2026-12-31");
   const [method, setMethod] = useState<PaymentMethod>("cash");
   const [frequency, setFrequency] = useState<Frequency>("monthly");
   const [reminders, setReminders] = useState([3, 1, 0]);
   const [photos, setPhotos] = useState([samplePhoto(1), samplePhoto(2)]);
   const [detailsOpen, setDetailsOpen] = useState(false);
+
+  const categories = builtInCategories.map(({ id, icon, searchWords }) => ({
+    id,
+    icon,
+    name: t(`categories:${id}.name`),
+    searchWords: [...searchWords.en, ...searchWords.fil],
+  }));
 
   // Enough years for three yearly dates.
   const nextDates = dueDatesUntil({ frequency, firstDueOn, lastDueOn: null }, addDays(firstDueOn, 1200)).slice(1);
@@ -56,17 +65,21 @@ export function FormSection() {
       />
       <CategoryPicker
         label="Category"
-        categories={builtInCategories.map(({ id, icon, searchWords }) => ({
-          id,
-          icon,
-          name: t(`categories:${id}.name`),
-          searchWords: [...searchWords.en, ...searchWords.fil],
-        }))}
+        categories={categories}
         value={category}
         onChange={setCategory}
         error={category ? undefined : t("errors:category.required")}
       />
+      <CategoryPicker label="Category, chosen" categories={categories} value={chosen} onChange={setChosen} />
       <DateField label="Date" value={spentOn} today={TODAY} max={TODAY} onChange={setSpentOn} />
+      <DateField
+        label="Date with an error"
+        value={badDate}
+        today={TODAY}
+        max={TODAY}
+        onChange={setBadDate}
+        error={badDate > TODAY ? t("errors:date.invalid") : undefined}
+      />
       <DateField label="First due date" quickDays={false} value={firstDueOn} today={TODAY} onChange={setFirstDueOn} />
       <RepeatPicker label="Repeat" value={frequency} onChange={setFrequency} nextDates={nextDates} />
       <ReminderPicker label="Remind me" value={reminders} onChange={setReminders} />
@@ -78,6 +91,14 @@ export function FormSection() {
         onAdd={() => setPhotos((all) => [...all, samplePhoto(Date.now())])}
         onOpen={() => undefined}
         onRemove={(id) => setPhotos((all) => all.filter((photo) => photo.id !== id))}
+      />
+      <PhotoField
+        label="Photos, none yet"
+        photos={[]}
+        max={MAX_RECEIPTS_PER_RECORD}
+        onAdd={() => undefined}
+        onOpen={() => undefined}
+        onRemove={() => undefined}
       />
       <MoreDetails open={detailsOpen} onOpenChange={setDetailsOpen}>
         <Field label="Note" optional helper="Only your household sees this.">
