@@ -9,7 +9,7 @@ export type LedgerEntry = {
   source: "payment" | "expense";
 };
 
-type LedgerInput = {
+export type LedgerInput = {
   payments: readonly Payment[];
   expenses: readonly Expense[];
   /** A payment takes the category of its bill. */
@@ -21,7 +21,7 @@ type LedgerInput = {
 
 const DATE_LENGTH = "_2026-12-28".length;
 /** The reverse of billPeriodId(). */
-const billIdOf = (billPeriodId: string): string => billPeriodId.slice(0, -DATE_LENGTH);
+export const billIdOf = (billPeriodId: string): string => billPeriodId.slice(0, -DATE_LENGTH);
 
 /** Money that left the household. Every total in the app is a sum over this list. */
 export function ledgerEntries({ payments, expenses, bills, from, to }: LedgerInput): LedgerEntry[] {

@@ -1,5 +1,6 @@
 import { createMockCamera, nativeCamera, webCamera } from "./camera/adapters";
 import type { CameraAdapter } from "./camera/types";
+import { type DocumentAdapter, fileInput } from "./documents/adapters";
 import { createBlobFileStore, createMemoryBlobStorage } from "./files/blobFileStore";
 import { nativeFileStore } from "./files/nativeFileStore";
 import type { BlobStorage, FileStore } from "./files/types";
@@ -14,6 +15,7 @@ import { createMockSystem, nativeSystem, type SystemAdapter, webSystem } from ".
 export type Device = {
   kind: Runtime | "mock";
   camera: CameraAdapter;
+  documents: DocumentAdapter;
   files: FileStore;
   notifications: NotificationAdapter;
   network: NetworkAdapter;
@@ -30,6 +32,7 @@ export function createDevice(
     return {
       kind: "mock",
       camera: createMockCamera(),
+      documents: fileInput,
       files: createBlobFileStore(browserStorage),
       notifications: createMockNotifications(),
       network: createMockNetwork(),
@@ -41,6 +44,7 @@ export function createDevice(
   return {
     kind: native ? "native" : "web",
     camera: native ? nativeCamera : webCamera,
+    documents: fileInput,
     files: native ? nativeFileStore : createBlobFileStore(browserStorage),
     notifications: native ? nativeNotifications : webNotifications,
     network: deviceNetwork,

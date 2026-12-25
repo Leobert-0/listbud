@@ -1,6 +1,7 @@
 export { createMockCamera } from "./camera/adapters";
 export type { CameraAdapter, PickedImage } from "./camera/types";
 export { createDevice, type Device } from "./createDevice";
+export type { DocumentAdapter } from "./documents/adapters";
 export { createBlobFileStore, createMemoryBlobStorage } from "./files/blobFileStore";
 export type { BlobStorage, FileStore } from "./files/types";
 export { createMockNetwork, type MockNetwork, type NetworkAdapter, type NetworkState } from "./network/adapters";

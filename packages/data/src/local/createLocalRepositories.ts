@@ -1,3 +1,4 @@
+import { createLocalBackups } from "../backups/repository";
 import { createLocalBillPeriods, createLocalBills } from "../bills/repository";
 import { createLocalBudgets } from "../budgets/repository";
 import { createLocalCategories } from "../categories/repository";
@@ -26,5 +27,6 @@ export function createLocalRepositories(db: ListBudDb): Repositories {
     reminders: createLocalReminders(db),
     conversations: createLocalConversations(db),
     conflicts: createLocalConflicts(db),
+    backups: createLocalBackups(tables),
   };
 }

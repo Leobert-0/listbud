@@ -21,7 +21,10 @@ export function SettingsScreen() {
           <ListCard label={t("records")}>
             <SettingRow label={t("budgets:title")} onPress={() => void navigate({ to: "/budgets" })} />
             {member.role === "viewer" ? null : (
-              <SettingRow label={t("categories.title")} onPress={() => void navigate({ to: "/categories" })} />
+              <>
+                <SettingRow label={t("categories.title")} onPress={() => void navigate({ to: "/categories" })} />
+                <SettingRow label={t("export.title")} onPress={() => void navigate({ to: "/export" })} />
+              </>
             )}
           </ListCard>
         </section>

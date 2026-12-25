@@ -59,6 +59,11 @@ export const errors = {
     pdfTooLarge: "Mas malaki sa 5 MB ang PDF na ito. Pumili ng mas maliit, o kunan ito ng litrato.",
     notAPhoto: "Hindi mabuksan ang file na ito bilang litrato. Pumili ng iba.",
   },
+  backup: {
+    invalid: "Hindi ito backup ng ListBud, o sira ang file. Pumili ng iba.",
+    newer: "Galing ang backup na ito sa mas bagong ListBud. I-update ang app, saka subukan ulit.",
+    notEmpty: "Sa walang lamang sambahayan lang puwedeng ibalik ang backup. May mga tala na rito.",
+  },
   share: {
     failed: "Hindi ito naibahagi. Subukan ulit.",
   },

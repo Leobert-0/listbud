@@ -1,12 +1,16 @@
 import {
   addDays,
+  type Backup,
   type BillInput,
   type ExpenseInput,
   newId,
   type PaymentInput,
+  parseBackup,
   type ReceiptInput,
   type Result,
+  sumCentavos,
 } from "@listbud/domain";
+import { ledgerEntries } from "@listbud/ledger";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Repositories } from "./repositories";
 
@@ -297,6 +301,69 @@ export function describeRepositories(name: string, create: () => Promise<Reposit
         expect(await data(repositories.reminders.list())).toMatchObject([sooner, later]);
         await data(repositories.reminders.replaceAll([]));
         expect(await data(repositories.reminders.list())).toEqual([]);
+      });
+    });
+
+    describe("a backup", () => {
+      const total = async () => {
+        const [bills, payments, expenses] = await Promise.all([
+          data(repositories.bills.list()),
+          data(repositories.payments.list()),
+          data(repositories.expenses.list()),
+        ]);
+        const entries = ledgerEntries({ bills, payments, expenses, from: "0001-01-01", to: "9999-12-31" });
+        return { count: entries.length, amount: sumCentavos(entries.map(({ amount }) => amount)) };
+      };
+      /** As it is after it was in a file. */
+      const throughFile = async (made: Promise<Result<Backup>>) => {
+        const backup = parseBackup(JSON.stringify(await data(made)));
+        if (!backup.ok) throw new Error(backup.error.messageKey);
+        return backup.data;
+      };
+
+      it("gives an empty household the same records and totals", async () => {
+        await data(repositories.categories.setPreference({ builtInId: "loan", hidden: true, renamedTo: null }));
+        await data(
+          repositories.categories.saveCustom({ name: "Alaga", kind: "expense", icon: "package", hidden: false }),
+        );
+        const read = async () => ({
+          total: await total(),
+          household: await data(repositories.households.current()),
+          members: await data(repositories.members.list()),
+          periods: (await data(repositories.billPeriods.listByDueDate())).map(({ id }) => id),
+          receipts: (await data(repositories.receipts.list())).map(({ id }) => id),
+          categories: await data(repositories.categories.list()),
+          budgets: (await data(repositories.budgets.list())).map(({ id }) => id),
+        });
+        const before = await read();
+        const backup = await throughFile(repositories.backups.create(new Date()));
+
+        await data(repositories.households.create({ name: "Empty", displayName: "Ana" }));
+        expect(await total()).toEqual({ count: 0, amount: 0 });
+        expect(await data(repositories.backups.canRestore())).toBe(true);
+        await data(repositories.backups.restore(backup));
+        // The server does not know this household until its owner signs in here.
+        expect(await read()).toEqual({ ...before, household: { ...before.household, createdBy: null } });
+      });
+
+      it("never goes over records that are there", async () => {
+        const backup = await throughFile(repositories.backups.create(new Date()));
+        await data(repositories.households.create({ name: "Used", displayName: "Ana" }));
+        await data(repositories.expenses.save(expense));
+        expect(await data(repositories.backups.canRestore())).toBe(false);
+        expect(await error(repositories.backups.restore(backup))).toEqual({
+          code: "conflict",
+          messageKey: "errors:backup.notEmpty",
+        });
+        expect(await data(repositories.households.current())).toMatchObject({ name: "Used" });
+        expect(await total()).toEqual({ count: 1, amount: expense.amountCentavos });
+      });
+
+      it("leaves out what was deleted", async () => {
+        const saved = await data(repositories.expenses.save(expense));
+        await data(repositories.expenses.remove(saved.id));
+        const { records } = await data(repositories.backups.create(new Date()));
+        expect(records.expenses.map(({ id }) => id)).not.toContain(saved.id);
       });
     });
 
