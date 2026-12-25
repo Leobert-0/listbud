@@ -50,7 +50,7 @@ Points that shape this architecture (details and code in `library-docs.md`):
 | Need | How it works | Decision |
 |---|---|---|
 | Camera and photo picker | `@capacitor/camera` opens the phone's camera app or the Android photo picker. No camera permission is needed when photos are not saved to the gallery | Use it in both the APK and the browser, behind `@listbud/device` |
-| Local database | IndexedDB works in the browser and in the WebView. Android can clear web storage when space runs low unless the app asks for persistent storage | Dexie, plus `navigator.storage.persist()` at first launch. Unsent changes are the priority to upload |
+| Local database | IndexedDB works in the browser and in the WebView. Android can clear web storage when space runs low. The app asks for persistent storage, but the Android WebView says no (tried in item 25) | Dexie, plus `navigator.storage.persist()` at each start, which helps in a browser only. See open question 15. Unsent changes are the priority to upload |
 | Receipt images on Android | `Directory.Data` is private to the app and removed on uninstall | Filesystem plugin, not IndexedDB, so large images stay out of web storage |
 | Notifications | `@capacitor/local-notifications` schedules them on the device. Android 13 and newer ask for permission | Inexact timing is enough. The exact-alarm permission is not requested |
 | Notifications in a browser | A closed web page cannot show a scheduled notification | The browser shows reminders inside the app only |
@@ -1501,7 +1501,7 @@ Secrets: `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, set with `supabase secrets 
 
 | Variable | Where | Purpose |
 |---|---|---|
-| `VITE_DATA_MODE` | web | `sample`, `local` |
+| `VITE_DATA_MODE` | web | `sample`, `local`. Not set: `sample` while developing, `local` in a build |
 | `VITE_DEVICE_MODE` | web | `auto`, `mock`, `real` |
 | `VITE_ENABLE_GALLERY` | web | Show `/dev/gallery` in non-development builds |
 | `VITE_SUPABASE_URL` | web | Project URL (Phase 8). Empty means device-only mode |

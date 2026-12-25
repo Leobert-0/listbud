@@ -9,6 +9,7 @@ export const common = {
     delete: "Delete",
     retry: "Try again",
     undo: "Undo",
+    showMore: "Show more",
   },
   saved: "Saved",
   sampleData: "Sample data",
@@ -47,5 +48,7 @@ export const common = {
     keep: "Keep editing",
     leave: "Leave",
   },
+  draft: { kept: "This is what you typed earlier today.", startOver: "Start over" },
+  failed: { title: "Something went wrong", home: "Go to Home" },
   notBuilt: "This screen is not built yet.",
 } as const;

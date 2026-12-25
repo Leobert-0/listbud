@@ -24,6 +24,7 @@ export { LabelBadge } from "./components/label-badge/LabelBadge";
 export { GroupedList, ListGroup } from "./components/list/GroupedList";
 export { ListCard } from "./components/list/ListCard";
 export { ListRow } from "./components/list/ListRow";
+export { ShowMore } from "./components/list/ShowMore";
 export { MethodPicker } from "./components/method-picker/MethodPicker";
 export { Money } from "./components/money/Money";
 export { MonthWordmark } from "./components/month-wordmark/MonthWordmark";

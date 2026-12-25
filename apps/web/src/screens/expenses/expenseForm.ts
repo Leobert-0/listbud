@@ -24,8 +24,6 @@ export const expenseFormSchema = (today: LocalDate) =>
 export type ExpenseFormInput = z.input<ReturnType<typeof expenseFormSchema>>;
 export type ExpenseFormValues = z.output<ReturnType<typeof expenseFormSchema>>;
 
-export type ExpenseDraft = { day: LocalDate; values: ExpenseFormInput };
-
 type Defaults = { today: LocalDate; method: PaymentMethod; paidBy: string };
 
 export function emptyExpenseForm({ today, method: lastMethod, paidBy: payer }: Defaults): ExpenseFormInput {

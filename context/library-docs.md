@@ -538,7 +538,8 @@ await db.billPeriods
 - Inside `db.transaction(...)`, only await Dexie calls. Awaiting `fetch` or a file write ends the transaction.
 - A schema change is a new `db.version(n)` with `.upgrade()` when data must change. Never edit a version that has shipped.
 - `null` and `undefined` are not indexed. `where("deletedAt").equals(null)` throws. Filter deleted records in code.
-- Ask for persistent storage once: `await navigator.storage?.persist()`. Android then keeps the database when space is low. `system.keepRecords()` in `@listbud/device` does it. Show the result in Settings.
+- Ask for persistent storage once: `await navigator.storage?.persist()`. A browser that says yes keeps the database when space is low. The Android WebView said no in item 25, so on Android this protects nothing. `system.keepRecords()` in `@listbud/device` asks. Show the result in Settings.
+- `vite preview` runs once per project. A second one on another port stops with "Found another Vite preview process".
 - In tests, import `fake-indexeddb/auto` first and open each database with its own name.
 
 ---

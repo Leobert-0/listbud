@@ -1,5 +1,6 @@
 import { cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";
+import { useDrafts } from "@/stores/drafts";
 
 // jsdom has no matchMedia. Reduced motion makes every change instant, so tests do not wait for one.
 window.matchMedia = (media) =>
@@ -17,4 +18,7 @@ window.ResizeObserver = class {
   disconnect() {}
 };
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  useDrafts.setState({ drafts: {} });
+});

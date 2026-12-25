@@ -33,6 +33,12 @@ export const errors = {
     invalid: "This could not be saved. Check what you entered.",
     notFound: "This is no longer here. Someone may have deleted it.",
   },
+  account: {
+    notReady: "Accounts are not ready yet. You can use the app on this device without one.",
+  },
+  screen: {
+    failed: "This screen could not be shown. Try again, or go to Home.",
+  },
   database: {
     failed: "Your records could not be reached. Close the app, open it again and try once more.",
   },

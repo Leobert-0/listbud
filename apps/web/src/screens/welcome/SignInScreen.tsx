@@ -5,11 +5,13 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormError } from "@/layout/FormError";
 import { PlainShell } from "@/layout/PlainShell";
-import { account } from "@/lib/account";
+import { useAccount } from "@/lib/account";
+import { useHousehold } from "@/lib/queries";
 import { useAppForm } from "@/lib/useAppForm";
 import { useFinishSetup } from "@/lib/useFinishSetup";
 import { useKeyboardOpen } from "@/lib/useKeyboardOpen";
 import { useOnline } from "@/lib/useOnline";
+import { useIsSample } from "@/providers/DataProvider";
 import { usePreferences } from "@/stores/preferences";
 import { PasswordInput } from "./PasswordInput";
 
@@ -31,7 +33,10 @@ export function SignInScreen({ form, joining }: Props) {
   const { t } = useTranslation("welcome");
   const online = useOnline();
   const keyboardOpen = useKeyboardOpen();
-  const started = usePreferences((state) => state.started);
+  const isSample = useIsSample();
+  const household = useHousehold();
+  const chosen = usePreferences((state) => state.started);
+  const started = isSample ? chosen : Boolean(household.data);
 
   return (
     <PlainShell
@@ -62,6 +67,7 @@ function PasswordForm({ form, joining }: { form: "sign-in" | "create"; joining: 
   const { t } = useTranslation("welcome");
   const navigate = useNavigate();
   const finishSetup = useFinishSetup();
+  const account = useAccount();
   const [failure, setFailure] = useState<AppError | null>(null);
   const creating = form === "create";
   const { text, errorOf, handleSubmit, formState } = useAppForm({
@@ -122,6 +128,7 @@ function PasswordForm({ form, joining }: { form: "sign-in" | "create"; joining: 
 
 function ResetForm({ joining }: { joining: boolean }) {
   const { t } = useTranslation("welcome");
+  const account = useAccount();
   const [failure, setFailure] = useState<AppError | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const { text, errorOf, handleSubmit, formState } = useAppForm({

@@ -33,6 +33,12 @@ export const errors = {
     invalid: "Hindi ito na-save. Tingnan ulit ang inilagay mo.",
     notFound: "Wala na ito rito. Baka may nagbura na nito.",
   },
+  account: {
+    notReady: "Hindi pa handa ang mga account. Magagamit mo ang app sa device na ito kahit wala nito.",
+  },
+  screen: {
+    failed: "Hindi maipakita ang screen na ito. Subukan ulit, o pumunta sa Home.",
+  },
   database: {
     failed: "Hindi mabuksan ang mga tala mo. Isara ang app, buksan ulit, at subukang muli.",
   },

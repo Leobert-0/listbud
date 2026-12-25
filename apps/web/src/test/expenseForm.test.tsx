@@ -1,7 +1,9 @@
+import { newId } from "@listbud/domain";
 import { initI18n } from "@listbud/i18n";
 import { createBrowserHistory } from "@tanstack/react-router";
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useDrafts } from "@/stores/drafts";
 import { usePreferences } from "@/stores/preferences";
 import { useSession } from "@/stores/session";
 import { openApp, openAppWith } from "./openApp";
@@ -9,7 +11,7 @@ import { openApp, openAppWith } from "./openApp";
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-25T04:00:00Z") });
   window.scrollTo = vi.fn() as typeof window.scrollTo;
-  useSession.setState({ sampleRole: "owner", signedIn: false, tabSearch: {}, expenseDraft: null });
+  useSession.setState({ sampleRole: "owner", signedIn: false, tabSearch: {} });
   usePreferences.setState({ started: true, language: "en", detailsOpen: { expense: true } });
   await initI18n("en");
   return () => void vi.useRealTimers();
@@ -72,20 +74,20 @@ describe("a new expense", () => {
     expect(screen.getByLabelText<HTMLInputElement>(/^Shop/).value).toBe("Kanto Burger");
     await user.click(screen.getByRole("button", { name: "Start over" }));
     expect((await amount()).value).toBe("");
-    expect(screen.queryByText("This is the expense you did not finish.")).toBeNull();
-    expect(useSession.getState().expenseDraft).toBeNull();
+    expect(screen.queryByText("This is what you typed earlier today.")).toBeNull();
+    expect(useDrafts.getState().drafts.expense).toBeUndefined();
   });
 
   it("forgets a draft of yesterday, and one that was saved", async () => {
     const values = { amountCentavos: 99_00, categoryId: "health", spentOn: "2026-12-24", merchant: "" };
-    useSession.setState({ expenseDraft: { day: "2026-12-24", values } });
+    useDrafts.setState({ drafts: { expense: { day: "2026-12-24", id: newId(), values } } });
     const { user, path } = openApp("/expenses", "/expenses/new");
     expect((await amount()).value).toBe("");
     await user.type(await amount(), "12");
     await user.click(radio("Health and medicine"));
     await user.click(save());
     await waitFor(() => expect(path()).toBe("/expenses"));
-    expect(useSession.getState().expenseDraft).toBeNull();
+    expect(useDrafts.getState().drafts.expense).toBeUndefined();
   });
 });
 
@@ -141,6 +143,6 @@ describe("editing an expense", () => {
     await user.type(screen.getByLabelText(/^Note/), "for the party");
     await user.click(screen.getByRole("button", { name: "Back" }));
     await screen.findByText("Leave without saving?");
-    expect(useSession.getState().expenseDraft).toBeNull();
+    expect(useDrafts.getState().drafts.expense).toBeUndefined();
   });
 });

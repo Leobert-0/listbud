@@ -99,6 +99,7 @@ Status `built`, in the gallery sections Money and dates, Badges, List, Category 
 | SegmentedControl | `label`, `options`, `value`, `onChange` | Two or three options |
 | SearchField | `label`, `value`, `onChange` | With a clear button |
 | GroupedList / ListGroup | none; `title`, `total` | One card for a list in parts, such as bills by month. Each part has a real h2 |
+| ShowMore | `onShow` | Below a list of more than 100 rows. Shows the next part by itself while scrolling, and is a real button for the keyboard and a screen reader. The app counts the rows with `useListParts` |
 | EmptyState | `message`, `action` | No picture |
 | ErrorNote | `message`, `onRetry` | Takes the place of the content |
 | OptionSheet | `label`, `placeholder`, `options`, `value`, `onChange` | In place of a dropdown on phones |
@@ -148,6 +149,8 @@ Status `built`.
 | BillFields | `apps/web/src/screens/bills/BillFields.tsx` | The fields of M-06. Ask uses them again for a draft (item 42) |
 | useFormCategories | `apps/web/src/lib/queries.ts` | Categories for a CategoryPicker, with the defaults of each |
 | FormError | `apps/web/src/layout/FormError.tsx` | Why a save failed. Above the button |
+| DraftLine | `apps/web/src/layout/DraftLine.tsx` | `onStartOver`. On top of a form that opened with a draft of today. The draft comes from `useFormDraft` |
+| ErrorScreen | `apps/web/src/layout/ErrorScreen.tsx` | Instead of a screen that failed, or when the records cannot be read. "Try again" and "Go to Home" |
 | PasswordInput | `apps/web/src/screens/welcome/` | Used by M-02 |
 
 ### Shells and navigation (item 12)
@@ -162,7 +165,7 @@ Status `built`, except `SidebarShell` (item 57). See them at `/dev/shell/form`, 
 | PlainShell | `apps/web/src/layout/PlainShell.tsx` | `actions` at the bottom |
 | ActionBand | `apps/web/src/layout/ActionBand.tsx` | Main button as the child, `secondary` text button |
 | TabBar, AddButton, AddSheet | `apps/web/src/layout/` | Only AppShell uses them |
-| UnsavedChangesGuard | `apps/web/src/layout/UnsavedChangesGuard.tsx` | `when`. Goes inside a form; turn it off before leaving after a save |
+| UnsavedChangesGuard | `apps/web/src/layout/UnsavedChangesGuard.tsx` | `when`, `onLeave`. Goes inside a form; turn it off before leaving after a save |
 | RootLayout | `apps/web/src/layout/RootLayout.tsx` | The one Toaster and the Android back button |
 
 ### Brand (item 11)

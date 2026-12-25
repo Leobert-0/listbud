@@ -13,8 +13,6 @@ export const expenses = {
     date: "Date",
     merchant: "Shop",
     save: "Save expense",
-    draft: "This is the expense you did not finish.",
-    startOver: "Start over",
   },
   search: "Search a shop or a note",
   filter: {
