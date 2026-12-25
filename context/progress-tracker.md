@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 2 (Core screens), in progress
-**Last completed:** Item 17 Add or edit bill (2026-12-25)
+**Last completed:** Item 18 Bill detail and record payment (2026-12-25)
 **In progress:** None
-**Next:** Item 18 Bill detail and record payment
+**Next:** Item 19 Expenses and expense detail
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -49,7 +49,7 @@ Fill this in as items install packages. The planning references are in `library-
 | react-hook-form, @hookform/resolvers | _pending_ | Item 17 |
 | dexie, fake-indexeddb | _pending_ | Item 22 |
 | xstate, @xstate/react | _pending_ | Item 28 |
-| recharts | _pending_ | Item 33 |
+| recharts | 3.11.3 | Item 18, for the chart of M-07 |
 | supabase (CLI), @electric-sql/pglite | _pending_ | Items 43 to 45 |
 | @supabase/supabase-js | _pending_ | Item 47 |
 
@@ -82,7 +82,7 @@ Fill this in as items install packages. The planning references are in `library-
 - [x] 15 Home (M-04) (2026-12-25, feat/15-home)
 - [x] 16 Bills (M-05) (2026-12-25, feat/16-bills)
 - [x] 17 Add or edit bill (M-06) (2026-12-25, feat/17-bill-form)
-- [ ] 18 Bill detail and record payment (M-07, M-08)
+- [x] 18 Bill detail and record payment (M-07, M-08) (2026-12-25, feat/18-bill-detail)
 - [ ] 19 Expenses and expense detail (M-09, M-11)
 - [ ] 20 Add or edit expense (M-10)
 - [ ] 21 Settings and categories (M-23, M-19)
@@ -271,6 +271,11 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | The first due date starts empty, and the form says how many overdue bills a past date would add | A wrong default or a typing mistake would create bills nobody owes | screens/bills/BillFields.tsx |
 | 2026-12-25 | The company is found in the bill's name, there is no second field for it | One field less to fill in | screens/bills/billForm.ts |
 | 2026-12-25 | The ID of a new bill is made when the form opens | Trying again after a failed save must not add the bill twice | screens/bills/BillFormScreen.tsx |
+| 2026-12-25 | `recharts` came with item 18, not item 33 | M-07 needs TrendChart. It is on the approved list, and loads only with the first chart | packages/ui/src/components/charts |
+| 2026-12-25 | A bill opens at one due date, `?due=2026-12-28`. Without it: the oldest unpaid one, or the latest | A tap on an older bill has to show that month and its payments | screens/bills/billSearch.ts |
+| 2026-12-25 | "End this bill" keeps the due date on the screen as the last one. It can be started again from the same menu | The bill that is already there still has to be paid | screens/bills/BillMenu.tsx |
+| 2026-12-25 | A payment may be more than what is left. The form says by how much and still saves | People do pay a little extra. The line catches one zero too many | screens/bills/PayBillScreen.tsx |
+| 2026-12-25 | Undo of a payment that had set the amount also clears the amount | The amount was only known because of that payment | lib/billQueries.ts |
 
 ---
 
@@ -371,3 +376,8 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: Item 17 was checked in Chrome at 360, 390, 430 and 768 px in both languages, with normal and larger text. The photo of M-06 is not there yet, because a photo cannot be kept safely before the image pipeline (item 27). Add it with item 28.
 - 2026-12-25: Until item 23, editing a bill changes the bill but not the unpaid bills that were already made from it.
 - 2026-12-25: A bill can be edited at `/bills/$billId/edit`. The menu that opens it comes with item 18.
+- - 2026-12-25: Item 18 was checked in Chrome at 360, 390, 430 and 768 px in both languages, with normal and larger text. The "No bills match" state is now tested, by paying the overdue bill.
+- - 2026-12-25: The photos of M-07 and M-08 (receipts of a bill, proof of a payment) come with items 27 and 28.
+- - 2026-12-25: Undo of a delete saves the old record again. Item 25 has to keep that working on the local database, with the sync columns.
+- - 2026-12-25: After a resize a Recharts chart needs a moment to redraw (about 200 ms on a slow phone). A layout check has to wait for it.
+- - 2026-12-25: The TrendLine file is 114 KB gzipped. It is not part of the first load.

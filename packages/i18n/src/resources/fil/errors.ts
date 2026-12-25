@@ -21,9 +21,13 @@ export const errors = {
   },
   date: {
     invalid: "Pumili ng tamang petsa",
+    future: "Pumili ng ngayon o mas maagang araw",
   },
   month: {
     invalid: "Pumili ng tamang buwan",
+  },
+  number: {
+    invalid: "Maglagay ng numero",
   },
   record: {
     invalid: "Hindi ito na-save. Tingnan ulit ang inilagay mo.",

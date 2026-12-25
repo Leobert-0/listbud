@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useTranslation } from "react-i18next";
+import { BillDetailScreen } from "@/screens/bills/BillDetailScreen";
+import { billSearchSchema } from "@/screens/bills/billSearch";
 
-import { NotBuiltScreen } from "@/screens/not-built/NotBuilt";
+export const Route = createFileRoute("/bills/$billId/")({ validateSearch: billSearchSchema, component: BillRoute });
 
-export const Route = createFileRoute("/bills/$billId/")({ component: Screen });
-
-function Screen() {
-  const { t } = useTranslation("bills");
-  return <NotBuiltScreen title={t("title")} />;
+function BillRoute() {
+  const { billId } = Route.useParams();
+  const { due } = Route.useSearch();
+  return <BillDetailScreen billId={billId} due={due} />;
 }

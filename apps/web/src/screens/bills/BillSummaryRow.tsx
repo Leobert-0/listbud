@@ -6,7 +6,7 @@ import type { CategoryLookup } from "@/lib/queries";
 
 type Props = { summary: BillSummary; categoryOf: CategoryLookup; today: LocalDate };
 
-/** A bill in any list. It opens the bill. */
+/** A bill in any list. It opens the bill at this due date. */
 export function BillSummaryRow({ summary, categoryOf, today }: Props) {
   const navigate = useNavigate();
   const { bill, period, paidCentavos, paidOn, status } = summary;
@@ -20,7 +20,9 @@ export function BillSummaryRow({ summary, categoryOf, today }: Props) {
       paid={paidCentavos}
       paidOn={paidOn}
       status={status}
-      onPress={() => void navigate({ to: "/bills/$billId", params: { billId: bill.id } })}
+      onPress={() =>
+        void navigate({ to: "/bills/$billId", params: { billId: bill.id }, search: { due: period.dueOn } })
+      }
     />
   );
 }

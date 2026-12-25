@@ -21,9 +21,13 @@ export const errors = {
   },
   date: {
     invalid: "Choose a valid date",
+    future: "Choose today or an earlier day",
   },
   month: {
     invalid: "Choose a valid month",
+  },
+  number: {
+    invalid: "Enter a number",
   },
   record: {
     invalid: "This could not be saved. Check what you entered.",

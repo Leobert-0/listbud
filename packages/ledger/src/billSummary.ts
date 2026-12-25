@@ -31,13 +31,18 @@ type SummaryInput = {
 
 const ORDER = { overdue: 0, "due-soon": 1, upcoming: 1, paid: 2 } as const satisfies Record<BillStatus, number>;
 
-/** One for every period, in the order of every bill list: overdue, then by due date, then paid. */
+/**
+ * One for every period, in the order of every bill list: overdue, then by due date, then paid.
+ * An ended bill has nothing after its last day, except what somebody paid.
+ */
 export function billSummaries({ bills, periods, payments, today }: SummaryInput): BillSummary[] {
   const billById = new Map(bills.map((bill) => [bill.id, bill]));
   const summaries = periods.flatMap((period) => {
     const bill = billById.get(period.billId);
     if (!bill) return [];
     const own = payments.filter((payment) => payment.billPeriodId === period.id && payment.deletedAt === null);
+    const { lastDueOn } = bill.recurrence;
+    if (lastDueOn !== null && period.dueOn > lastDueOn && own.length === 0) return [];
     const paidCentavos = sumCentavos(own.map(({ amountCentavos }) => amountCentavos));
     const paidOn = own.map((payment) => payment.paidOn).sort();
     return [
@@ -51,6 +56,12 @@ export function billSummaries({ bills, periods, payments, today }: SummaryInput)
     ];
   });
   return summaries.sort((a, b) => ORDER[a.status] - ORDER[b.status] || a.period.dueOn.localeCompare(b.period.dueOn));
+}
+
+/** The period that a bill opens with: the oldest unpaid one, or the latest when everything is paid. */
+export function currentSummary(ofOneBill: readonly BillSummary[]): BillSummary | undefined {
+  const byDate = ofOneBill.toSorted((a, b) => a.period.dueOn.localeCompare(b.period.dueOn));
+  return byDate.find(({ status }) => status !== "paid") ?? byDate.at(-1);
 }
 
 export type NextDue =

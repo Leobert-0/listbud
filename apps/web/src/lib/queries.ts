@@ -1,7 +1,6 @@
 import type { Category, Repositories } from "@listbud/data";
 import type { AppError, CategoryKind, HouseholdInput, LocalDate, Member, Result } from "@listbud/domain";
 import {
-  billPeriodId,
   billSummaries,
   builtInCategories,
   type CategoryDefinition,
@@ -19,13 +18,13 @@ import type { CategoryIcon, PickerCategory } from "@listbud/ui";
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useRepositories } from "@/providers/DataProvider";
-import type { BillToSave } from "@/screens/bills/billForm";
 import { useSession } from "@/stores/session";
 
 const MONTHS_ON_HOME = 6;
 const LATEST_EXPENSES = 3;
 
-export type CategoryLookup = (id: string) => { name: string; icon: CategoryIcon };
+type NamedCategory = { name: string; icon: CategoryIcon; usageUnit: CategoryDefinition["usageUnit"] };
+export type CategoryLookup = (id: string) => NamedCategory;
 
 declare module "@tanstack/react-query" {
   interface Register {
@@ -43,12 +42,13 @@ export const queryKeys = {
   ledger: {
     all: ["ledger"],
     bills: (today: LocalDate) => ["ledger", "bills", today],
+    bill: (id: string, today: LocalDate) => ["ledger", "bill", id, today],
     home: (today: LocalDate) => ["ledger", "home", today],
   },
 } as const;
 
 /** A query fails by throwing. The error is an AppError, so a screen can show t(error.messageKey). */
-function unwrap<T>(result: Result<T>): T {
+export function unwrap<T>(result: Result<T>): T {
   if (!result.ok) throw result.error;
   return result.data;
 }
@@ -71,10 +71,12 @@ export function useHousehold() {
   });
 }
 
+export const useMembers = () => useQuery(membersQuery(useRepositories()));
+
 /** The person who is using the app. */
 export function useCurrentMember(): Member | undefined {
   const role = useSession((state) => state.sampleRole);
-  const members = useQuery(membersQuery(useRepositories()));
+  const members = useMembers();
   return members.data && findCurrentMember(members.data, role);
 }
 
@@ -98,11 +100,15 @@ function useCategories() {
   });
 }
 
-function useCategoryNames(): (category: Category) => { name: string; icon: CategoryIcon } {
+const definitionOf = (id: string): CategoryDefinition | undefined =>
+  builtInCategories.find((category) => category.id === id);
+
+function useCategoryNames(): (category: Category) => NamedCategory {
   const { t } = useTranslation(["common", "categories"]);
   return (category) => ({
     name: category.nameKey ? t(category.nameKey) : (category.customName ?? ""),
     icon: categoryIconNames.find((name) => name === category.icon) ?? "package",
+    usageUnit: definitionOf(category.id)?.usageUnit,
   });
 }
 
@@ -119,13 +125,12 @@ export function useFormCategories(kind: CategoryKind, chosenId?: string): FormCa
   return categories.data
     ?.filter((category) => category.id === chosenId || (category.kind === kind && !category.hidden))
     .map((category) => {
-      const definition: CategoryDefinition | undefined = builtInCategories.find(({ id }) => id === category.id);
+      const definition = definitionOf(category.id);
       return {
         id: category.id,
         ...describe(category),
         searchWords: definition ? [...definition.searchWords.en, ...definition.searchWords.fil] : [],
         bill: definition?.bill,
-        usageUnit: definition?.usageUnit,
       };
     });
 }
@@ -137,7 +142,7 @@ export function useCategoryLookup(): CategoryLookup {
   return (id) => {
     const category = categories.data?.find((candidate) => candidate.id === id);
     // A deleted category shows as Other.
-    return category ? describe(category) : { name: t("categories:other.name"), icon: "package" };
+    return category ? describe(category) : { name: t("categories:other.name"), icon: "package", usageUnit: undefined };
   };
 }
 
@@ -203,34 +208,4 @@ export function useOverdueCount(today: LocalDate): number {
     select: ({ summaries }) => summaries.filter(({ status }) => status === "overdue").length,
   });
   return count.data ?? 0;
-}
-
-export function useBill(id: string) {
-  const repositories = useRepositories();
-  return useQuery({
-    queryKey: queryKeys.bills.one(id),
-    queryFn: async () => unwrap(await repositories.bills.get(id)),
-  });
-}
-
-export function useSaveBill(today: LocalDate) {
-  const { bills, billPeriods } = useRepositories();
-  const queryClient = useQueryClient();
-  return useMutation({
-    networkMode: "always",
-    mutationFn: async ({ input, firstAmountCentavos }: BillToSave) => {
-      const bill = unwrap(await bills.save(input));
-      unwrap(await bills.ensurePeriods(today));
-      if (firstAmountCentavos !== null) {
-        const first = billPeriodId(bill.id, bill.recurrence.firstDueOn);
-        unwrap(await billPeriods.setAmount(first, { amountCentavos: firstAmountCentavos, usage: null }));
-      }
-      return bill;
-    },
-    onSuccess: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.bills.all }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.ledger.all }),
-      ]),
-  });
 }

@@ -9,6 +9,7 @@ import {
   ListGroup,
   NextDueCard,
   StepChart,
+  TrendChart,
 } from "@listbud/ui";
 import { Section } from "./Section";
 
@@ -108,6 +109,19 @@ export function RecordSection() {
       <Section title="Step chart">
         <Card>
           <StepChart months={months} currentMonth="2026-12" onSelect={noop} />
+        </Card>
+      </Section>
+      <Section title="Trend chart">
+        <Card>
+          <TrendChart
+            label="Trend chart"
+            unit="kWh"
+            points={[168, 181, 0, 175.5, 190, 214].map((value, index) => ({
+              id: String(index),
+              label: `W${index + 1}`,
+              value,
+            }))}
+          />
         </Card>
       </Section>
       <Section title="Ask field">

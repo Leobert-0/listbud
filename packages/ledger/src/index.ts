@@ -1,6 +1,6 @@
 export { type BillMonth, billMonths, type StillToPay, stillToPay } from "./billList";
 export { type BillStatusInput, billStatus, DUE_SOON_DAYS } from "./billStatus";
-export { type BillSummary, billSummaries, NEXT_DUE_DAYS, type NextDue, nextDue } from "./billSummary";
+export { type BillSummary, billSummaries, currentSummary, NEXT_DUE_DAYS, type NextDue, nextDue } from "./billSummary";
 export { type CategoryDefinition, type CategoryIconName, categoryIconNames } from "./categories/contract";
 export { builtInCategories } from "./categories/registry";
 export { DEFAULT_REMINDER_DAYS, PERIODS_AHEAD_DAYS } from "./constants";

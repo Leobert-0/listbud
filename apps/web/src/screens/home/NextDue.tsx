@@ -30,7 +30,8 @@ export function NextDue({ next, hasBills, today, canEdit }: Props) {
       status={status}
       moreOverdue={next.moreOverdue}
       {...(canEdit && {
-        onPay: () => void navigate({ to: "/bills/$billId/pay", params: { billId: bill.id } }),
+        onPay: () =>
+          void navigate({ to: "/bills/$billId/pay", params: { billId: bill.id }, search: { due: period.dueOn } }),
       })}
     />
   );
