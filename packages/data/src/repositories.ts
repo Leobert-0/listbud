@@ -91,7 +91,9 @@ export type ReceiptRepository = {
   /** After the files of a left over receipt are deleted. */
   forget(id: string): Promise<Result<void>>;
   link(id: string, linkedTo: ReceiptLink | null): Promise<Result<Receipt>>;
+  /** Leaves the photo in the file store, so that restore() brings back the whole receipt. */
   remove(id: string): Promise<Result<void>>;
+  restore(receipt: Receipt): Promise<Result<Receipt>>;
 };
 
 /** A built-in category has a nameKey; a custom or renamed one has a customName. */

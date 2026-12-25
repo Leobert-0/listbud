@@ -14,8 +14,9 @@ import {
 import { monthOf } from "./monthTotals";
 
 /** The record that a receipt belongs to. */
-export type ReceiptRecord = {
-  entity: ReceiptLink["entity"];
+export type ReceiptRecord = RecordFacts & (OnBill | { entity: "expense"; expenseId: string });
+type OnBill = { entity: "billPeriod" | "payment"; billId: string; dueOn: LocalDate };
+type RecordFacts = {
   /** The bill or the shop. Empty for an expense without a shop, which shows its category. */
   name: string;
   /** The company of a bill, because people search for that too. */
@@ -23,6 +24,8 @@ export type ReceiptRecord = {
   categoryId: string;
   /** Null for a bill whose amount is not known yet. */
   amount: Centavos | null;
+  /** The due date, the day of the payment, or the day of the purchase. */
+  date: LocalDate;
 };
 
 export type ReceiptItem = {
@@ -55,24 +58,28 @@ function recordFinder({ bills, periods, payments, expenses }: Records) {
   const paymentById = new Map(payments.map((payment) => [payment.id, payment]));
   const expenseById = new Map(expenses.map((expense) => [expense.id, expense]));
 
-  const ofBill = (entity: "billPeriod" | "payment", periodId: string, paid?: Centavos): ReceiptRecord | null => {
+  const ofBill = (periodId: string, payment?: Payment): ReceiptRecord | null => {
     const period = periodById.get(periodId);
     const bill = period && billById.get(period.billId);
     if (!bill) return null;
-    const { name, provider, categoryId } = bill;
-    return { entity, name, provider, categoryId, amount: paid ?? period.amountCentavos };
+    const { id: billId, name, provider, categoryId } = bill;
+    const { dueOn, amountCentavos } = period;
+    const facts = payment
+      ? { entity: "payment" as const, amount: payment.amountCentavos, date: payment.paidOn }
+      : { entity: "billPeriod" as const, amount: amountCentavos, date: dueOn };
+    return { ...facts, name, provider, categoryId, billId, dueOn };
   };
 
   return ({ entity, id }: ReceiptLink): ReceiptRecord | null => {
-    if (entity === "billPeriod") return ofBill(entity, id);
+    if (entity === "billPeriod") return ofBill(id);
     if (entity === "payment") {
       const payment = paymentById.get(id);
-      return payment ? ofBill(entity, payment.billPeriodId, payment.amountCentavos) : null;
+      return payment ? ofBill(payment.billPeriodId, payment) : null;
     }
     const expense = expenseById.get(id);
     if (!expense) return null;
-    const { merchant, categoryId, amountCentavos } = expense;
-    return { entity, name: merchant, provider: null, categoryId, amount: amountCentavos };
+    const { merchant, categoryId, amountCentavos, spentOn } = expense;
+    return { entity, expenseId: id, name: merchant, provider: null, categoryId, amount: amountCentavos, date: spentOn };
   };
 }
 

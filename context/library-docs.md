@@ -399,6 +399,10 @@ function toBase64(blob: Blob): Promise<string> {
 - `writeFile` takes base64 for binary data and has a size cost of one third in memory. Shrink the photo first.
 - Show files with `Capacitor.convertFileSrc()`, never by reading them back as base64.
 
+### Share
+
+`packages/device/src/share/adapters.ts` shares one file: the share sheet on Android, a download in a browser. `file_paths.xml` lets the plugin share from the cache folder, so the file is copied there first. When the person closes the sheet, the plugin rejects with "Share canceled". That is an answer, not an error.
+
 ### Local notifications
 
 ```ts

@@ -162,7 +162,7 @@ Status `built`, except `SidebarShell` (item 57). See them at `/dev/shell/form`, 
 |---|---|---|
 | AppShell | `apps/web/src/layout/AppShell.tsx` | `tab`. The page itself scrolls. Each tab keeps its position, and its filters in the session store |
 | StackShell | `apps/web/src/layout/StackShell.tsx` | `title`, `action`, `footer` (an ActionBand) |
-| PhotoShell | `apps/web/src/layout/PhotoShell.tsx` | `title`, `photo`, `controls`, `footer`. Turns the status bar icons light |
+| PhotoShell | `apps/web/src/layout/PhotoShell.tsx` | `title`, `action` (one, such as a menu), `photo`, `controls`, `footer`. Turns the status bar icons light |
 | CaptureScreen | `apps/web/src/screens/capture/CaptureScreen.tsx` | M-12. A sheet, and from 1024 px (`useIsWide()`) a dialog with a `FileDrop`. Errors show below the choices |
 | PlainShell | `apps/web/src/layout/PlainShell.tsx` | `actions` at the bottom |
 | ActionBand | `apps/web/src/layout/ActionBand.tsx` | Main button as the child, `secondary` text button |
@@ -224,7 +224,9 @@ Status `built`, in the gallery section Motion. Sheets are under Drawer; press fe
 | ReceiptThumbnail | `apps/web/src/screens/receipts/ReceiptThumbnail.tsx`. A `ReceiptTile` with its small photo from the device | M-14 |
 | PhotoViewer | `src`, `alt`, `rotateDeg`, `zoom`, `onZoomChange`, `onError`. Pinch and double tap zoom, a finger or the arrow keys move it. The screen has the Zoom button and uses `PHOTO_ZOOM` | M-13, M-15 |
 | PhotoControl | One labelled 48 px button on navy: `icon`, `label`, `onPress`, `disabled`. `PhotoShell` puts them in a row | M-13, M-15 |
-| LinkSheet | `apps/web/src/screens/capture/LinkSheet.tsx`. New expense, a bill, a payment, save for later. `onChoose` gets the destination | M-13, M-15 |
+| LinkSheet | `apps/web/src/screens/capture/LinkSheet.tsx`. New expense, a bill, a payment, save for later. `onChoose` gets the destination. `isSaved` leaves out "Save for later" | M-13, M-15 |
+| LinkedRecord | `apps/web/src/screens/receipts/LinkedRecord.tsx`. The record of a receipt as one row on navy. A tap opens it | M-15 |
+| ReceiptPhoto | `apps/web/src/screens/receipts/ReceiptPhoto.tsx`. A receipt at full width. With `onOpen` a tap opens the viewer | M-10, M-11 |
 
 ### Charts (`packages/ui/src/components/charts`)
 
@@ -269,9 +271,9 @@ One set: `lucide-react`. These names were checked against version 1.96.0.
 | Use | Icon |
 |---|---|
 | Tabs | `House`, `ListChecks`, `Wallet`, `ReceiptText`, `TrendingUp` |
-| Actions | `Plus`, `ArrowRight`, `ArrowLeft`, `Camera`, `Images`, `RotateCw`, `Search`, `X`, `Share2`, `Download`, `Pencil` |
+| Actions | `Plus`, `ArrowRight`, `ArrowLeft`, `Camera`, `Images`, `RotateCw`, `ZoomIn`, `ZoomOut`, `Search`, `X`, `Share2`, `Download`, `Pencil` |
 | Status | `CircleCheck`, `Calendar`, `Clock`, `TriangleAlert` |
-| State | `CloudOff`, `RefreshCw`, `ImageOff`, `Bell`, `LoaderCircle` (loading) |
+| State | `CloudOff`, `CloudUpload` (waiting to upload), `RefreshCw`, `ImageOff`, `FileText` (a PDF), `Bell`, `LoaderCircle` (loading) |
 | Controls | `Check` (selected), `ChevronDown` (Select only), `EllipsisVertical` (the menu of a record) |
 | Places | `Settings`, `Users`, `MessageSquareText`, `ChevronRight` (Settings rows only) |
 | Bill categories | `Zap` electricity, `Droplet` water, `Wifi` internet, `Smartphone` mobile, `House` rent, `Landmark` loan, `ShieldCheck` insurance, `Repeat` subscription, `GraduationCap` tuition |

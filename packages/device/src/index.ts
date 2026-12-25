@@ -7,5 +7,6 @@ export { createMockNetwork, type MockNetwork, type NetworkAdapter, type NetworkS
 export { createMockNotifications, type MockNotifications } from "./notifications/otherNotifications";
 export type { NotificationAdapter, PlannedReminder } from "./notifications/types";
 export { detectRuntime, type Runtime } from "./runtime";
+export { createMockShare, type MockShare, type ShareAdapter } from "./share/adapters";
 export type { Unsubscribe } from "./subscription";
 export { createMockSystem, type MockSystem, type SystemAdapter } from "./system/adapters";

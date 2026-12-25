@@ -1,5 +1,11 @@
 import type { ListBudDb } from "@listbud/data";
-import { type CameraAdapter, createDevice, createMockNetwork, createMockSystem } from "@listbud/device";
+import {
+  type CameraAdapter,
+  createDevice,
+  createMockNetwork,
+  createMockShare,
+  createMockSystem,
+} from "@listbud/device";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, type RouterHistory } from "@tanstack/react-router";
 import { act } from "@testing-library/react";
@@ -22,6 +28,7 @@ type Extras = { db?: ListBudDb; onCamera?: Pick<CameraAdapter, "onRestored"> };
 export function openAppWith(history: RouterHistory, { db, onCamera }: Extras = {}) {
   const system = createMockSystem();
   const network = createMockNetwork();
+  const share = createMockShare();
   const device = createDevice("mock");
   const camera = {
     ...device.camera,
@@ -31,7 +38,7 @@ export function openAppWith(history: RouterHistory, { db, onCamera }: Extras = {
   };
   const app = renderWithApp(
     <QueryClientProvider client={createQueryClient()}>
-      <DeviceProvider mode="mock" device={{ ...device, camera, system, network }}>
+      <DeviceProvider mode="mock" device={{ ...device, camera, system, network, share }}>
         <DataProvider db={db}>
           <AppRouter history={history} />
         </DataProvider>
@@ -39,5 +46,5 @@ export function openAppWith(history: RouterHistory, { db, onCamera }: Extras = {
     </QueryClientProvider>,
   );
   const pressBack = () => act(async () => system.pressBack());
-  return { ...app, camera, system, network, pressBack, path: () => history.location.pathname };
+  return { ...app, camera, system, network, share, pressBack, path: () => history.location.pathname };
 }

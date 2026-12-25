@@ -87,8 +87,9 @@ const ids = (items: typeof all) => items.map(({ receipt: { id } }) => id);
 
 describe("receiptItems", () => {
   it("gives a bill its amount, and a payment what was paid", () => {
-    expect(all[0]?.record).toMatchObject({ name: "Electricity", amount: 2450_75 });
-    expect(all[1]?.record).toMatchObject({ name: "Electricity", amount: 500_00 });
+    const onBill = { name: "Electricity", billId: "b1", dueOn: "2026-12-28" };
+    expect(all[0]?.record).toMatchObject({ ...onBill, amount: 2450_75, date: "2026-12-28" });
+    expect(all[1]?.record).toMatchObject({ ...onBill, amount: 500_00, date: "2026-12-20" });
     expect(all[2]?.record).toMatchObject({ name: "Bayan Public Market", categoryId: "groceries", amount: 1284_50 });
   });
 

@@ -35,5 +35,9 @@ export function createSampleReceipts({ receipts }: SampleStore): ReceiptReposito
       return receipts.save({ ...found.data, linkedTo, kind: linkedTo ? receiptKindOf(linkedTo) : found.data.kind });
     },
     remove: async (id) => receipts.remove(id),
+    async restore(receipt) {
+      const room = checkRoom(receipts.list(), receipt.id, receipt.linkedTo);
+      return room.ok ? receipts.save(receipt) : room;
+    },
   };
 }

@@ -39,5 +39,12 @@ export function createLocalReceipts({ db, receipts }: LocalTables): ReceiptRepos
         }),
       ),
     remove: (id) => attempt("[data/receipts.remove]", () => receipts.remove(id)),
+    restore: (receipt) =>
+      attempt("[data/receipts.restore]", () =>
+        db.transaction("rw", receipts.tables, async () => {
+          dataOf(checkRoom(await receipts.list(), receipt.id, receipt.linkedTo));
+          return receipts.save(receipt);
+        }),
+      ),
   };
 }

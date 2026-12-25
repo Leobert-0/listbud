@@ -232,6 +232,24 @@ export function describeRepositories(name: string, create: () => Promise<Reposit
         expect(await data(repositories.receipts.leftOver(at("09:00")))).toEqual([]);
       });
 
+      it("comes back after a delete with its record, unless the record is full by then", async () => {
+        const { id } = await data(repositories.expenses.save(expense));
+        const linkedTo = { entity: "expense", id } as const;
+        const kept = await data(repositories.receipts.create({ ...receipt(), linkedTo }));
+        await data(repositories.receipts.remove(kept.id));
+        expect(await error(repositories.receipts.get(kept.id))).toMatchObject({ code: "not-found" });
+        await data(repositories.receipts.restore(kept));
+        expect(await data(repositories.receipts.get(kept.id))).toMatchObject({ id: kept.id, linkedTo });
+
+        await data(repositories.receipts.remove(kept.id));
+        for (let count = 1; count <= 5; count += 1) {
+          await data(repositories.receipts.create({ ...receipt(), linkedTo }));
+        }
+        expect(await error(repositories.receipts.restore(kept))).toMatchObject({
+          messageKey: "errors:receipts.tooMany",
+        });
+      });
+
       it("takes five for one record and refuses the sixth", async () => {
         const { id } = await data(repositories.expenses.save(expense));
         const linkedTo = { entity: "expense", id } as const;
