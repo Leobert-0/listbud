@@ -11,7 +11,7 @@ import {
 } from "@listbud/domain";
 import { describe, expect, it } from "vitest";
 import { billMonths, stillToPay } from "./billList";
-import { billSummaries, nextDue } from "./billSummary";
+import { billSummaries, currentSummary, nextDue } from "./billSummary";
 import { ledgerEntries } from "./ledgerEntries";
 import { monthsUpTo, monthTotals, sameDaysLastMonth } from "./monthTotals";
 import { billPeriodId } from "./recurrence";
@@ -142,6 +142,43 @@ describe("bill summaries", () => {
       ],
     );
     expect(summary).toMatchObject({ paidCentavos: 500_00, paidOn: "2026-12-22", status: "due-soon" });
+  });
+});
+
+describe("an ended bill", () => {
+  const ended = billSchema.parse({
+    ...bill("a"),
+    recurrence: { frequency: "monthly", firstDueOn: "2026-11-28", lastDueOn: "2026-12-28" },
+  });
+  const later = period("a", "2027-01-28");
+  const summarize = (payments: Payment[]) =>
+    billSummaries({
+      bills: [ended],
+      periods: [period("a", "2026-11-28"), period("a", "2026-12-28"), later],
+      payments,
+      today: TODAY,
+    }).map(({ period: { dueOn } }) => dueOn);
+
+  it("keeps its last day and the ones before, and drops the ones after", () => {
+    expect(summarize([])).toEqual(["2026-11-28", "2026-12-28"]);
+  });
+
+  it("keeps a later one that was paid already", () => {
+    expect(summarize([payment(later, 100_00, TODAY)])).toContain("2027-01-28");
+  });
+});
+
+describe("currentSummary", () => {
+  const current = (periods: BillPeriod[], payments: Payment[] = []) =>
+    currentSummary(billSummaries({ bills: [bill("a")], periods, payments, today: TODAY }))?.period.dueOn;
+  const [october, november, january] = ["2026-10-28", "2026-11-28", "2027-01-28"].map((dueOn) => period("a", dueOn));
+
+  it("is the oldest unpaid one, then the latest, and nothing for a bill without periods", () => {
+    if (!october || !november || !january) throw new Error("The periods are missing");
+    const paid = [october, november, january].map((due) => payment(due, 1000_00, TODAY));
+    expect(current([january, november, october], paid.slice(0, 1))).toBe("2026-11-28");
+    expect(current([january, november, october], paid)).toBe("2027-01-28");
+    expect(current([])).toBeUndefined();
   });
 });
 

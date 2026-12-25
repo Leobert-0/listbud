@@ -125,9 +125,16 @@ Status `built`.
 | ExpenseRow | `packages/ui/src/components/expense-row/ExpenseRow.tsx` | `merchant` (the category is the title when it is empty), `category` with its name, `spentOn`, `today`, `amount`, `onPress`. The thumbnail comes with the receipt screens |
 | NextDueCard | `packages/ui/src/components/next-due-card/NextDueCard.tsx` | `kind`: `bill`, `later` (nothing in 30 days), `none` (`hasBills`). Leave `onPay` and `onAdd` out for a viewer |
 | StepChart | `packages/ui/src/components/charts/StepChart.tsx` | `months` (oldest first), `currentMonth`, `onSelect`. An amount of 0 says "No records" |
+| TrendChart | `packages/ui/src/components/charts/TrendChart.tsx` | `label`, `points` (oldest first: `id`, `label`, `value`), `unit` (`peso`, `kWh`, `m³`). Recharts loads with the first chart. The numbers are also a table for screen readers |
 | AskField | `packages/ui/src/components/ask-field/AskField.tsx` | `example`, `onPress`. It is a button |
-| Totals | `@listbud/ledger` | `ledgerEntries()`, `monthTotals()`, `sameDaysLastMonth()`, `billSummaries()`, `nextDue()`, `billMonths()`, `stillToPay()`. Screens never add amounts themselves |
-| BillSummaryRow | `apps/web/src/screens/bills/BillSummaryRow.tsx` | `summary`, `categoryOf`, `today`. A BillRow that opens its bill |
+| Totals | `@listbud/ledger` | `ledgerEntries()`, `monthTotals()`, `sameDaysLastMonth()`, `billSummaries()`, `currentSummary()`, `nextDue()`, `billMonths()`, `stillToPay()`. Screens never add amounts themselves |
+| BillSummaryRow | `apps/web/src/screens/bills/BillSummaryRow.tsx` | `summary`, `categoryOf`, `today`. A BillRow that opens its bill at that due date |
+| PeriodSummary, DueWords | `apps/web/src/screens/bills/PeriodSummary.tsx` | `summary`, `today`. The large amount, the status and the date in words of one due date |
+| BillTrend | `apps/web/src/screens/bills/BillTrend.tsx` | `summaries`, `until`. The last 6 amounts, and the usage in a second chart. Hidden with fewer than 2 amounts |
+| PaymentList | `apps/web/src/screens/bills/PaymentList.tsx` | `payments`, `canEdit`, `today`. A payment opens in a sheet, with Delete |
+| AmountSheet | `apps/web/src/screens/bills/AmountSheet.tsx` | `period`, `usageUnit`, `open`, `onOpenChange`, `onSave`. The amount of one due date, and the usage for electricity and water |
+| useBillActions, useRecordPayment | `apps/web/src/lib/billQueries.ts` | Every change to a bill or a payment, with Undo in the toast |
+| useShortDate | `apps/web/src/lib/useShortDate.ts` | A date inside a sentence. DateText is for a date by itself |
 | useCategoryLookup | `apps/web/src/lib/queries.ts` | Name and icon for a category ID, for the rows |
 | useAppForm | `apps/web/src/lib/useAppForm.ts` | Every form. `text(name)` for an Input, `set(name, value)` for other controls inside an element with `data-field={name}`, `errorOf(name)` for the Field. After a failed save the first wrong field gets the focus |
 | BillFields | `apps/web/src/screens/bills/BillFields.tsx` | The fields of M-06. Ask uses them again for a draft (item 42) |
@@ -209,7 +216,7 @@ Status `built`, in the gallery section Motion. Sheets are under Drawer; press fe
 
 | Component | Props | Used by |
 |---|---|---|
-| TrendChart | `points`, `compare?`, `unit` | M-07, M-17 |
+| TrendChart, second line | `compare?`, dashed | M-17 |
 | CategoryBars | `rows: { category, amount, share }[]`, `onSelect?` | M-16, W-06 |
 | BudgetBar | `category`, `spent`, `limit`; states: normal, 80 percent or more, over | M-04, M-16, M-18 |
 
@@ -248,7 +255,7 @@ One set: `lucide-react`. These names were checked against version 1.96.0.
 | Actions | `Plus`, `ArrowRight`, `ArrowLeft`, `Camera`, `Images`, `RotateCw`, `Search`, `X`, `Share2`, `Download`, `Pencil` |
 | Status | `CircleCheck`, `Calendar`, `Clock`, `TriangleAlert` |
 | State | `CloudOff`, `RefreshCw`, `ImageOff`, `Bell`, `LoaderCircle` (loading) |
-| Controls | `Check` (selected), `ChevronDown` (Select only) |
+| Controls | `Check` (selected), `ChevronDown` (Select only), `EllipsisVertical` (the menu of a record) |
 | Places | `Settings`, `Users`, `MessageSquareText`, `ChevronRight` (Settings rows only) |
 | Bill categories | `Zap` electricity, `Droplet` water, `Wifi` internet, `Smartphone` mobile, `House` rent, `Landmark` loan, `ShieldCheck` insurance, `Repeat` subscription, `GraduationCap` tuition |
 | Expense categories | `ShoppingBasket` groceries, `Flame` cooking gas, `Utensils` eating out, `Bus` transport, `HeartPulse` health, `Wrench` home supplies, `Package` other |

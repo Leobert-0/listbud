@@ -107,7 +107,9 @@ describe("editing a bill", () => {
     first.unmount();
 
     const { user, path } = openApp("/bills", edit);
-    await screen.findByRole("heading", { level: 1, name: "Internet" });
+    // The name is also the title while the form is still loading, so wait for a field.
+    await screen.findByLabelText("Name");
+    screen.getByRole("heading", { level: 1, name: "Internet" });
     expect(input("Name").value).toBe("Internet");
     expect(input("Amount").value).toBe("1,699.00");
     await user.clear(input("Name"));
