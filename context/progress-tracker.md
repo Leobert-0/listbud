@@ -7,10 +7,10 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 0 (Workspace foundation), in progress
-**Last completed:** Item 03 Web app shell (2026-12-25)
-**In progress:** Item 04 Capacitor Android shell and device check screen (branch feat/04-capacitor-android). The code is finished and the APK builds; the check on a physical phone is left
-**Next:** Run the item 04 check on a phone, then item 05 Tokens, fonts and base styles
-**Blocked:** Item 04 needs an Android phone (open question 3).
+**Last completed:** Item 04 Capacitor Android shell and device check screen (2026-12-25)
+**In progress:** None
+**Next:** Item 05 Tokens, fonts and base styles
+**Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
 ---
@@ -61,7 +61,7 @@ Fill this in as items install packages. The planning references are in `library-
 - [x] 01 Monorepo scaffold (2026-12-25, feat/01-monorepo-scaffold)
 - [x] 02 Tooling (2026-12-25, feat/02-tooling)
 - [x] 03 Web app shell (browser) (2026-12-25, feat/03-web-shell)
-- [ ] 04 Capacitor Android shell and device check screen
+- [x] 04 Capacitor Android shell and device check screen (2026-12-25, feat/04-capacitor-android)
 - [ ] 05 Tokens, fonts and base styles
 - [ ] 06 Domain schemas and sample data
 - [ ] 07 Internationalisation
@@ -236,6 +236,7 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | Our manifest removes `SCHEDULE_EXACT_ALARM`, and every notification sets `isExactNotification: false` | The notifications plugin now adds that permission itself, and its default opens Android's alarm settings when the permission is missing | library-docs.md, architecture.md |
 | 2026-12-25 | The browser file store receives its storage from the app | `device` may not import `data`, where the database will be. Until item 22 the browser keeps files in memory only | None |
 | 2026-12-25 | The app is named ListBud, with the app ID `com.listbud.app` and packages under `@listbud/` | The user chose the name. The folder on the developer machine keeps its old name | All |
+| 2026-12-25 | Photos are taken with the deprecated `getPhoto`; choosing one still uses `chooseFromGallery` | `takePhoto` in camera 9.0.2 loses the photo when Android closes the app behind the camera. Seen on the test phone, and open upstream (ionic-team/capacitor-camera issue 53) | library-docs.md, architecture.md |
 
 ---
 
@@ -245,7 +246,7 @@ These were made while writing the context files. Each can still change cheaply b
 |---|---|---|---|
 | 1 | Logo, and a last check of the app ID `com.listbud.app` (the name ListBud is decided) | Team | Item 65 at the latest for the app ID |
 | 2 | Team members and adviser for `project-overview.md` | Team | Before any submission |
-| 3 | Which Android phones will be used for testing? At least one should be low-end | Team | Item 04 |
+| 3 | Which other Android phones will be used for testing? A vivo V2038 (Android 13, 6 GB) is in use; a low-end one is still needed | Team | Item 04 |
 | 4 | Is Dexie accepted as the local database, or does the project require SQLite? | Team, adviser | Item 22 |
 | 5 | AI provider and monthly budget for Ask. It must support tool calls and not train on the data | Team | Item 54 |
 | 6 | SMTP provider for account emails | Team | Item 47 |
@@ -273,7 +274,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 
 | Date | Phone model | Android | Item | Camera and picker | Notifications | Notes |
 |---|---|---|---|---|---|---|
-| | | | | | | |
+| 2026-12-25 | vivo V2038 (6 GB) | 13 | 04 | Works: take, choose, cancel, and take or cancel after Android closed the app | Arrived within seconds of its time | WebView 159. File write, read and delete work. Network shows Wi-Fi; offline not tried on the phone |
 
 ---
 
@@ -289,7 +290,8 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: `tokens.css` was added in item 03, copied from `ui-tokens.md`, because the first page needs the canvas colour. The other style files follow in item 05.
 - 2026-12-25: The web manifest has no `icons` yet, since the files do not exist. Put back the `icons` block from `library-docs.md` in item 11.
 - 2026-12-25: Without `VITE_` variables the app uses sample data, with mock devices in development and `auto` in a build. A misspelled mode stops the app at start.
-- 2026-12-25: Item 04 was checked in Chrome with mock and real browser adapters: photo, picker, cancel, file, network on and off. **Not checked:** anything on Android, including the photo that comes back after Android closes the app. The debug APK builds, and its merged manifest has no backup and no exact-alarm permission.
+- 2026-12-25: Item 04 was checked in Chrome with mock and real browser adapters: photo, picker, cancel, file, network on and off. It was then checked on a phone, see the Device QA Log. The debug APK builds, and its merged manifest has no backup and no exact-alarm permission.
 - 2026-12-25: `Result` and `AppError` were added to `@listbud/domain` in item 04, because every adapter returns them. Logging still comes in item 06, so adapters pass errors on and do not log them yet. The `errors:` keys they use need texts in item 07.
 - 2026-12-25: The device check screen is temporary and for developers, so its text is in English only. In a build it shows only with `VITE_ENABLE_GALLERY=true`.
 - 2026-12-25: The notification icon `ic_stat_listbud` arrives in item 11. Until then Android shows its own info icon.
+- 2026-12-25: The camera leaves its original photo in the app's cache folder. Item 27 should delete it once the prepared image is saved, because it still holds the GPS data.

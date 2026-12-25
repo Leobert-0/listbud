@@ -4,7 +4,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { findWebPath, onRestoredPhoto } from "./restoredPhoto";
 import type { PickedImage } from "./types";
 
-type RestoredEvent = { pluginId: string; methodName: string; success: boolean; data?: unknown };
+type RestoredEvent = {
+  pluginId: string;
+  methodName: string;
+  success: boolean;
+  data?: unknown;
+  error?: { message: string };
+};
 
 const remove = vi.fn(async () => undefined);
 let emit: (event: RestoredEvent) => void = () => undefined;
@@ -39,12 +45,15 @@ describe("findWebPath", () => {
 describe("onRestoredPhoto", () => {
   it("hands over the photo that arrived after a restart", async () => {
     const data = { webPath: "data:image/jpeg;base64,AAAA" };
-    const result = await nextPhoto({ pluginId: "Camera", methodName: "takePhoto", success: true, data });
+    const result = await nextPhoto({ pluginId: "Camera", methodName: "getPhoto", success: true, data });
     expect(result.ok && result.data.blob.type).toBe("image/jpeg");
   });
-  it("reports a photo that was lost", async () => {
-    const result = await nextPhoto({ pluginId: "Camera", methodName: "takePhoto", success: false });
-    expect(!result.ok && result.error.code).toBe("not-found");
+  it.each([
+    ["User cancelled photos app", "cancelled"],
+    ["Unable to process image, file not found on disk", "device-unavailable"],
+  ])("reports a restart without a photo: %s", async (message, code) => {
+    const result = await nextPhoto({ pluginId: "Camera", methodName: "getPhoto", success: false, error: { message } });
+    expect(!result.ok && result.error.code).toBe(code);
   });
   it("ignores other plugins and stops listening when asked", async () => {
     const listener = vi.fn();

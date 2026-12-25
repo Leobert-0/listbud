@@ -1,11 +1,18 @@
-import { Camera } from "@capacitor/camera";
+import { Camera, CameraResultType, CameraSource } from "@capacitor/camera";
 import { err, ok, type Result } from "@listbud/domain";
 import type { PickedImage } from "./types";
 
 export async function takeReceiptPhoto(): Promise<Result<PickedImage>> {
   try {
-    // webUseInput: PWA Elements is not installed, so a browser goes straight to its file input.
-    const photo = await Camera.takePhoto({ quality: 90, saveToGallery: false, webUseInput: true });
+    // getPhoto is deprecated, but takePhoto loses the photo when Android closes the app behind the camera.
+    // See library-docs.md, Camera.
+    const photo = await Camera.getPhoto({
+      source: CameraSource.Camera,
+      resultType: CameraResultType.Uri,
+      quality: 90,
+      saveToGallery: false,
+      webUseInput: true, // PWA Elements is not installed, so a browser goes straight to its file input
+    });
     return await toPickedImage(photo.webPath, "[device/camera.take]");
   } catch (cause) {
     return cameraError(cause, "[device/camera.take]");
@@ -29,15 +36,16 @@ export async function toPickedImage(webPath: string | undefined, context: string
   return ok({ blob: await response.blob() });
 }
 
-const CANCELLED_CODES = new Set(["OS-PLUG-CAMR-0006", "OS-PLUG-CAMR-0020"]);
-/** The browser version of the plugin sends no code, only this text. See library-docs.md, Camera. */
-const CANCELLED_IN_BROWSER = "User cancelled photos app";
+/** The code comes from the photo picker. */
+const CANCELLED_CODE = "OS-PLUG-CAMR-0020";
+/** getPhoto and the browser send no code, only this text. See library-docs.md, Camera. */
+const CANCELLED_MESSAGE = "User cancelled photos app";
 
 /** Closing the camera or the picker is not a failure, so the screen shows nothing for "cancelled". */
 export function cameraError(cause: unknown, context: string): Result<PickedImage> {
   const code = cause instanceof Error && "code" in cause ? String(cause.code) : "";
   const message = cause instanceof Error ? cause.message : "";
-  if (CANCELLED_CODES.has(code) || message === CANCELLED_IN_BROWSER) {
+  if (code === CANCELLED_CODE || message === CANCELLED_MESSAGE) {
     return err({ code: "cancelled", messageKey: "errors:camera.cancelled", cause, context });
   }
   return err({ code: "device-unavailable", messageKey: "errors:camera.unavailable", cause, context });

@@ -485,14 +485,21 @@ The app never draws its own camera view. It asks the phone for a photo and works
 
 ```ts
 // packages/device/src/camera/capturePhoto.ts
-import { Camera } from "@capacitor/camera";
+import { Camera, CameraResultType, CameraSource } from "@capacitor/camera";
 import { err, ok, type Result } from "@listbud/domain";
 
 export type PickedImage = { blob: Blob };
 
 export async function takeReceiptPhoto(): Promise<Result<PickedImage>> {
   try {
-    const photo = await Camera.takePhoto({ quality: 90, saveToGallery: false, webUseInput: true });
+    // Deprecated, but takePhoto loses the photo when Android closes the app behind the camera
+    const photo = await Camera.getPhoto({
+      source: CameraSource.Camera,
+      resultType: CameraResultType.Uri,
+      quality: 90,
+      saveToGallery: false,
+      webUseInput: true,
+    });
     return await toBlob(photo.webPath, "[device/camera.take]");
   } catch (cause) {
     return cameraError(cause, "[device/camera.take]");
@@ -515,14 +522,14 @@ async function toBlob(webPath: string | undefined, context: string): Promise<Res
   return ok({ blob: await response.blob() });
 }
 
-const CANCELLED = new Set(["OS-PLUG-CAMR-0006", "OS-PLUG-CAMR-0020"]);
-const CANCELLED_IN_BROWSER = "User cancelled photos app"; // the browser version sends no code
+const CANCELLED_CODE = "OS-PLUG-CAMR-0020"; // from the photo picker
+const CANCELLED_MESSAGE = "User cancelled photos app"; // getPhoto and the browser send no code
 
 /** Closing the camera or the picker is not a failure, so the screen shows nothing for "cancelled". */
 function cameraError(cause: unknown, context: string): Result<PickedImage> {
   const code = cause instanceof Error && "code" in cause ? String(cause.code) : "";
   const message = cause instanceof Error ? cause.message : "";
-  if (CANCELLED.has(code) || message === CANCELLED_IN_BROWSER)
+  if (code === CANCELLED_CODE || message === CANCELLED_MESSAGE)
     return err({ code: "cancelled", messageKey: "errors:camera.cancelled", cause, context });
   return err({ code: "device-unavailable", messageKey: "errors:camera.unavailable", cause, context });
 }

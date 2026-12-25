@@ -92,7 +92,7 @@ export function DeviceCheckScreen() {
       <p className="text-body text-ink-muted">Adapters in use: {device.kind}</p>
       {restoredPhoto && (
         <p role="status" className="text-body text-ink">
-          A photo came back after Android closed the app. {describePhoto(restoredPhoto)}
+          Android closed the app while the camera was open. {describePhoto(restoredPhoto)}
         </p>
       )}
       <ul className="divide-y divide-hairline overflow-hidden rounded-lg bg-surface">

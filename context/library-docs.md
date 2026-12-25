@@ -292,14 +292,21 @@ Capacitor 9 handles these in its core. The default (`SystemBars.insetsHandling: 
 
 ```ts
 // packages/device/src/camera/capturePhoto.ts
-import { Camera } from "@capacitor/camera";
+import { Camera, CameraResultType, CameraSource } from "@capacitor/camera";
 import { err, ok, type Result } from "@listbud/domain";
 
 export type PickedImage = { blob: Blob };
 
 export async function takeReceiptPhoto(): Promise<Result<PickedImage>> {
   try {
-    const photo = await Camera.takePhoto({ quality: 90, saveToGallery: false, webUseInput: true });
+    // Deprecated, but takePhoto loses the photo when Android closes the app behind the camera
+    const photo = await Camera.getPhoto({
+      source: CameraSource.Camera,
+      resultType: CameraResultType.Uri,
+      quality: 90,
+      saveToGallery: false,
+      webUseInput: true,
+    });
     return await toBlob(photo.webPath, "[device/camera.take]");
   } catch (cause) {
     return cameraError(cause, "[device/camera.take]");
@@ -322,22 +329,23 @@ async function toBlob(webPath: string | undefined, context: string): Promise<Res
   return ok({ blob: await response.blob() });
 }
 
-const CANCELLED = new Set(["OS-PLUG-CAMR-0006", "OS-PLUG-CAMR-0020"]);
-const CANCELLED_IN_BROWSER = "User cancelled photos app"; // the browser version sends no code
+const CANCELLED_CODE = "OS-PLUG-CAMR-0020"; // from the photo picker
+const CANCELLED_MESSAGE = "User cancelled photos app"; // getPhoto and the browser send no code
 
 /** Closing the camera or the picker is not a failure, so the screen shows nothing for "cancelled". */
 function cameraError(cause: unknown, context: string): Result<PickedImage> {
   const code = cause instanceof Error && "code" in cause ? String(cause.code) : "";
   const message = cause instanceof Error ? cause.message : "";
-  if (CANCELLED.has(code) || message === CANCELLED_IN_BROWSER)
+  if (code === CANCELLED_CODE || message === CANCELLED_MESSAGE)
     return err({ code: "cancelled", messageKey: "errors:camera.cancelled", cause, context });
   return err({ code: "device-unavailable", messageKey: "errors:camera.unavailable", cause, context });
 }
 ```
 
-- `takePhoto` and `chooseFromGallery` replaced `getPhoto` and `pickImages`, which are deprecated.
-- In a browser, `takePhoto` uses a file input unless PWA Elements is installed. We do not install it, and `webUseInput: true` stops the plugin from looking for it and logging a warning.
-- Closing the camera or the picker without a photo arrives as an error with its own code on Android, and in a browser as the text "User cancelled photos app" without a code. The wrapper turns it into `cancelled`, and the screen shows nothing.
+- **Take photos with `getPhoto`, although it is deprecated.** Its replacement, `takePhoto` (camera 9.0.2), keeps the pending call in memory only. If Android closes the app while the camera is open, the photo is lost and `appRestoredResult` never fires. This was seen on a phone in item 04, and is open upstream as ionic-team/capacitor-camera issue 53. `getPhoto` goes away in a later major version, so before upgrading, repeat the test: open the camera, run `adb shell am kill com.listbud.app`, take the photo, and see whether it comes back.
+- `chooseFromGallery` replaced `pickImages`. It has the same limit, but a chosen photo is still in the gallery, so the person only chooses it again.
+- In a browser, `getPhoto` uses a file input unless PWA Elements is installed. We do not install it, and `webUseInput: true` stops the plugin from looking for it and logging a warning.
+- Closing the camera or the picker without a photo arrives as an error: the picker on Android sends a code, while the camera and the browser send only the text "User cancelled photos app". The wrapper turns it into `cancelled`, and the screen shows nothing.
 - Android may close the app while the camera is open. Listen for the result once, at startup:
 
 ```ts
