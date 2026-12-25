@@ -9,6 +9,7 @@ export * from "./expense/schema";
 export * from "./household/schema";
 export { newId } from "./ids";
 export { type LogDetail, log, logError, logWarn, recentLogLines, setConsoleLogging } from "./log";
+export { message } from "./message";
 export * from "./money";
 export * from "./payment/schema";
 export * from "./receipt/schema";

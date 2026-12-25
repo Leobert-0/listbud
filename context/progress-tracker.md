@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 2 (Core screens), in progress
-**Last completed:** Item 16 Bills (2026-12-25)
+**Last completed:** Item 17 Add or edit bill (2026-12-25)
 **In progress:** None
-**Next:** Item 17 Add or edit bill
+**Next:** Item 18 Bill detail and record payment
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -81,7 +81,7 @@ Fill this in as items install packages. The planning references are in `library-
 - [x] 14 Welcome, sign-in and household setup (M-01 to M-03) (2026-12-25, feat/14-welcome)
 - [x] 15 Home (M-04) (2026-12-25, feat/15-home)
 - [x] 16 Bills (M-05) (2026-12-25, feat/16-bills)
-- [ ] 17 Add or edit bill (M-06)
+- [x] 17 Add or edit bill (M-06) (2026-12-25, feat/17-bill-form)
 - [ ] 18 Bill detail and record payment (M-07, M-08)
 - [ ] 19 Expenses and expense detail (M-09, M-11)
 - [ ] 20 Add or edit expense (M-10)
@@ -267,6 +267,10 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | Bills lists earlier months with an unpaid bill first, then this month and later, then finished months, latest first | Keeps overdue bills on top when the list is grouped by month | packages/ledger/src/billList.ts |
 | 2026-12-25 | "Still to pay" adds bills due up to the end of this month, overdue ones of earlier months too, and says how many have no amount yet | A total that leaves a bill out must say so | packages/ledger/src/billList.ts |
 | 2026-12-25 | The filters of a tab are in the address, and in the session store while another tab is open | ui-rules.md: each tab remembers its filters | stores/session.ts, layout/TabBar.tsx |
+| 2026-12-25 | With "The amount changes every time" on, a new bill can still take the amount of its first bill | The paper bill is often in the person's hand when they add it | screens/bills/billForm.ts |
+| 2026-12-25 | The first due date starts empty, and the form says how many overdue bills a past date would add | A wrong default or a typing mistake would create bills nobody owes | screens/bills/BillFields.tsx |
+| 2026-12-25 | The company is found in the bill's name, there is no second field for it | One field less to fill in | screens/bills/billForm.ts |
+| 2026-12-25 | The ID of a new bill is made when the form opens | Trying again after a failed save must not add the bill twice | screens/bills/BillFormScreen.tsx |
 
 ---
 
@@ -300,7 +304,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 - Example questions for Ask in `architecture.md`
 - `common:optional` (opsyonal), `common:notifications` (Mga abiso)
 - `home`, `bills:paidOn`, `bills:pay`, `ask:example`, `expenses:detail` (item 15)
-- `bills:toPay`, `bills:filter` (item 16)
+- `bills:toPay`, `bills:filter` (item 16), `bills:form` (item 17)
 - Every `empty` key (item 11)
 - The whole `welcome` namespace, `errors:email`, `errors:password`, `errors:inviteCode` (item 14)
 - `common:leave`, `common:notBuilt`, `nav:add`, `nav:openSettings`, `bills:overdueCount` (item 12)
@@ -364,3 +368,6 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: The emulator is called `listbud` and keeps its data in `D:\Android\avd`. Start it with `emulator -avd listbud`. Close it before running browser checks on a computer with 16 GB of memory.
 - 2026-12-25: Item 16 was checked in Chrome at 360, 390, 430 and 768 px in both languages, with normal and larger text. The "No bills match" state cannot be reached with the sample household yet; test it in item 18, by paying the overdue bill.
 - 2026-12-25: A tap on an older bill opens the bill, not that month. Item 18 decides how an older period opens.
+- 2026-12-25: Item 17 was checked in Chrome at 360, 390, 430 and 768 px in both languages, with normal and larger text. The photo of M-06 is not there yet, because a photo cannot be kept safely before the image pipeline (item 27). Add it with item 28.
+- 2026-12-25: Until item 23, editing a bill changes the bill but not the unpaid bills that were already made from it.
+- 2026-12-25: A bill can be edited at `/bills/$billId/edit`. The menu that opens it comes with item 18.

@@ -28,6 +28,7 @@ import { Route as TabsExpensesIndexRouteImport } from './routes/_tabs/expenses.i
 import { Route as TabsReceiptsIndexRouteImport } from './routes/_tabs/receipts.index'
 import { Route as TabsReportsIndexRouteImport } from './routes/_tabs/reports.index'
 import { Route as BillsBillIdIndexRouteImport } from './routes/bills/$billId.index'
+import { Route as BillsBillIdEditRouteImport } from './routes/bills/$billId.edit'
 import { Route as BillsBillIdPayRouteImport } from './routes/bills/$billId.pay'
 import { Route as DevShellKindRouteImport } from './routes/dev/shell.$kind'
 import { Route as ExpensesExpenseIdIndexRouteImport } from './routes/expenses/$expenseId.index'
@@ -126,6 +127,11 @@ const BillsBillIdIndexRoute = BillsBillIdIndexRouteImport.update({
   path: '/bills/$billId/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BillsBillIdEditRoute = BillsBillIdEditRouteImport.update({
+  id: '/bills/$billId/edit',
+  path: '/bills/$billId/edit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BillsBillIdPayRoute = BillsBillIdPayRouteImport.update({
   id: '/bills/$billId/pay',
   path: '/bills/$billId/pay',
@@ -156,6 +162,7 @@ export interface FileRoutesByFullPath {
   '/welcome/household': typeof WelcomeHouseholdRoute
   '/capture/': typeof CaptureIndexRoute
   '/welcome/': typeof WelcomeIndexRoute
+  '/bills/$billId/edit': typeof BillsBillIdEditRoute
   '/bills/$billId/pay': typeof BillsBillIdPayRoute
   '/dev/shell/$kind': typeof DevShellKindRoute
   '/bills/': typeof TabsBillsIndexRoute
@@ -179,6 +186,7 @@ export interface FileRoutesByTo {
   '/': typeof TabsIndexRoute
   '/capture': typeof CaptureIndexRoute
   '/welcome': typeof WelcomeIndexRoute
+  '/bills/$billId/edit': typeof BillsBillIdEditRoute
   '/bills/$billId/pay': typeof BillsBillIdPayRoute
   '/dev/shell/$kind': typeof DevShellKindRoute
   '/bills': typeof TabsBillsIndexRoute
@@ -204,6 +212,7 @@ export interface FileRoutesById {
   '/_tabs/': typeof TabsIndexRoute
   '/capture/': typeof CaptureIndexRoute
   '/welcome/': typeof WelcomeIndexRoute
+  '/bills/$billId/edit': typeof BillsBillIdEditRoute
   '/bills/$billId/pay': typeof BillsBillIdPayRoute
   '/dev/shell/$kind': typeof DevShellKindRoute
   '/_tabs/bills/': typeof TabsBillsIndexRoute
@@ -229,6 +238,7 @@ export interface FileRouteTypes {
     | '/welcome/household'
     | '/capture/'
     | '/welcome/'
+    | '/bills/$billId/edit'
     | '/bills/$billId/pay'
     | '/dev/shell/$kind'
     | '/bills/'
@@ -252,6 +262,7 @@ export interface FileRouteTypes {
     | '/'
     | '/capture'
     | '/welcome'
+    | '/bills/$billId/edit'
     | '/bills/$billId/pay'
     | '/dev/shell/$kind'
     | '/bills'
@@ -276,6 +287,7 @@ export interface FileRouteTypes {
     | '/_tabs/'
     | '/capture/'
     | '/welcome/'
+    | '/bills/$billId/edit'
     | '/bills/$billId/pay'
     | '/dev/shell/$kind'
     | '/_tabs/bills/'
@@ -300,6 +312,7 @@ export interface RootRouteChildren {
   WelcomeHouseholdRoute: typeof WelcomeHouseholdRoute
   CaptureIndexRoute: typeof CaptureIndexRoute
   WelcomeIndexRoute: typeof WelcomeIndexRoute
+  BillsBillIdEditRoute: typeof BillsBillIdEditRoute
   BillsBillIdPayRoute: typeof BillsBillIdPayRoute
   DevShellKindRoute: typeof DevShellKindRoute
   BillsBillIdIndexRoute: typeof BillsBillIdIndexRoute
@@ -441,6 +454,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BillsBillIdIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/bills/$billId/edit': {
+      id: '/bills/$billId/edit'
+      path: '/bills/$billId/edit'
+      fullPath: '/bills/$billId/edit'
+      preLoaderRoute: typeof BillsBillIdEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/bills/$billId/pay': {
       id: '/bills/$billId/pay'
       path: '/bills/$billId/pay'
@@ -497,6 +517,7 @@ const rootRouteChildren: RootRouteChildren = {
   WelcomeHouseholdRoute: WelcomeHouseholdRoute,
   CaptureIndexRoute: CaptureIndexRoute,
   WelcomeIndexRoute: WelcomeIndexRoute,
+  BillsBillIdEditRoute: BillsBillIdEditRoute,
   BillsBillIdPayRoute: BillsBillIdPayRoute,
   DevShellKindRoute: DevShellKindRoute,
   BillsBillIdIndexRoute: BillsBillIdIndexRoute,

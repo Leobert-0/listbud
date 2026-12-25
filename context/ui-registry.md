@@ -105,7 +105,7 @@ Status `built`, in the gallery sections Money and dates, Badges, List, Category 
 | DataTable | `label`, `columns`, `rows`, `rowId`, `selectedId`, `onSelect`, `initialSort` | Wide screens: W-02, W-03, W-04. Arrow keys and Enter. A column can have a `total` |
 | Field | `label`, `optional`, `helper`, `error` | The child is a function that gets the `id` and `aria-` props |
 | AmountField | `label`, `value`, `onChange`, `error`, `autoFocus` | Centavos or null. Tidies its text on blur |
-| DateField | `label`, `value`, `today`, `onChange`, `quickDays`, `min`, `max`, `error` | `quickDays={false}` for a first due date |
+| DateField | `label`, `value`, `today`, `onChange`, `quickDays`, `min`, `max`, `error` | `quickDays={false}` for a first due date. `value` may be null |
 | CategoryPicker | `label`, `categories`, `value`, `onChange`, `error` | Pass the most used first. The chosen one is always a chip |
 | MethodPicker | `label`, `value`, `onChange` | |
 | RepeatPicker | `label`, `value`, `onChange`, `nextDates` | The form gets the dates from `dueDatesUntil()` |
@@ -129,8 +129,11 @@ Status `built`.
 | Totals | `@listbud/ledger` | `ledgerEntries()`, `monthTotals()`, `sameDaysLastMonth()`, `billSummaries()`, `nextDue()`, `billMonths()`, `stillToPay()`. Screens never add amounts themselves |
 | BillSummaryRow | `apps/web/src/screens/bills/BillSummaryRow.tsx` | `summary`, `categoryOf`, `today`. A BillRow that opens its bill |
 | useCategoryLookup | `apps/web/src/lib/queries.ts` | Name and icon for a category ID, for the rows |
-| useAppForm | `apps/web/src/lib/useAppForm.ts` | Every form. `text(name)` for an Input, `errorOf(name)` for its Field |
-| FormError, PasswordInput | `apps/web/src/screens/welcome/` | Used by M-02 and M-03 |
+| useAppForm | `apps/web/src/lib/useAppForm.ts` | Every form. `text(name)` for an Input, `set(name, value)` for other controls inside an element with `data-field={name}`, `errorOf(name)` for the Field. After a failed save the first wrong field gets the focus |
+| BillFields | `apps/web/src/screens/bills/BillFields.tsx` | The fields of M-06. Ask uses them again for a draft (item 42) |
+| useFormCategories | `apps/web/src/lib/queries.ts` | Categories for a CategoryPicker, with the defaults of each |
+| FormError | `apps/web/src/layout/FormError.tsx` | Why a save failed. Above the button |
+| PasswordInput | `apps/web/src/screens/welcome/` | Used by M-02 |
 
 ### Shells and navigation (item 12)
 

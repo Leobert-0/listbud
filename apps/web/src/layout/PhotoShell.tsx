@@ -29,7 +29,7 @@ export function PhotoShell({ title, photo, controls, footer }: Props) {
   return (
     <div className="on-dark flex h-dvh flex-col bg-navy pt-[var(--safe-top)] pb-[calc(var(--safe-bottom)+16px)] text-on-dark">
       <header className="flex min-h-14 shrink-0 items-center gap-2 px-2">
-        <Button variant="icon-on-dark" aria-label={t("action.back")} onClick={goBack}>
+        <Button variant="icon-on-dark" aria-label={t("action.back")} onClick={() => goBack()}>
           <ArrowLeft aria-hidden />
         </Button>
         <h1 className="min-w-0 flex-1 text-body-strong text-on-dark">{title}</h1>

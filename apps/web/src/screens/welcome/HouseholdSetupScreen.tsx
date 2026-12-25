@@ -4,6 +4,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ChevronRight, House, Users } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { FormError } from "@/layout/FormError";
 import { PlainShell } from "@/layout/PlainShell";
 import { account } from "@/lib/account";
 import { useCreateHousehold } from "@/lib/queries";
@@ -12,7 +13,6 @@ import { useFinishSetup } from "@/lib/useFinishSetup";
 import { useGoBack } from "@/lib/useGoBack";
 import { useOnline } from "@/lib/useOnline";
 import { useSession } from "@/stores/session";
-import { FormError } from "./FormError";
 
 /** M-03 */
 export function HouseholdSetupScreen({ step }: { step: "create" | "join" | undefined }) {
@@ -25,7 +25,7 @@ function BackButton() {
   const { t } = useTranslation("common");
   const goBack = useGoBack();
   return (
-    <Button variant="link" onClick={goBack}>
+    <Button variant="link" onClick={() => goBack()}>
       {t("action.back")}
     </Button>
   );

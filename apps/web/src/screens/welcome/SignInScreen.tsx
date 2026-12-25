@@ -3,6 +3,7 @@ import { Button, Field, Input } from "@listbud/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { FormError } from "@/layout/FormError";
 import { PlainShell } from "@/layout/PlainShell";
 import { account } from "@/lib/account";
 import { useAppForm } from "@/lib/useAppForm";
@@ -10,7 +11,6 @@ import { useFinishSetup } from "@/lib/useFinishSetup";
 import { useKeyboardOpen } from "@/lib/useKeyboardOpen";
 import { useOnline } from "@/lib/useOnline";
 import { usePreferences } from "@/stores/preferences";
-import { FormError } from "./FormError";
 import { PasswordInput } from "./PasswordInput";
 
 type AccountForm = "sign-in" | "create" | "reset";
