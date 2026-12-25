@@ -552,87 +552,19 @@ A receipt file is never changed after it is saved. Rotating or retaking makes a 
 
 ### Capture machine
 
-`receiptCaptureMachine` in `@listbud/receipts` runs the flow behind M-12 and M-13. A failed save returns to the review screen with the photo still there.
+`packages/receipts/src/receiptCaptureMachine.ts` runs the flow behind M-12 and M-13.
 
-```ts
-// packages/receipts/src/receiptCaptureMachine.ts
-import { assign, fromPromise, setup } from "xstate";
-import type { AppError } from "@listbud/domain";
+| State | Leaves to |
+|---|---|
+| `choosing` | `picking` |
+| `picking` | `reviewing` with a photo. Without one, `choosing`, or `reviewing` when the photo from before is still there |
+| `reviewing` | `picking` (retake), `saving`, `cancelled` |
+| `saving` | `saved`, or `reviewing` with the photo still there and a reason |
 
-type CaptureContext = { draftId: string | null; error: AppError | null };
-type CaptureEvent =
-  { type: "TAKE_PHOTO" } | { type: "CHOOSE_PHOTO" } | { type: "RETAKE" } | { type: "SAVE" } | { type: "CANCEL" };
-
-const throwUnprovided = async (): Promise<never> => {
-  throw new Error("Provide this actor with machine.provide()");
-};
-
-export const receiptCaptureMachine = setup({
-  types: { context: {} as CaptureContext, events: {} as CaptureEvent },
-  actors: {
-    pickImage: fromPromise<{ draftId: string }, { source: "camera" | "gallery" }>(throwUnprovided),
-    saveReceipt: fromPromise<{ receiptId: string }, { draftId: string | null }>(throwUnprovided),
-  },
-  actions: {
-    clearDraft: assign({ draftId: null }),
-    clearError: assign({ error: null }),
-    rememberError: assign({
-      error: (_, params: { cause: unknown }): AppError => ({
-        code: "unknown",
-        messageKey: "errors:receipt.failed",
-        cause: params.cause,
-        context: "[receipts/capture]",
-      }),
-    }),
-  },
-}).createMachine({
-  id: "receiptCapture",
-  initial: "choosing",
-  context: { draftId: null, error: null },
-  states: {
-    choosing: { on: { TAKE_PHOTO: "takingPhoto", CHOOSE_PHOTO: "choosingPhoto" } },
-    takingPhoto: {
-      entry: "clearError",
-      invoke: {
-        src: "pickImage",
-        input: { source: "camera" },
-        onDone: { target: "reviewing", actions: assign({ draftId: ({ event }) => event.output.draftId }) },
-        onError: {
-          target: "choosing",
-          actions: { type: "rememberError", params: ({ event }) => ({ cause: event.error }) },
-        },
-      },
-    },
-    choosingPhoto: {
-      entry: "clearError",
-      invoke: {
-        src: "pickImage",
-        input: { source: "gallery" },
-        onDone: { target: "reviewing", actions: assign({ draftId: ({ event }) => event.output.draftId }) },
-        onError: {
-          target: "choosing",
-          actions: { type: "rememberError", params: ({ event }) => ({ cause: event.error }) },
-        },
-      },
-    },
-    reviewing: { on: { RETAKE: { target: "choosing", actions: "clearDraft" }, SAVE: "saving", CANCEL: "cancelled" } },
-    saving: {
-      entry: "clearError",
-      invoke: {
-        src: "saveReceipt",
-        input: ({ context }) => ({ draftId: context.draftId }),
-        onDone: "saved",
-        onError: {
-          target: "reviewing",
-          actions: { type: "rememberError", params: ({ event }) => ({ cause: event.error }) },
-        },
-      },
-    },
-    saved: { type: "final" },
-    cancelled: { type: "final" },
-  },
-});
-```
+- `createCaptureMachine({ pick, save, release })` takes the work from outside. `CaptureProvider` in the app gives it the camera, `prepareReceipt()` and `saveReceipt()`. Tests give it fakes.
+- The machine knows only the ID of a draft. The image is in `CaptureProvider`, which is above the screens, because it goes from M-12 to M-13. That ID becomes the ID of the receipt, so saving again after a failure cannot add it twice.
+- `RECEIVED` is for a photo that came by itself: dropped on the window, or given back by Android after it closed the app.
+- Closing the camera is not an error, and nothing is shown for it.
 
 ### Image preparation
 

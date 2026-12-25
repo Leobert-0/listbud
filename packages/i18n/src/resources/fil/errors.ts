@@ -47,6 +47,8 @@ export const errors = {
   },
   camera: {
     cancelled: "Walang nakunang litrato",
+    denied:
+      "Hindi pinapayagan ang ListBud na gamitin ang camera. Payagan ito sa settings ng phone, o pumili na lang ng litrato.",
     noPhoto: "Hindi dumating ang litrato. Kunan ulit.",
     unavailable: "Hindi mabuksan ang camera. Puwede kang pumili na lang ng litrato.",
   },

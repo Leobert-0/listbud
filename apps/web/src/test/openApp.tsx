@@ -1,8 +1,9 @@
 import type { ListBudDb } from "@listbud/data";
-import { createDevice, createMockNetwork, createMockSystem } from "@listbud/device";
+import { type CameraAdapter, createDevice, createMockNetwork, createMockSystem } from "@listbud/device";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, type RouterHistory } from "@tanstack/react-router";
 import { act } from "@testing-library/react";
+import { vi } from "vitest";
 import { AppRouter } from "@/AppRouter";
 import { DataProvider } from "@/providers/DataProvider";
 import { DeviceProvider } from "@/providers/DeviceProvider";
@@ -14,14 +15,23 @@ export const openApp = (...entries: string[]) => openAppWith(createMemoryHistory
 
 /** The same with the records of a real database. */
 export const openLocalApp = (db: ListBudDb, ...entries: string[]) =>
-  openAppWith(createMemoryHistory({ initialEntries: entries }), db);
+  openAppWith(createMemoryHistory({ initialEntries: entries }), { db });
 
-export function openAppWith(history: RouterHistory, db?: ListBudDb) {
+type Extras = { db?: ListBudDb; onCamera?: Pick<CameraAdapter, "onRestored"> };
+
+export function openAppWith(history: RouterHistory, { db, onCamera }: Extras = {}) {
   const system = createMockSystem();
   const network = createMockNetwork();
+  const device = createDevice("mock");
+  const camera = {
+    ...device.camera,
+    take: vi.fn<CameraAdapter["take"]>(device.camera.take),
+    choose: vi.fn<CameraAdapter["choose"]>(device.camera.choose),
+    ...onCamera,
+  };
   const app = renderWithApp(
     <QueryClientProvider client={createQueryClient()}>
-      <DeviceProvider mode="mock" device={{ ...createDevice("mock"), system, network }}>
+      <DeviceProvider mode="mock" device={{ ...device, camera, system, network }}>
         <DataProvider db={db}>
           <AppRouter history={history} />
         </DataProvider>
@@ -29,5 +39,5 @@ export function openAppWith(history: RouterHistory, db?: ListBudDb) {
     </QueryClientProvider>,
   );
   const pressBack = () => act(async () => system.pressBack());
-  return { ...app, system, network, pressBack, path: () => history.location.pathname };
+  return { ...app, camera, system, network, pressBack, path: () => history.location.pathname };
 }

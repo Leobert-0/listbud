@@ -10,7 +10,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@listbud/domain": "workspace:*"
+    "@listbud/domain": "workspace:*",
+    "xstate": "5.33.5"
   },
   "devDependencies": {
     "@listbud/tsconfig": "workspace:*",

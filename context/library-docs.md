@@ -280,7 +280,7 @@ Live reload on a phone connected by USB: start `bun run dev`, then `bunx cap run
 
 With `true`, Android copies the app's data, including household records, into the person's Google backup.
 
-- **Camera:** no permission is needed while `saveToGallery` is `false`.
+- **Camera:** no permission is needed while `saveToGallery` is `false`, so Android never asks for one: the phone's own camera app takes the photo. Do not declare `android.permission.CAMERA` in the manifest. The plugin would then have to ask for it. If that ever happens, a refusal shows `errors:camera.denied`.
 - **Notifications:** the plugin's own manifest adds `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED`. Do not add them again.
 - **Exact alarms:** not requested. A reminder a few minutes late is fine, and the permission needs a reason in the Play Store review. The notifications plugin (9.0.1) adds `SCHEDULE_EXACT_ALARM` in its own manifest, so ours takes it out with `tools:node="remove"`. Check the built APK after a plugin update: `aapt2 dump badging app-debug.apk`.
 - **Photo picker on older phones:** add the `ModuleDependencies` service from the camera plugin's README, so Google Play installs the picker on Android 8 to 10. Without it, the phone's file browser opens instead.

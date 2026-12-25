@@ -113,6 +113,7 @@ Status `built`, in the gallery sections Money and dates, Badges, List, Category 
 | RepeatPicker | `label`, `value`, `onChange`, `nextDates` | The form gets the dates from `dueDatesUntil()` |
 | ReminderPicker | `label`, `value`, `onChange` | Days before: 3, 1, 0 |
 | PhotoField | `label`, `photos`, `max`, `onAdd`, `onOpen`, `onRemove` | `max` is `MAX_RECEIPTS_PER_RECORD` |
+| FileDrop | `label`, `action`, `accept`, `onFile` | Wide screens only. The whole area is the label of a file input, so the keyboard works too |
 | MoreDetails | `open`, `onOpenChange` | The form keeps `open` in preferences |
 
 `@listbud/ui` may not import code from `domain`, so the app passes `formatPesos()` and the date helpers in with `DomainHelpersProvider`. Inside the package, read them with `useDomainHelpers()`. The behaviour of these components is tested in `apps/web/src/test/components.test.tsx`, where the real helpers and texts are available.
@@ -162,6 +163,7 @@ Status `built`, except `SidebarShell` (item 57). See them at `/dev/shell/form`, 
 | AppShell | `apps/web/src/layout/AppShell.tsx` | `tab`. The page itself scrolls. Each tab keeps its position, and its filters in the session store |
 | StackShell | `apps/web/src/layout/StackShell.tsx` | `title`, `action`, `footer` (an ActionBand) |
 | PhotoShell | `apps/web/src/layout/PhotoShell.tsx` | `title`, `photo`, `controls`, `footer`. Turns the status bar icons light |
+| CaptureScreen | `apps/web/src/screens/capture/CaptureScreen.tsx` | M-12. A sheet, and from 1024 px (`useIsWide()`) a dialog with a `FileDrop`. Errors show below the choices |
 | PlainShell | `apps/web/src/layout/PlainShell.tsx` | `actions` at the bottom |
 | ActionBand | `apps/web/src/layout/ActionBand.tsx` | Main button as the child, `secondary` text button |
 | TabBar, AddButton, AddSheet | `apps/web/src/layout/` | Only AppShell uses them |
