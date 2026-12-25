@@ -8,6 +8,12 @@ export type FormName = "bill" | "payment" | "expense";
 type Preferences = {
   language: Language;
   setLanguage: (language: Language) => void;
+  /** 115 percent, on every screen. */
+  largeText: boolean;
+  setLargeText: (largeText: boolean) => void;
+  /** On top of the phone's own setting. */
+  reduceMotion: boolean;
+  setReduceMotion: (reduceMotion: boolean) => void;
   /** False until someone has a household on this device. Until then the app opens at /welcome. */
   started: boolean;
   setStarted: () => void;
@@ -28,6 +34,10 @@ export const usePreferences = create<Preferences>()(
     (set) => ({
       language: "en",
       setLanguage: (language) => set({ language }),
+      largeText: false,
+      setLargeText: (largeText) => set({ largeText }),
+      reduceMotion: false,
+      setReduceMotion: (reduceMotion) => set({ reduceMotion }),
       started: false,
       setStarted: () => set({ started: true }),
       detailsOpen: {},

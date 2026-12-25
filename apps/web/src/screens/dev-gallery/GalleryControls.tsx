@@ -1,27 +1,13 @@
 import type { Language } from "@listbud/i18n";
 import { SegmentedControl } from "@listbud/ui";
-import { useEffect, useState } from "react";
 import { usePreferences } from "@/stores/preferences";
 
 type TextSize = "normal" | "large";
 type Motion = "normal" | "reduced";
 
-/** Language is the app's own setting and is kept. The other two last until the gallery closes; item 20 saves them. */
+/** The app's own settings, so they are kept. */
 export function GalleryControls() {
-  const language = usePreferences((state) => state.language);
-  const setLanguage = usePreferences((state) => state.setLanguage);
-  const [textSize, setTextSize] = useState<TextSize>("normal");
-  const [motion, setMotion] = useState<Motion>("normal");
-
-  useEffect(() => {
-    const { dataset } = document.documentElement;
-    if (textSize === "large") dataset.textScale = "large";
-    if (motion === "reduced") dataset.reducedMotion = "true";
-    return () => {
-      delete dataset.textScale;
-      delete dataset.reducedMotion;
-    };
-  }, [textSize, motion]);
+  const { language, setLanguage, largeText, setLargeText, reduceMotion, setReduceMotion } = usePreferences();
 
   return (
     <div className="grid gap-3">
@@ -40,8 +26,8 @@ export function GalleryControls() {
           { value: "normal", label: "Normal text" },
           { value: "large", label: "Larger text" },
         ]}
-        value={textSize}
-        onChange={setTextSize}
+        value={largeText ? "large" : "normal"}
+        onChange={(size) => setLargeText(size === "large")}
       />
       <SegmentedControl<Motion>
         label="Motion"
@@ -49,8 +35,8 @@ export function GalleryControls() {
           { value: "normal", label: "Full motion" },
           { value: "reduced", label: "Reduced" },
         ]}
-        value={motion}
-        onChange={setMotion}
+        value={reduceMotion ? "reduced" : "normal"}
+        onChange={(motion) => setReduceMotion(motion === "reduced")}
       />
     </div>
   );

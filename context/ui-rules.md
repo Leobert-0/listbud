@@ -362,7 +362,7 @@ Top-to-bottom composition of every screen. Use these components (names from `ui-
 2. `text-heading-lg`: "Know what's due, what's paid and where the money went."
 3. `text-body-lg`: "ListBud keeps your family's bills, expenses and receipts on your phone, even without a signal."
 4. A real `BillRow` list with three sample bills in different statuses, not tappable, labelled "Sample data".
-5. SegmentedControl: English, Filipino.
+5. SegmentedControl: English, Filipino. Below it, Larger text and Reduce motion, the same as in Settings.
 6. Main button "Start on this device", text button "Sign in".
 
 ### M-02 Sign in (PlainShell)

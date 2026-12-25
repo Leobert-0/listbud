@@ -98,7 +98,7 @@ export function useCreateHousehold() {
 }
 
 /** The built-in categories, and the household's own. Hidden ones are included, because old records still use them. */
-function useCategories() {
+export function useCategories() {
   const repositories = useRepositories();
   return useQuery({
     queryKey: queryKeys.categories.all,
@@ -109,7 +109,7 @@ function useCategories() {
 const definitionOf = (id: string): CategoryDefinition | undefined =>
   builtInCategories.find((category) => category.id === id);
 
-function useCategoryNames(): (category: Category) => NamedCategory {
+export function useCategoryNames(): (category: Category) => NamedCategory {
   const { t } = useTranslation(["common", "categories"]);
   return (category) => ({
     name: category.nameKey ? t(category.nameKey) : (category.customName ?? ""),

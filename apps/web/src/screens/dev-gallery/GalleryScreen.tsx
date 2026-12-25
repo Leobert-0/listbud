@@ -9,6 +9,7 @@ import { MotionSection } from "./MotionSection";
 import { OverlaySection } from "./OverlaySection";
 import { RecordSection } from "./RecordSection";
 import { Section } from "./Section";
+import { SettingSection } from "./SettingSection";
 import { ShellSection } from "./ShellSection";
 import { SkeletonSection } from "./SkeletonSection";
 
@@ -43,6 +44,7 @@ export function GalleryScreen() {
       </Group>
       <Group title="Form fields">
         <FormSection />
+        <SettingSection />
       </Group>
       <Group title="Brand">
         <BrandSection />

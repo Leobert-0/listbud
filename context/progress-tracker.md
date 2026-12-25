@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 2 (Core screens), in progress
-**Last completed:** Item 20 Add or edit expense (2026-12-25)
+**Last completed:** Item 21 Settings and categories (2026-12-25)
 **In progress:** None
-**Next:** Item 21 Settings and categories
+**Next:** Item 22 Local database and repositories
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -85,7 +85,7 @@ Fill this in as items install packages. The planning references are in `library-
 - [x] 18 Bill detail and record payment (M-07, M-08) (2026-12-25, feat/18-bill-detail)
 - [x] 19 Expenses and expense detail (M-09, M-11) (2026-12-25, feat/19-expenses)
 - [x] 20 Add or edit expense (M-10) (2026-12-25, feat/20-expense-form)
-- [ ] 21 Settings and categories (M-23, M-19)
+- [x] 21 Settings and categories (M-23, M-19) (2026-12-25, feat/21-settings)
 
 ### Phase 3: Local Data and Bill Engine
 
@@ -282,6 +282,9 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | After a new expense the toast offers "Add another", after an edit it offers Undo | `architecture.md` said Undo and `ui-rules.md` said "Add another"; ui-rules decides about screens | architecture.md, lib/expenseQueries.ts |
 | 2026-12-25 | A new expense never asks before leaving. It is kept as a draft for the same day, and the form then offers "Start over" | Quick Entry Rules. An edit still asks, because the old record is there | screens/expenses/ExpenseFormScreen.tsx |
 | 2026-12-25 | With the keyboard open, the space under the title bar and around the Save button is smaller on every form | Amount, category and Save must fit at 360 x 640 px | layout/StackShell.tsx, layout/ActionBand.tsx |
+| 2026-12-25 | Larger text and Reduce motion are on Welcome too, under the language | `project-overview.md` (Reading comfort) asks for it; `ui-rules.md` M-01 did not list them | screens/settings/ReadingSettings.tsx, ui-rules.md |
+| 2026-12-25 | The last visible category of a kind cannot be hidden | A form without any category could not be saved | screens/settings/CategoriesScreen.tsx |
+| 2026-12-25 | Settings lists only the rows whose screens exist. The others come with their items | A row that opens an unfinished screen helps nobody | screens/settings/SettingsScreen.tsx |
 
 ---
 
@@ -331,6 +334,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 |---|---|---|---|---|---|---|
 | 2026-12-25 | Emulator, 720 x 1560, 2 GB | 17 | 11 to 15 | Not tried | Not tried | WebView 149. Back closes the keyboard, a sheet, then the screen, asks before leaving a changed form, and leaves the app from Welcome. App icon, light status bar icons on navy, gallery in both languages and text sizes. Longest frame gap 33 ms in two runs |
 | 2026-12-25 | Emulator at 720 x 1280 (360 x 640 px) | 17 | 20 | Not tried | Not tried | Add an expense from Home with real taps: 4 taps and an amount. With the keyboard open, 341 px are left: amount, the first row of categories and Save are visible. With a slow keyboard Android scrolled the amount under the title bar; fixed and tried 10 times |
+| 2026-12-25 | Emulator, 720 x 1560, 2 GB | 17 | 16 to 21 | Not tried | Not tried | Airplane mode, Filipino, larger text. Larger text survives a restart. Back closes the keyboard, the sheet, then the screen |
 | 2026-12-25 | vivo V2038 (6 GB) | 13 | 04 | Works: take, choose, cancel, and take or cancel after Android closed the app | Arrived within seconds of its time | WebView 159. File write, read and delete work. Network shows Wi-Fi; offline not tried on the phone |
 
 ---
@@ -397,3 +401,5 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: **Still open for item 20:** a person other than the builder has to add an expense from Home in under 15 seconds. A script needed 6 seconds, waiting included.
 - 2026-12-25: The draft of an expense is lost when the app closes. Item 25 keeps it on the device. The photo of M-10 comes with items 27 and 28.
 - 2026-12-25: To try a slow keyboard on the emulator: `adb shell am force-stop com.google.android.inputmethod.latin`, then open the app and a form.
+- 2026-12-25: Item 21 was checked in Chrome at 360, 390, 430 and 768 px in both languages, with normal and larger text. After a restart the larger text is there from the first drawing.
+- 2026-12-25: Settings has a developer switch to use the sample household as owner, member or viewer.

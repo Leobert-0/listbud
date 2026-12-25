@@ -42,9 +42,13 @@ export type CategoryIcon = keyof typeof icons;
 
 type Props = { category: { icon: CategoryIcon }; size?: 40 | 48 };
 
+export function CategoryGlyph({ icon, className }: { icon: CategoryIcon; className: string }) {
+  const Icon = icons[icon];
+  return <Icon aria-hidden className={className} />;
+}
+
 /** The name of the category is always beside it, so the picture is hidden from screen readers. */
 export function CategoryTile({ category, size = 40 }: Props) {
-  const Icon = icons[category.icon];
   return (
     <span
       aria-hidden
@@ -53,7 +57,7 @@ export function CategoryTile({ category, size = 40 }: Props) {
         size === 40 ? "size-10" : "size-12",
       )}
     >
-      <Icon className={size === 40 ? "size-5" : "size-6"} />
+      <CategoryGlyph icon={category.icon} className={size === 40 ? "size-5" : "size-6"} />
     </span>
   );
 }
