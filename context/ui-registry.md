@@ -79,22 +79,6 @@ Status `built`, each with its own section in `/dev/gallery`. The full class stri
 
 Every entry below has status `planned`.
 
-### Brand
-
-**Logo**
-- Path: `packages/ui/src/brand/Logo.tsx`
-- Variants: `on-light`, `on-dark`, `mark`
-- Props: `variant`, `label`
-- Notes: the team supplies the artwork. Until then, the word "listbud" in Space Grotesk 700, lowercase. No symbol is invented.
-
-**MonthWordmark**
-- Path: `packages/ui/src/components/month-wordmark/MonthWordmark.tsx`
-- Variants: `short` (first three letters, phone), `full` (wide screens)
-- Props: `month: LocalDate`, `language`
-- Classes: `hl-month-wordmark`
-- Used by: M-04, M-16, W-02
-- Notes: hidden from screen readers; the month is already in the heading. Filipino uses `ene`, `peb`, `mar`, `abr`, `may`, `hun`, `hul`, `ago`, `set`, `okt`, `nob`, `dis`.
-
 ### Content components and forms (`packages/ui/src/components/`, item 10)
 
 Status `built`, in the gallery sections Money and dates, Badges, List, Category tile, Choices, Empty and error, Data table, and Forms. The folder is the name in kebab case; `ListCard` and `ListRow` share `list/`. The classes follow the recipes in `ui-tokens.md`.
@@ -129,6 +113,17 @@ Status `built`, in the gallery sections Money and dates, Badges, List, Category 
 | MoreDetails | `open`, `onOpenChange` | The form keeps `open` in preferences |
 
 `@listbud/ui` may not import code from `domain`, so the app passes `formatPesos()` and the date helpers in with `DomainHelpersProvider`. Inside the package, read them with `useDomainHelpers()`. The behaviour of these components is tested in `apps/web/src/test/components.test.tsx`, where the real helpers and texts are available.
+
+### Brand (item 11)
+
+Status `built`, in the gallery sections Logo, Month wordmark and Empty lists.
+
+| Component | Path | Notes |
+|---|---|---|
+| Logo | `packages/ui/src/brand/Logo.tsx` | `variant`: `on-light`, `on-dark`, `mark`; `label`. The word "listbud" in Space Grotesk 700, and "lb" for the mark, until the team supplies artwork |
+| MonthWordmark | `packages/ui/src/components/month-wordmark/MonthWordmark.tsx` | `month`; `variant`: `short` (phone), `full` (wide screens). The language is the app's. Hidden from screen readers. M-04, M-16, W-02 |
+
+The text for an empty list is the key `empty` in the namespace of its area, such as `bills:empty.none` and `bills:empty.action`. Icon files are listed in `assets/brand/README.md`.
 
 ### Motion (item 09)
 

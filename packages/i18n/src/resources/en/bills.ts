@@ -19,4 +19,10 @@ export const bills = {
     next: "Next: {{dates}}",
   },
   reminder: { before_one: "{{count}} day before", before_other: "{{count}} days before", onTheDay: "On the day" },
+  empty: {
+    none: "Bills you add will show here, soonest first.",
+    action: "Add a bill",
+    noMatch: "No bills match this filter.",
+    noPayments: "Payments for this bill will show here.",
+  },
 } as const;

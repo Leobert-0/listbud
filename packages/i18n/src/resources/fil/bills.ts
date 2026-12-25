@@ -19,4 +19,10 @@ export const bills = {
     next: "Susunod: {{dates}}",
   },
   reminder: { before_one: "{{count}} araw bago", before_other: "{{count}} araw bago", onTheDay: "Sa mismong araw" },
+  empty: {
+    none: "Dito lalabas ang mga bill na idadagdag mo, una ang pinakamalapit.",
+    action: "Magdagdag ng bill",
+    noMatch: "Walang bill na tugma sa filter na ito.",
+    noPayments: "Dito lalabas ang mga bayad para sa bill na ito.",
+  },
 } as const;

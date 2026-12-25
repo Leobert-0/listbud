@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 1 (Design system), in progress
-**Last completed:** Item 10 Core components (2026-12-25)
+**Last completed:** Item 11 Brand, icons and empty states (2026-12-25)
 **In progress:** None
-**Next:** Item 11 Brand, icons and empty states
+**Next:** Item 12 Shells and navigation
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -72,7 +72,7 @@ Fill this in as items install packages. The planning references are in `library-
 - [x] 08 Primitives (2026-12-25, feat/08-primitives)
 - [x] 09 Motion (2026-12-25, feat/09-motion)
 - [x] 10 Core components (2026-12-25, feat/10-core-components)
-- [ ] 11 Brand, icons and empty states
+- [x] 11 Brand, icons and empty states (2026-12-25, feat/11-brand)
 - [ ] 12 Shells and navigation
 - [ ] 13 Component gallery
 
@@ -250,6 +250,8 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | New tokens `animate-fade-in` and `animate-fade-out` for dialogs | A dialog has no direction to come from, so it fades | ui-tokens.md |
 | 2026-12-25 | `DateField` accepts a date only once it is complete, and goes back to the last one otherwise | A keyboard gives half-typed dates such as the year 0002 | None |
 | 2026-12-25 | `formatPesosShort()`, `splitPesos()` and date styles were added to `domain` | Only `domain` may know that a peso has 100 centavos | None |
+| 2026-12-25 | The temporary app icon is the letters "lb" in Space Grotesk 700, white on navy | An app needs an icon now, and no symbol may be invented | assets/brand/README.md |
+| 2026-12-25 | The Android splash is a plain canvas colour with the app icon | The template showed Capacitor's own logo | None |
 
 ---
 
@@ -282,6 +284,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 - Example strings in `code-standards.md` (`bills.ts`)
 - Example questions for Ask in `architecture.md`
 - `common:optional` (opsyonal), `common:notifications` (Mga abiso)
+- Every `empty` key (item 11)
 - `common:spoken`, `common:form`, `common:method`, `common:search`, `bills:repeat`, `bills:reminder` (item 10)
 - **All of `packages/i18n/src/resources/fil/`** (item 07, machine-drafted). Look first at `errors.ts`, at `common.ts` under `day`, at "Sambahayan" for household, and at "pa ang kulang" for the balance
 
@@ -326,3 +329,4 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: Item 09 was measured in Chrome: amount 302 ms, sheet 265 ms in and 330 ms out, side panel about 300 ms, badge under 200 ms, and everything within 55 ms with either reduced-motion setting. **Open:** the frame rate on the phone was not measured, because its screen was off. Do it with the gallery check at the end of Phase 1. In desktop Chrome the first sheet after a load skips about 150 ms of frames; later ones do not.
 - 2026-12-25: Item 10 was checked in Chrome at 360, 390, 430 and 1280 px, in both languages, with normal and larger text, and by keyboard. Not yet on the phone (its screen was off); do it with item 13. The 10 px LabelBadge is the known `check:design` finding.
 - 2026-12-25: Hidden screen-reader text is absolutely positioned. Inside something that scrolls sideways it widens the page unless a parent is `relative`. `Money` and `DataTable` are.
+- 2026-12-25: The unused template images `splash.png` and `ic_launcher_foreground.xml` were removed. The app icon, the splash and the notification icon still have to be seen on the phone (its screen was off).
