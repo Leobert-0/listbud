@@ -54,6 +54,8 @@ export const errors = {
     storageFull: "Your phone is full. Free some space, then try again.",
     failed: "The photo could not be saved. Try again.",
     missing: "This photo is not on this device",
+    pdfTooLarge: "This PDF is larger than 5 MB. Choose a smaller one, or take a photo of it.",
+    notAPhoto: "This file could not be opened as a photo. Choose another one.",
   },
   notifications: {
     failed: "Reminders could not be set. Try again.",

@@ -40,7 +40,10 @@ describe("keepRecords", () => {
 describe("mocks", () => {
   it("returns a sample photo", async () => {
     const photo = new Blob(["sample"]);
-    expect(await createMockCamera(async () => photo).take()).toEqual({ ok: true, data: { blob: photo } });
+    expect(await createMockCamera(async () => photo).take()).toEqual({
+      ok: true,
+      data: { blob: photo, discard: expect.any(Function) },
+    });
   });
   it("tells listeners when the network changes, until they stop", () => {
     const network = createMockNetwork();

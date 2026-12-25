@@ -2,6 +2,7 @@ import { newestFirst } from "../dateRange";
 import { attempt, dataOf } from "../local/attempt";
 import type { LocalTables } from "../local/localTables";
 import type { ReceiptRepository } from "../repositories";
+import { findLeftOver, forgetAnnounced, noteAnnounced } from "./announced";
 import { checkRoom, isSameLink } from "./links";
 
 export function createLocalReceipts({ db, receipts }: LocalTables): ReceiptRepository {
@@ -17,9 +18,17 @@ export function createLocalReceipts({ db, receipts }: LocalTables): ReceiptRepos
       attempt("[data/receipts.create]", () =>
         db.transaction("rw", receipts.tables, async () => {
           dataOf(checkRoom(await receipts.list(), input.id, input.linkedTo));
-          return receipts.save({ ...input, uploadStatus: "local", remotePath: null });
+          const receipt = await receipts.save({ ...input, uploadStatus: "local", remotePath: null });
+          await forgetAnnounced(db, input.id);
+          return receipt;
         }),
       ),
+    announce: (id, now) =>
+      attempt("[data/receipts.announce]", async () => {
+        await noteAnnounced(db, id, now);
+      }),
+    leftOver: (before) => attempt("[data/receipts.leftOver]", () => findLeftOver(db, before)),
+    forget: (id) => attempt("[data/receipts.forget]", () => forgetAnnounced(db, id)),
     link: (id, linkedTo) =>
       attempt("[data/receipts.link]", () =>
         db.transaction("rw", receipts.tables, async () => {

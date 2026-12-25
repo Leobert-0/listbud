@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useAndroidBack } from "@/lib/useAndroidBack";
 import { useBillCycle } from "@/lib/useBillCycle";
 import { useDisplaySettings } from "@/lib/useDisplaySettings";
+import { useReceiptCleanUp } from "@/lib/useReceiptCleanUp";
 import { findTab } from "./tabs";
 
 /** What every screen shares. */
@@ -13,6 +14,7 @@ export function RootLayout() {
   useAndroidBack();
   useDisplaySettings();
   useBillCycle();
+  useReceiptCleanUp();
   return (
     <>
       <Outlet />

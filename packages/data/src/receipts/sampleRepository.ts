@@ -5,6 +5,7 @@ import type { SampleStore } from "../sample/sampleStore";
 import { checkRoom, isSameLink } from "./links";
 
 export function createSampleReceipts({ receipts }: SampleStore): ReceiptRepository {
+  const announced = new Map<string, Date>();
   return {
     async list({ linkedTo } = {}) {
       const matches = receipts.list().filter((row) => linkedTo === undefined || isSameLink(row.linkedTo, linkedTo));
@@ -13,7 +14,18 @@ export function createSampleReceipts({ receipts }: SampleStore): ReceiptReposito
     get: async (id) => receipts.find(id),
     async create(input) {
       const room = checkRoom(receipts.list(), input.id, input.linkedTo);
-      return room.ok ? receipts.save({ ...input, uploadStatus: "local", remotePath: null }) : room;
+      if (!room.ok) return room;
+      announced.delete(input.id);
+      return receipts.save({ ...input, uploadStatus: "local", remotePath: null });
+    },
+    async announce(id, now) {
+      announced.set(id, now);
+      return ok(undefined);
+    },
+    leftOver: async (before) => ok([...announced].filter(([, at]) => at < before).map(([id]) => id)),
+    async forget(id) {
+      announced.delete(id);
+      return ok(undefined);
     },
     async link(id, linkedTo) {
       const found = receipts.find(id);

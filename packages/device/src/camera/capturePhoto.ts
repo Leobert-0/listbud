@@ -1,5 +1,6 @@
 import { Camera, CameraResultType, CameraSource } from "@capacitor/camera";
 import { err, logError, ok, type Result } from "@listbud/domain";
+import { discardCopy } from "./discardCopy";
 import type { PickedImage } from "./types";
 
 export async function takeReceiptPhoto(): Promise<Result<PickedImage>> {
@@ -33,7 +34,7 @@ export async function toPickedImage(webPath: string | undefined, context: string
   if (!webPath) return err({ code: "not-found", messageKey: "errors:camera.noPhoto", context });
   const response = await fetch(webPath);
   if (!response.ok) return err({ code: "not-found", messageKey: "errors:camera.noPhoto", context });
-  return ok({ blob: await response.blob() });
+  return ok({ blob: await response.blob(), discard: () => discardCopy(webPath) });
 }
 
 /** The code comes from the photo picker. */

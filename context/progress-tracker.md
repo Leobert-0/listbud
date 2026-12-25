@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 3 (Local data and bill engine), in progress
-**Last completed:** Item 26 Offline dry run (2026-12-25)
+**Last completed:** Item 27 Image pipeline and file store (2026-12-25)
 **In progress:** None
-**Next:** Item 27 Image pipeline and file store
+**Next:** Item 28 Capture receipt (M-12)
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -98,7 +98,7 @@ Fill this in as items install packages. The planning references are in `library-
 
 ### Phase 4: Receipts
 
-- [ ] 27 Image pipeline and file store
+- [x] 27 Image pipeline and file store (2026-12-25, feat/27-image-pipeline)
 - [ ] 28 Capture receipt (M-12)
 - [ ] 29 Review receipt (M-13)
 - [ ] 30 Receipts (M-14)
@@ -297,6 +297,9 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | With real records, signing in, joining and resetting a password say "Accounts are not ready yet" until item 47 | The stand-in accepted any password, and nobody may believe that their records are on a server | apps/web/src/lib/account.ts |
 | 2026-12-25 | A new bill is a draft too, on the device and for the same day. Leaving the form on purpose forgets it; closing the app does not | Never lose what someone typed. The bill form still asks before leaving | apps/web/src/lib/useFormDraft.ts |
 | 2026-12-25 | A draft holds the ID of the record it becomes. "Start over" makes a new ID | Saving again after a crash must not add a record twice, and must not replace another one | apps/web/src/lib/useFormDraft.ts |
+| 2026-12-25 | The clean-up deletes only files whose saving was announced and never finished, one hour later or more | Deleting every file without a record would delete all photos of a family after Android cleared the database (open question 15) | packages/data/src/receipts/announced.ts |
+| 2026-12-25 | A thumbnail has its shortest side at 320 px, not its longest | A long receipt would be about 100 px wide, and its shop name unreadable | packages/receipts/src/fitImage.ts |
+| 2026-12-25 | Photos that were taken and never saved are deleted a day later | They hold the GPS position, and Android never empties the camera's folder. A day leaves time for a photo that came back after a restart | packages/device/src/camera/discardCopy.ts |
 
 ---
 
@@ -425,3 +428,5 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: `navigator.storage.persist()` answers false in the Android WebView. See open question 15.
 - 2026-12-25: **Correction about `check:design`.** The detector opens the app with an empty profile, so every address except `/welcome`, `/sign-in` and `/dev/...` sent it to Welcome. Runs on other screens before item 25 checked Welcome only. In item 25 it scanned the real screens through `--cdp`, in a Chrome that had passed Welcome: Home, bills, bill detail, bill form, expenses, expense detail, expense form, settings, categories and sign-in. It reported three covered texts on bill detail, which are the chart's table for screen readers and not visible, and a hint about heading sizes, which DESIGN.md sets. `bun run check:design` itself still sees only Welcome.
 - 2026-12-25: Item 26: four Playwright flows pass with the network off, and found nothing to fix in the app. In a browser the very first visit still needs a connection, to fetch the app; the APK does not. The household, bill, part payment and expense were repeated on the emulator in airplane mode from a clean install, and were there after a force-stop. Not yet repeated on a real phone.
+- 2026-12-25: Item 27: in Chrome an invented photo of 4000 x 3000 pixels and 2.8 MB, stored sideways and with a GPS position, became 1500 x 2000, 275 KB, upright and without EXIF in 0.25 s. It is a Playwright test now. On the emulator the camera, the preparation (0.2 s) and the deleting of the original were checked, but its camera takes only 1280 x 960. **Still open:** a real 12-megapixel photo on a real phone, for the 2 seconds in `code-standards.md`.
+- 2026-12-25: The camera's original is in the app's own external `Pictures` folder, not in the cache folder as noted above. Item 27 deletes it.

@@ -543,7 +543,8 @@ Android can close the app while the camera is open. When that happens the photo 
 | Place | Path | Notes |
 |---|---|---|
 | Android | `Directory.Data` / `receipts/{receiptId}.jpg` | Private to the app |
-| Android thumbnail | `Directory.Data` / `receipts/{receiptId}.thumb.jpg` | 320 px |
+| Android thumbnail | `Directory.Data` / `receipts/{receiptId}.thumb.jpg` | Shortest side 320 px |
+| Android PDF | `Directory.Data` / `receipts/{receiptId}.pdf` | The WebView goes by the ending |
 | Browser | Dexie `files` table, key `{receiptId}` and `{receiptId}.thumb` | Blob |
 | Supabase Storage | Bucket `receipts`, `{householdId}/{year}/{receiptId}.jpg` | The first folder decides access |
 
@@ -644,7 +645,8 @@ Runs once, when the person taps Save.
 | Shrink | Longest side at most 2,000 px |
 | Encode | JPEG at quality 0.8 |
 | Remove hidden data | Re-encoding drops EXIF, including GPS position |
-| Thumbnail | Same steps at 320 px |
+| Thumbnail | Same steps, with the shortest side at 320 px, so the shop name on a long receipt can be read |
+| The camera's original | Deleted after saving, through `discard()`. It holds the GPS position |
 | Check size | Above 5 MB after encoding, encode again at quality 0.6 |
 
 PDF bills are stored as they are, up to 5 MB, with a document icon in place of a thumbnail.
@@ -1017,7 +1019,7 @@ export async function noteChange(
 
 1. The machine calls `takeReceiptPhoto()` or `chooseReceiptPhoto()` and keeps the image as a draft.
 2. On Save, `prepareImage()` produces the photo and the thumbnail.
-3. `fileStore.put()` writes both files. Only then does `repositories.receipts.create()` write the row with `uploadStatus: "local"`. A crash between the two leaves a file with no row, which a clean-up at app start removes.
+3. `saveReceipt()` in the app first calls `receipts.announce()`, then `fileStore.put()` for both files, and only then `receipts.create()`, which writes the row with `uploadStatus: "local"` and forgets the announcement. After a crash in between, the clean-up at app start deletes the files that were announced and have no row. **It never deletes a file only because the database does not know it.** Android can clear the database and keep the files, and then every photo would look left over.
 4. The receipt is linked to the chosen record.
 5. Later, sync uploads the image and sets `remotePath`.
 
