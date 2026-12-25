@@ -1,0 +1,42 @@
+export const errors = {
+  name: {
+    required: "Maglagay ng pangalan",
+    tooLong: "Gumamit ng mas maikling pangalan",
+  },
+  category: {
+    required: "Pumili ng kategorya",
+  },
+  amount: {
+    aboveZero: "Maglagay ng halagang higit sa zero",
+  },
+  date: {
+    invalid: "Pumili ng tamang petsa",
+  },
+  month: {
+    invalid: "Pumili ng tamang buwan",
+  },
+  record: {
+    invalid: "Hindi ito na-save. Tingnan ulit ang inilagay mo.",
+    notFound: "Wala na ito rito. Baka may nagbura na nito.",
+  },
+  receipts: {
+    tooMany: "Hanggang 5 litrato lang ang kasya rito. Mag-alis muna ng isa.",
+  },
+  camera: {
+    cancelled: "Walang nakunang litrato",
+    noPhoto: "Hindi dumating ang litrato. Kunan ulit.",
+    unavailable: "Hindi mabuksan ang camera. Puwede kang pumili na lang ng litrato.",
+  },
+  files: {
+    storageFull: "Puno na ang phone mo. Magbawas muna ng laman, saka subukan ulit.",
+    failed: "Hindi na-save ang litrato. Subukan ulit.",
+    missing: "Wala sa device na ito ang litratong ito",
+  },
+  notifications: {
+    failed: "Hindi na-set ang mga paalala. Subukan ulit.",
+    browser: "Sa loob ng app lalabas ang mga paalala kapag browser ang gamit mo",
+  },
+  network: {
+    unknown: "Hindi matingnan ang koneksyon",
+  },
+} as const;

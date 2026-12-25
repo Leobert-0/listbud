@@ -1,2 +1,2 @@
-/** "namespace:path". Item 07 replaces this with the real keys, so a missing one becomes a type error. */
-export type I18nKey = `${string}:${string}`;
+export { changeLanguage, initI18n, type Language, languages } from "./initI18n";
+export type { ErrorKey, I18nKey, Namespace } from "./keys";

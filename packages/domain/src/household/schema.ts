@@ -1,14 +1,11 @@
 import { z } from "zod";
+import { message } from "../message";
 import { momentSchema } from "../synced";
 
 export const roleSchema = z.enum(["owner", "member", "viewer"]);
 export type Role = z.infer<typeof roleSchema>;
 
-const nameSchema = z
-  .string()
-  .trim()
-  .min(1, { error: "errors:name.required" })
-  .max(80, { error: "errors:name.tooLong" });
+const nameSchema = z.string().trim().min(1, message("errors:name.required")).max(80, message("errors:name.tooLong"));
 
 /** What the setup form produces. */
 export const householdInputSchema = z.object({ name: nameSchema, displayName: nameSchema });

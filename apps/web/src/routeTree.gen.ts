@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DevDeviceRouteImport } from './routes/dev/device'
+import { Route as DevLanguageRouteImport } from './routes/dev/language'
 import { Route as DevTokensRouteImport } from './routes/dev/tokens'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +24,11 @@ const DevDeviceRoute = DevDeviceRouteImport.update({
   path: '/dev/device',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DevLanguageRoute = DevLanguageRouteImport.update({
+  id: '/dev/language',
+  path: '/dev/language',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DevTokensRoute = DevTokensRouteImport.update({
   id: '/dev/tokens',
   path: '/dev/tokens',
@@ -32,30 +38,34 @@ const DevTokensRoute = DevTokensRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dev/device': typeof DevDeviceRoute
+  '/dev/language': typeof DevLanguageRoute
   '/dev/tokens': typeof DevTokensRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dev/device': typeof DevDeviceRoute
+  '/dev/language': typeof DevLanguageRoute
   '/dev/tokens': typeof DevTokensRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/dev/device': typeof DevDeviceRoute
+  '/dev/language': typeof DevLanguageRoute
   '/dev/tokens': typeof DevTokensRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/dev/device' | '/dev/tokens'
+  fullPaths: '/' | '/dev/device' | '/dev/language' | '/dev/tokens'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dev/device' | '/dev/tokens'
-  id: '__root__' | '/' | '/dev/device' | '/dev/tokens'
+  to: '/' | '/dev/device' | '/dev/language' | '/dev/tokens'
+  id: '__root__' | '/' | '/dev/device' | '/dev/language' | '/dev/tokens'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DevDeviceRoute: typeof DevDeviceRoute
+  DevLanguageRoute: typeof DevLanguageRoute
   DevTokensRoute: typeof DevTokensRoute
 }
 
@@ -75,6 +85,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DevDeviceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dev/language': {
+      id: '/dev/language'
+      path: '/dev/language'
+      fullPath: '/dev/language'
+      preLoaderRoute: typeof DevLanguageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dev/tokens': {
       id: '/dev/tokens'
       path: '/dev/tokens'
@@ -88,6 +105,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DevDeviceRoute: DevDeviceRoute,
+  DevLanguageRoute: DevLanguageRoute,
   DevTokensRoute: DevTokensRoute,
 }
 export const routeTree = rootRouteImport

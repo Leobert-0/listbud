@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, addMonths, daysBetween, localDateSchema, monthSchema, todayInManila } from "./dates";
+import { addDays, addMonths, daysBetween, formatLocalDate, localDateSchema, monthSchema, todayInManila } from "./dates";
 
 describe("addMonths", () => {
   it.each([
@@ -40,5 +40,13 @@ describe("date schemas", () => {
     expect(localDateSchema.safeParse("28/12/2026").success).toBe(false);
     expect(monthSchema.safeParse("2026-12").success).toBe(true);
     expect(monthSchema.safeParse("2026-13").success).toBe(false);
+  });
+});
+
+describe("formatLocalDate", () => {
+  it("shows the same day in both languages", () => {
+    expect(formatLocalDate("2026-12-28", "en")).toBe("Dec 28, 2026");
+    expect(formatLocalDate("2026-12-28", "fil")).toBe("Dis 28, 2026");
+    expect(formatLocalDate("2027-01-01", "en")).toBe("Jan 1, 2027");
   });
 });

@@ -28,7 +28,7 @@ describe("log", () => {
 describe("logError", () => {
   it("never repeats what a person typed", () => {
     const cause = Object.assign(new TypeError("Puregold 1,284.50"), { code: "E1" });
-    const failed = err({ code: "invalid-data", messageKey: "errors:x", cause, context: "[test/save]" });
+    const failed = err({ code: "invalid-data", messageKey: "errors:record.invalid", cause, context: "[test/save]" });
     logError("[test/log]", !failed.ok && failed.error);
     expect(lastLine()).toMatch(/error \[test\/log] invalid-data \[test\/save] caused by TypeError E1$/);
     logError("[test/log]", "Puregold");

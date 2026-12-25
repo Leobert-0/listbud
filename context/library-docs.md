@@ -889,12 +889,12 @@ export const usePreferences = create<Preferences>()(
       setLanguage: (language) => set({ language }),
       setLargeText: (largeText) => set({ largeText }),
     }),
-    { name: "listbud-preferences", storage: createJSONStorage(() => storage) },
+    { name: "listbud-preferences", storage: createJSONStorage(() => storage), skipHydration: true },
   ),
 );
 ```
 
-Select slices (`usePreferences((state) => state.language)`) to avoid extra renders. Reading native storage is asynchronous, so wait for `usePreferences.persist.hasHydrated()` before the first render. Otherwise the app flashes in the wrong language.
+Select slices (`usePreferences((state) => state.language)`) to avoid extra renders. Reading native storage is asynchronous, so `main.tsx` awaits `usePreferences.persist.rehydrate()` before the first render. Otherwise the app flashes in the wrong language. Do not wait for `hasHydrated()`: it stays false when the stored text is damaged, and the app would never start.
 
 ---
 
@@ -903,7 +903,7 @@ Select slices (`usePreferences((state) => state.language)`) to avoid extra rende
 Docs: https://zod.dev
 
 - Import `import { z } from "zod"`.
-- Error text uses `{ error: "errors:required" }`. Our values are i18n keys.
+- Error text uses `message("errors:name.required")` from `packages/domain/src/message.ts`. Our values are i18n keys, and the compiler checks them.
 - Formats are top-level: `z.email()`, `z.iso.date()`, `z.iso.datetime()`.
 - Use `z.infer<typeof schema>` for types. Never write a type by hand that a schema already describes.
 - Amounts are `z.number().int()`. A decimal in an amount is a bug, and the schema catches it.
@@ -931,7 +931,8 @@ export async function initI18n(language: "en" | "fil") {
 }
 ```
 
-- Type keys with i18next's `CustomTypeOptions`, so a missing key is a type error.
+- Type keys with i18next's `CustomTypeOptions`, so a missing key is a type error. In version 27 a missing variable is one too, but only when the resources are `as const`.
+- `useTranslation("bills")` accepts keys from `bills` only. List every namespace that a component uses: `useTranslation(["expenses", "errors"])`, then `t("empty.none")` and `t("errors:record.notFound")`.
 - Dates come from `Intl.DateTimeFormat("en-PH")` and `("fil-PH")`: "Dec 28, 2026" and "Dis 28, 2026". Check month names on an old phone, because the WebView supplies them.
 - Money comes from `formatPesos()` in both languages.
 

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { localDateSchema } from "../dates";
+import { message } from "../message";
 import { centavosSchema } from "../money";
 import { syncedFields } from "../synced";
 
@@ -10,7 +11,7 @@ export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
 export const paymentInputSchema = z.object({
   id: z.string().optional(), // present when editing
   billPeriodId: z.string().min(1),
-  amountCentavos: centavosSchema.positive({ error: "errors:amount.aboveZero" }),
+  amountCentavos: centavosSchema.positive(message("errors:amount.aboveZero")),
   paidOn: localDateSchema,
   method: paymentMethodSchema.default("cash"),
   paidBy: z.string().nullable().default(null),

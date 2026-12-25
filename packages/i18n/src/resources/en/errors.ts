@@ -1,0 +1,42 @@
+export const errors = {
+  name: {
+    required: "Enter a name",
+    tooLong: "Use a shorter name",
+  },
+  category: {
+    required: "Choose a category",
+  },
+  amount: {
+    aboveZero: "Enter an amount above zero",
+  },
+  date: {
+    invalid: "Choose a valid date",
+  },
+  month: {
+    invalid: "Choose a valid month",
+  },
+  record: {
+    invalid: "This could not be saved. Check what you entered.",
+    notFound: "This is no longer here. Someone may have deleted it.",
+  },
+  receipts: {
+    tooMany: "You can keep up to 5 photos here. Remove one first.",
+  },
+  camera: {
+    cancelled: "No photo was taken",
+    noPhoto: "The photo did not arrive. Take it again.",
+    unavailable: "The camera could not be opened. You can choose a photo instead.",
+  },
+  files: {
+    storageFull: "Your phone is full. Free some space, then try again.",
+    failed: "The photo could not be saved. Try again.",
+    missing: "This photo is not on this device",
+  },
+  notifications: {
+    failed: "Reminders could not be set. Try again.",
+    browser: "Reminders appear inside the app when you use a browser",
+  },
+  network: {
+    unknown: "The connection could not be checked",
+  },
+} as const;
