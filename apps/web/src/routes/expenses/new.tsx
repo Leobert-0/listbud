@@ -1,11 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useTranslation } from "react-i18next";
 import { requireEditor } from "@/lib/requireEditor";
-import { NotBuiltScreen } from "@/screens/not-built/NotBuilt";
+import { NewExpenseScreen } from "@/screens/expenses/ExpenseFormScreen";
 
-export const Route = createFileRoute("/expenses/new")({ beforeLoad: requireEditor, component: Screen });
-
-function Screen() {
-  const { t } = useTranslation("expenses");
-  return <NotBuiltScreen title={t("form.titleNew")} />;
-}
+export const Route = createFileRoute("/expenses/new")({ beforeLoad: requireEditor, component: NewExpenseScreen });

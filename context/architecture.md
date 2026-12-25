@@ -976,7 +976,7 @@ Step-by-step flows for the main operations.
 2. On submit, `useSaveExpense()` calls `repositories.expenses.save(input)`.
 3. The repository validates, adds `id` (ULID), `householdId` and `rev: 0`, then writes the expense and an outbox entry in one Dexie transaction.
 4. The mutation invalidates `queryKeys.expenses.all` and `queryKeys.ledger.all`.
-5. The router goes back. A toast says "Saved" with an Undo action for 5 seconds.
+5. The router goes back. A toast says "Expense saved" for 5 seconds. After a new expense it offers "Add another" (`ui-rules.md`, Quick Entry Rules); after an edit it offers Undo.
 6. On failure, the form keeps its values and shows `t(error.messageKey)`.
 
 ```ts

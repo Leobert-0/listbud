@@ -42,6 +42,7 @@ export const queryKeys = {
     all: ["expenses"],
     list: (filter: ExpenseFilter) => ["expenses", "list", filter],
     one: (id: string) => ["expenses", "one", id],
+    habits: (today: LocalDate) => ["expenses", "habits", today],
   },
   /** Everything that is worked out from several kinds of records. */
   ledger: {
