@@ -11,8 +11,15 @@ type DeviceContextValue = {
 
 const DeviceContext = createContext<DeviceContextValue | null>(null);
 
-export function DeviceProvider({ mode, children }: { mode: DeviceMode; children: ReactNode }) {
-  const [device] = useState(() => createDevice(mode));
+type Props = {
+  mode: DeviceMode;
+  /** Tests pass their own mock, to press its buttons. */
+  device?: Device;
+  children: ReactNode;
+};
+
+export function DeviceProvider({ mode, device: given, children }: Props) {
+  const [device] = useState(() => given ?? createDevice(mode));
   const [restoredPhoto, setRestoredPhoto] = useState<Result<PickedImage> | null>(null);
 
   useEffect(() => device.camera.onRestored(setRestoredPhoto), [device]);

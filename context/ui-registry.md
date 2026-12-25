@@ -114,6 +114,21 @@ Status `built`, in the gallery sections Money and dates, Badges, List, Category 
 
 `@listbud/ui` may not import code from `domain`, so the app passes `formatPesos()` and the date helpers in with `DomainHelpersProvider`. Inside the package, read them with `useDomainHelpers()`. The behaviour of these components is tested in `apps/web/src/test/components.test.tsx`, where the real helpers and texts are available.
 
+### Shells and navigation (item 12)
+
+Status `built`, except `SidebarShell` (item 57). See them at `/dev/shell/form`, `/dev/shell/photo` and `/dev/shell/plain`; the tab shell is every tab screen.
+
+| Part | Path | Notes |
+|---|---|---|
+| AppShell | `apps/web/src/layout/AppShell.tsx` | `tab`. The page itself scrolls, and the router keeps one position per tab |
+| StackShell | `apps/web/src/layout/StackShell.tsx` | `title`, `action`, `footer` (an ActionBand) |
+| PhotoShell | `apps/web/src/layout/PhotoShell.tsx` | `title`, `photo`, `controls`, `footer`. Turns the status bar icons light |
+| PlainShell | `apps/web/src/layout/PlainShell.tsx` | `actions` at the bottom |
+| ActionBand | `apps/web/src/layout/ActionBand.tsx` | Main button as the child, `secondary` text button |
+| TabBar, AddButton, AddSheet | `apps/web/src/layout/` | Only AppShell uses them |
+| UnsavedChangesGuard | `apps/web/src/layout/UnsavedChangesGuard.tsx` | `when`. Goes inside a form; turn it off before leaving after a save |
+| RootLayout | `apps/web/src/layout/RootLayout.tsx` | The one Toaster and the Android back button |
+
 ### Brand (item 11)
 
 Status `built`, in the gallery sections Logo, Month wordmark and Empty lists.

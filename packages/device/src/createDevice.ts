@@ -8,6 +8,7 @@ import { nativeNotifications } from "./notifications/nativeNotifications";
 import { createMockNotifications, webNotifications } from "./notifications/otherNotifications";
 import type { NotificationAdapter } from "./notifications/types";
 import { detectRuntime, type Runtime } from "./runtime";
+import { createMockSystem, nativeSystem, type SystemAdapter, webSystem } from "./system/adapters";
 
 export type Device = {
   kind: Runtime | "mock";
@@ -15,6 +16,7 @@ export type Device = {
   files: FileStore;
   notifications: NotificationAdapter;
   network: NetworkAdapter;
+  system: SystemAdapter;
 };
 
 /** "auto" and "real" both follow the runtime, because every capability has a native and a browser adapter. */
@@ -29,6 +31,7 @@ export function createDevice(
       files: createBlobFileStore(createMemoryBlobStorage()),
       notifications: createMockNotifications(),
       network: createMockNetwork(),
+      system: createMockSystem(),
     };
   }
   const native = detectRuntime() === "native";
@@ -38,5 +41,6 @@ export function createDevice(
     files: native ? nativeFileStore : createBlobFileStore(browserStorage),
     notifications: native ? nativeNotifications : webNotifications,
     network: deviceNetwork,
+    system: native ? nativeSystem : webSystem,
   };
 }

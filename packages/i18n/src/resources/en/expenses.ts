@@ -5,4 +5,5 @@ export const expenses = {
     action: "Add an expense",
     noMatch: 'No expenses match "{{search}}".',
   },
+  form: { titleNew: "Add an expense" },
 } as const;

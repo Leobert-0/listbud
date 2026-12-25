@@ -5,4 +5,5 @@ export const receipts = {
     action: "Magdagdag ng resibo",
     noMatch: 'Walang resibong tugma sa "{{search}}".',
   },
+  capture: { title: "Magdagdag ng resibo" },
 } as const;

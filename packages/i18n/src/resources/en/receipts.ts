@@ -5,4 +5,5 @@ export const receipts = {
     action: "Add a receipt",
     noMatch: 'No receipts match "{{search}}".',
   },
+  capture: { title: "Add a receipt" },
 } as const;

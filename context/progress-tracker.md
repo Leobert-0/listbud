@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 1 (Design system), in progress
-**Last completed:** Item 11 Brand, icons and empty states (2026-12-25)
+**Last completed:** Item 12 Shells and navigation (2026-12-25)
 **In progress:** None
-**Next:** Item 12 Shells and navigation
+**Next:** Item 13 Component gallery
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -73,7 +73,7 @@ Fill this in as items install packages. The planning references are in `library-
 - [x] 09 Motion (2026-12-25, feat/09-motion)
 - [x] 10 Core components (2026-12-25, feat/10-core-components)
 - [x] 11 Brand, icons and empty states (2026-12-25, feat/11-brand)
-- [ ] 12 Shells and navigation
+- [x] 12 Shells and navigation (2026-12-25, feat/12-shells)
 - [ ] 13 Component gallery
 
 ### Phase 2: Core Screens
@@ -252,6 +252,9 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | `formatPesosShort()`, `splitPesos()` and date styles were added to `domain` | Only `domain` may know that a peso has 100 centavos | None |
 | 2026-12-25 | The temporary app icon is the letters "lb" in Space Grotesk 700, white on navy | An app needs an icon now, and no symbol may be invented | assets/brand/README.md |
 | 2026-12-25 | The Android splash is a plain canvas colour with the app icon | The template showed Capacitor's own logo | None |
+| 2026-12-25 | Tabs replace each other in the history | Android back leaves the app from a tab and does not walk through every tab visited | layout/TabBar.tsx |
+| 2026-12-25 | Back from Home puts the app in the background (`minimizeApp`) and does not end it | This is what Android itself does, and it reopens at once | packages/device/src/system |
+| 2026-12-25 | `@listbud/device` has a `system` adapter: back button, keyboard, status bar style | Every native capability goes through the device package | packages/device |
 
 ---
 
@@ -285,6 +288,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 - Example questions for Ask in `architecture.md`
 - `common:optional` (opsyonal), `common:notifications` (Mga abiso)
 - Every `empty` key (item 11)
+- `common:leave`, `common:notBuilt`, `nav:add`, `nav:openSettings`, `bills:overdueCount` (item 12)
 - `common:spoken`, `common:form`, `common:method`, `common:search`, `bills:repeat`, `bills:reminder` (item 10)
 - **All of `packages/i18n/src/resources/fil/`** (item 07, machine-drafted). Look first at `errors.ts`, at `common.ts` under `day`, at "Sambahayan" for household, and at "pa ang kulang" for the balance
 
@@ -330,3 +334,7 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: Item 10 was checked in Chrome at 360, 390, 430 and 1280 px, in both languages, with normal and larger text, and by keyboard. Not yet on the phone (its screen was off); do it with item 13. The 10 px LabelBadge is the known `check:design` finding.
 - 2026-12-25: Hidden screen-reader text is absolutely positioned. Inside something that scrolls sideways it widens the page unless a parent is `relative`. `Money` and `DataTable` are.
 - 2026-12-25: The unused template images `splash.png` and `ic_launcher_foreground.xml` were removed. The app icon, the splash and the notification icon still have to be seen on the phone (its screen was off).
+- 2026-12-25: `billStatus()` was added in item 12, copied from architecture.md with its tests, because the Bills tab counts overdue bills. Item 23 still owns the bill cycle.
+- 2026-12-25: The router's memory history never asks a blocker on the way back. Tests of `UnsavedChangesGuard` need `createBrowserHistory`.
+- 2026-12-25: Android back, the keyboard and the status bar icons are tested with the mock device only. They still have to be tried on the phone.
+- 2026-12-25: A tab keeps its scroll position. Its filters are kept once a screen has filters, from item 16.

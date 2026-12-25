@@ -5,4 +5,5 @@ export const expenses = {
     action: "Magdagdag ng gastos",
     noMatch: 'Walang gastos na tugma sa "{{search}}".',
   },
+  form: { titleNew: "Magdagdag ng gastos" },
 } as const;

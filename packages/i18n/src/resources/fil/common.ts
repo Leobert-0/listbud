@@ -41,4 +41,11 @@ export const common = {
     photosFull: "May {{count}} litrato na ito, at iyon na ang pinakamarami.",
   },
   method: { cash: "Cash", gcash: "GCash", maya: "Maya", bank: "Bank transfer", card: "Card", other: "Iba pa" },
+  leave: {
+    title: "Umalis nang hindi nagse-save?",
+    message: "Mawawala ang inilagay mo sa form na ito.",
+    keep: "Ituloy ang pag-edit",
+    leave: "Umalis",
+  },
+  notBuilt: "Hindi pa tapos ang screen na ito.",
 } as const;
