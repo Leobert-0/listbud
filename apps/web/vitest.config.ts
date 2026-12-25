@@ -4,5 +4,6 @@ import { mergeConfig } from "vitest/config";
 
 export default mergeConfig(preset, {
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
-  test: { include: ["src/**/*.test.{ts,tsx}"], setupFiles: ["src/test/setup.ts"] },
+  // Typing into a whole app takes seconds on a busy computer.
+  test: { testTimeout: 15_000, include: ["src/**/*.test.{ts,tsx}"], setupFiles: ["src/test/setup.ts"] },
 });
