@@ -6,10 +6,10 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 
 ## Current Status
 
-**Phase:** 0 (Workspace foundation), complete. Phase 1 (Design system) is next
-**Last completed:** Item 07 Internationalisation (2026-12-25)
+**Phase:** 1 (Design system), in progress
+**Last completed:** Item 08 Primitives (2026-12-25)
 **In progress:** None
-**Next:** Item 08 Primitives
+**Next:** Item 09 Motion
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -43,7 +43,8 @@ Fill this in as items install packages. The planning references are in `library-
 | Fontsource packages | inter 5.3.2, space-grotesk 5.3.1, space-mono 5.3.1 | Item 05, with clsx 2.1.1 and tailwind-merge 3.7.3 |
 | zod, ulid | 4.6.7, 3.0.2 | Item 06 |
 | i18next, react-i18next, zustand | 27.2.16, 18.0.4, 5.1.1 | Item 07, with @capacitor/preferences 9.0.3 |
-| shadcn primitives and peers | _pending_ | Item 08 |
+| radix-ui, vaul, sonner, class-variance-authority, lucide-react | 1.9.1, 1.1.2, 2.0.8, 0.7.1, 1.96.0 | Item 08 |
+| @testing-library/react, @testing-library/user-event, jsdom | 16.3.3, 14.6.15, 31.3.0 | Item 08 |
 | motion | _pending_ | Item 09 |
 | react-hook-form, @hookform/resolvers | _pending_ | Item 17 |
 | dexie, fake-indexeddb | _pending_ | Item 22 |
@@ -68,7 +69,7 @@ Fill this in as items install packages. The planning references are in `library-
 
 ### Phase 1: Design System
 
-- [ ] 08 Primitives
+- [x] 08 Primitives (2026-12-25, feat/08-primitives)
 - [ ] 09 Motion
 - [ ] 10 Core components
 - [ ] 11 Brand, icons and empty states
@@ -242,6 +243,10 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | Sample dates are counted from today, and the seed is `{ seed, today }` | With fixed dates every sample bill would be overdue within a few weeks. Screenshots pass a fixed today | None |
 | 2026-12-25 | Logs keep only an error's name and codes, never its message | A message can repeat what a person typed | None |
 | 2026-12-25 | `AppError.messageKey` is an `ErrorKey`, not any text | A missing error text is found by the compiler, not by a person | code-standards.md, library-docs.md |
+| 2026-12-25 | Selected checkboxes and switches are navy, not mint | One mint pill per screen; a selected chip is already navy | ui-tokens.md |
+| 2026-12-25 | Sheets are `content` or `full` height, instead of half and full | A sheet with three rows needs less than half the screen, and one with larger text needs more | ui-registry.md |
+| 2026-12-25 | A danger dialog opens with no button focused and ignores taps outside | A stray Enter or tap must not delete a household | ui-registry.md |
+| 2026-12-25 | New token `animate-spin` for the loader, and one icon line weight (1.75) in base.css | The button loader needs it; ui-rules.md sets the weight | ui-tokens.md |
 
 ---
 
@@ -272,6 +277,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 - Tab labels: Home, Bills, Gastos, Resibo, Ulat
 - Example strings in `code-standards.md` (`bills.ts`)
 - Example questions for Ask in `architecture.md`
+- `common:optional` (opsyonal), `common:notifications` (Mga abiso)
 - **All of `packages/i18n/src/resources/fil/`** (item 07, machine-drafted). Look first at `errors.ts`, at `common.ts` under `day`, at "Sambahayan" for household, and at "pa ang kulang" for the balance
 
 ---
@@ -310,3 +316,5 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: `I18nKey` and `ErrorKey` come from the English resources. `AppError.messageKey` and every schema message use them, so an error without a text does not compile.
 - 2026-12-25: Item 07 was checked in Chrome at 360, 390 and 430 px in both languages, with larger text and offline, and on the vivo V2038: the choice survives a full restart. The preferences store holds the language only; larger text and reduced motion are saved from item 20.
 - 2026-12-25: The initial JavaScript is 157 KB gzipped, of a budget of 300 KB.
+- 2026-12-25: The shadcn CLI was used only to print its source. It wanted to install `cn` and `next-themes`, which are not on the approved list.
+- 2026-12-25: Item 08 was checked in Chrome at 360, 390, 430 and 1280 px, offline, in both languages, with larger text, by keyboard and by dragging, and on the vivo V2038. `check:design` found nothing on `/dev/gallery` (it had time for 20 of 46 controls), and Impeccable's alignment check found nothing.

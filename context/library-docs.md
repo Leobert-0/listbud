@@ -62,7 +62,8 @@ The newest versions on npm on 25 December 2026. Pin exact versions when an item 
 | `recharts` | 3.11.3 | |
 | `lucide-react` | 1.96.0 | |
 | `shadcn` (CLI) | 4.24.1 | Run with `bunx --bun shadcn@latest` |
-| `vaul`, `sonner` | 1.1.2, 2.0.8 | |
+| `vaul`, `sonner` | 1.1.2, 2.0.8 | vaul leaves focus outside the sheet unless `autoFocus` is set. sonner sets its own font: toasts need `font-sans` |
+| `radix-ui` | 1.9.1 | One package for every Radix primitive |
 | `react-hook-form`, `@hookform/resolvers` | 7.94.0, 7.0.29 | |
 | `i18next`, `react-i18next` | 27.2.16, 18.0.4 | |
 | `clsx`, `tailwind-merge`, `class-variance-authority` | 2.1.1, 3.7.3, 0.7.1 | |
@@ -765,7 +766,9 @@ Docs: https://ui.shadcn.com/docs/monorepo
 ```
 
 - Run from `packages/ui`: `bunx --bun shadcn@latest add button dialog drawer input textarea label checkbox switch select dropdown-menu tooltip skeleton sonner`.
-- Check what the CLI wants to install before accepting. Only packages on the approved list in `code-standards.md` go in.
+- Do not let the CLI install anything. Run it with `--dry-run --view`, copy the source, and install by hand. Version 4.24.1 also wants `cn` (shadcn's replacement for clsx and tailwind-merge) and `next-themes`. We use our own `lib/cn`, which knows our type sizes, and there is no dark theme.
+- `packages/ui/tsconfig.json` maps `@listbud/ui/*` to `./src/*`. Without it the CLI cannot resolve its aliases.
+- The generated `animate-in` classes need a package we do not have. Remove them; movement comes from `lib/motion.ts`.
 - If the CLI writes colour variables into `globals.css`, delete them. Our alias layer already defines them.
 - Restyle every generated file to the recipes in `ui-tokens.md`. A default shadcn look is the most recognisable sign of an unfinished screen.
 

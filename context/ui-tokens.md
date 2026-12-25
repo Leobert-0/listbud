@@ -247,8 +247,14 @@ Not carried over, because they only make sense on a marketing page: `display`, `
   --duration-fast: 120ms;
   --duration-base: 200ms;
   --duration-slow: 300ms;
+  --animate-spin: spin 1s linear infinite;
   --animate-shimmer: shimmer 1600ms linear infinite alternate;
 
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
   @keyframes shimmer {
     from {
       opacity: 0.5;
@@ -435,6 +441,11 @@ The three families in `DESIGN.md` are free under the SIL Open Font License. They
   h3 {
     @apply text-ink;
     text-wrap: balance;
+  }
+
+  /* Every icon has the same line weight. */
+  .lucide {
+    stroke-width: 1.75;
   }
 
   ::selection {
@@ -863,6 +874,7 @@ Slate on navy: hl-button-slate-on-dark
 Danger:        hl-button-danger
 Full width:    add w-full in action bands and sheets
 Small:         min-h-12 px-4 text-button-sm (inside rows and the wide top row)
+Loading:       LoaderCircle size-5 animate-spin, in place of the icon
 Text link:     inline-flex min-h-12 items-center gap-2 text-button text-ink-muted; arrow size-5 text-arrow-green
 Icon:          grid size-12 place-items-center rounded-full text-ink; icon size-6
 Icon on navy:  grid size-12 place-items-center rounded-full text-on-dark
@@ -954,9 +966,15 @@ Control:       grid size-12 place-items-center rounded-full border border-slate-
 ### Sheets, dialogs, toasts
 
 ```
+Scrim:         fixed inset-0 bg-navy/60, on the same layer as its sheet or dialog
 Sheet:         z-sheet rounded-t-lg bg-surface p-4 pb-[calc(var(--safe-bottom)+16px)] shadow-float
 Dialog:        z-dialog w-full max-w-sm rounded-lg bg-surface p-6 shadow-float
-Toast:         z-toast on-dark rounded-lg bg-navy px-4 py-3 text-body text-on-dark shadow-float
+Toast:         z-toast on-dark flex min-h-14 items-center gap-3 rounded-lg bg-navy px-4 py-1 font-sans text-body text-on-dark shadow-float;
+               action: min-h-12 px-2 text-button-sm text-primary-glow
+Menu, options: z-dialog rounded-sm bg-surface p-1 shadow-float; item: min-h-12 rounded-xs px-3 py-2, highlighted bg-canvas
+Tooltip:       z-dialog rounded-xs bg-navy px-3 py-2 text-caption text-on-dark
+Checkbox:      size-6 rounded-xs border border-slate-edge bg-surface; on: border-navy bg-navy text-surface
+Switch:        h-8 w-13 rounded-full border border-slate-edge bg-surface, thumb size-6 bg-slate-edge; on: border-navy bg-navy, thumb bg-surface
 Empty state:   grid justify-items-start gap-3 py-12 text-body text-ink-muted
 ```
 
