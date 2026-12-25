@@ -1,0 +1,74 @@
+/* biome-ignore-all lint/complexity/noImportantStyles: The reduced-motion setting must win over every utility. */
+@layer base {
+  :root {
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --text-scale: 1;
+    color-scheme: light;
+  }
+
+  html {
+    font-size: calc(100% * var(--text-scale));
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :root[data-text-scale="large"] {
+    --text-scale: 1.15;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-body text-ink-muted;
+    margin: 0;
+    min-height: 100dvh;
+    font-synthesis: none;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply text-ink;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    @apply bg-badge-blue text-badge-blue-ink;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  /* Navy and slate panels, the sidebar and the receipt viewer carry .on-dark. */
+  .on-dark :focus-visible {
+    outline-color: var(--color-primary-glow);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  :root[data-reduced-motion="true"] *,
+  :root[data-reduced-motion="true"] *::before,
+  :root[data-reduced-motion="true"] *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Every amount, date and count that can change or sits in a column. */
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}

@@ -87,7 +87,7 @@ export function DeviceCheckScreen() {
   }
 
   return (
-    <main className="mx-auto grid min-h-dvh max-w-phone content-start gap-4 bg-canvas p-4 pt-[calc(env(safe-area-inset-top)+16px)] text-ink">
+    <main className="mx-auto grid min-h-dvh max-w-phone content-start gap-4 bg-canvas p-4 pt-[calc(var(--safe-top)+16px)] text-ink">
       <h1 className="text-heading-lg">Device check</h1>
       <p className="text-body text-ink-muted">Adapters in use: {device.kind}</p>
       {restoredPhoto && (

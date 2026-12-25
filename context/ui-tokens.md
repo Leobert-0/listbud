@@ -388,6 +388,15 @@ The three families in `DESIGN.md` are free under the SIL Open Font License. They
   font-weight: 400;
   font-display: swap;
   src: url("@fontsource/space-mono/files/space-mono-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+2212;
+}
+@font-face {
+  font-family: "Space Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("@fontsource/space-mono/files/space-mono-latin-ext-400-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0;
 }
 ```
 
