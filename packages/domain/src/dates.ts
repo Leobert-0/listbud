@@ -43,6 +43,10 @@ const dateStyles = {
   short: { month: "short", day: "numeric" },
   /** Mon, Dec 28 */
   weekday: { weekday: "short", month: "short", day: "numeric" },
+  /** Dec */
+  monthShort: { month: "short" },
+  /** December */
+  monthLong: { month: "long" },
 } as const satisfies Record<string, Intl.DateTimeFormatOptions>;
 
 export type DateStyle = keyof typeof dateStyles;

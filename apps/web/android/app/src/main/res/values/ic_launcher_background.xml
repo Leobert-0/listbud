@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- The tokens navy and canvas. Android reads these before any CSS loads. -->
+    <color name="ic_launcher_background">#1C273A</color>
+    <color name="splash_background">#F4F6F9</color>
 </resources>

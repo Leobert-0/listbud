@@ -1,4 +1,5 @@
 export { toast } from "sonner";
+export { Logo } from "./brand/Logo";
 export { AmountField } from "./components/amount-field/AmountField";
 export { Card } from "./components/card/Card";
 export { CategoryPicker, type PickerCategory } from "./components/category-picker/CategoryPicker";
@@ -17,6 +18,7 @@ export { ListCard } from "./components/list/ListCard";
 export { ListRow } from "./components/list/ListRow";
 export { MethodPicker } from "./components/method-picker/MethodPicker";
 export { Money } from "./components/money/Money";
+export { MonthWordmark } from "./components/month-wordmark/MonthWordmark";
 export { MoreDetails } from "./components/more-details/MoreDetails";
 export { OptionSheet } from "./components/option-sheet/OptionSheet";
 export { PhotoField } from "./components/photo-field/PhotoField";
