@@ -247,9 +247,21 @@ Not carried over, because they only make sense on a marketing page: `display`, `
   --duration-fast: 120ms;
   --duration-base: 200ms;
   --duration-slow: 300ms;
+  --animate-fade-in: fade-in var(--duration-base) var(--ease-out-soft);
+  --animate-fade-out: fade-out var(--duration-fast) var(--ease-out-soft) forwards;
   --animate-spin: spin 1s linear infinite;
   --animate-shimmer: shimmer 1600ms linear infinite alternate;
 
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
   @keyframes spin {
     to {
       transform: rotate(360deg);

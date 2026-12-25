@@ -2,6 +2,7 @@ import { Toaster } from "@listbud/ui";
 import { useTranslation } from "react-i18next";
 import { ButtonSection } from "./ButtonSection";
 import { FieldSection } from "./FieldSection";
+import { MotionSection } from "./MotionSection";
 import { OverlaySection } from "./OverlaySection";
 import { Section } from "./Section";
 import { SkeletonSection } from "./SkeletonSection";
@@ -19,6 +20,9 @@ export function GalleryScreen() {
       <OverlaySection />
       <Section title="Skeleton">
         <SkeletonSection />
+      </Section>
+      <Section title="Motion">
+        <MotionSection />
       </Section>
       <Toaster label={t("notifications")} />
     </main>

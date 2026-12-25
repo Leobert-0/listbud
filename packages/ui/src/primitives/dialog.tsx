@@ -21,7 +21,7 @@ export function DialogContent({
 }: ContentProps) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-dialog grid place-items-center overflow-y-auto bg-navy/60 p-4">
+      <DialogPrimitive.Overlay className="fixed inset-0 z-dialog grid place-items-center overflow-y-auto bg-navy/60 p-4 data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in">
         <DialogPrimitive.Content
           {...props}
           {...(tone === "danger" ? { role: "alertdialog" } : {})}
@@ -37,7 +37,10 @@ export function DialogContent({
             onInteractOutside?.(event);
             if (tone === "danger") event.preventDefault();
           }}
-          className={cn("grid w-full max-w-sm gap-4 rounded-lg bg-surface p-6 shadow-float outline-none", className)}
+          className={cn(
+            "grid w-full max-w-sm gap-4 rounded-lg bg-surface p-6 shadow-float outline-none data-[state=closed]:animate-fade-out",
+            className,
+          )}
         />
       </DialogPrimitive.Overlay>
     </DialogPrimitive.Portal>
