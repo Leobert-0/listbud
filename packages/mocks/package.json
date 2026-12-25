@@ -1,5 +1,5 @@
 {
-  "name": "@homeledger/mocks",
+  "name": "@listbud/mocks",
   "private": true,
   "type": "module",
   "exports": {
@@ -9,9 +9,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@homeledger/domain": "workspace:*"
+    "@listbud/domain": "workspace:*"
   },
   "devDependencies": {
-    "@homeledger/tsconfig": "workspace:*"
+    "@listbud/tsconfig": "workspace:*"
   }
 }

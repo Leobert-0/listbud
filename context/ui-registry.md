@@ -11,7 +11,7 @@ The **Planned Components** section lists every component the build plan needs, w
 Before building any component:
 
 1. Search this file for the job the component does (not only the name).
-2. If it exists in Built Components, import it from `@homeledger/ui` and use its variants.
+2. If it exists in Built Components, import it from `@listbud/ui` and use its variants.
 3. If it is in Planned Components, build it at the listed path with the listed variants and states, following `ui-rules.md` and `ui-tokens.md`.
 4. If it is in neither, check that no existing component can take a new variant. Only then add a new Planned entry here first, then build it.
 
@@ -42,8 +42,8 @@ After building any component:
 
 | Kind | Path | Rule |
 |---|---|---|
-| shadcn primitives | `packages/ui/src/primitives/` | Generated, then restyled to HomeLedger tokens. Screens do not import them when a HomeLedger wrapper exists. |
-| HomeLedger components | `packages/ui/src/components/<kebab-name>/<PascalName>.tsx` | One component per file, named export |
+| shadcn primitives | `packages/ui/src/primitives/` | Generated, then restyled to ListBud tokens. Screens do not import them when a ListBud wrapper exists. |
+| ListBud components | `packages/ui/src/components/<kebab-name>/<PascalName>.tsx` | One component per file, named export |
 | Charts | `packages/ui/src/components/charts/` | The only place that imports Recharts |
 | Shells and layout | `apps/web/src/layout/` | App-only |
 | Screen parts | `apps/web/src/screens/<area>/` | Used by one screen area only |
@@ -67,7 +67,7 @@ Every entry below has status `planned`.
 - Path: `packages/ui/src/brand/Logo.tsx`
 - Variants: `on-light`, `on-dark`, `mark`
 - Props: `variant`, `label`
-- Notes: the team supplies the artwork. Until then, the word "homeledger" in Space Grotesk 700, lowercase. No symbol is invented.
+- Notes: the team supplies the artwork. Until then, the word "listbud" in Space Grotesk 700, lowercase. No symbol is invented.
 
 **MonthWordmark**
 - Path: `packages/ui/src/components/month-wordmark/MonthWordmark.tsx`
@@ -108,7 +108,7 @@ Every entry below has status `planned`.
 | ActionBand | `apps/web/src/layout/ActionBand.tsx` | One main button, one optional text button |
 | SidePanel | `apps/web/src/layout/SidePanel.tsx` | 400 px; record details or Ask |
 
-### Content components (`@homeledger/ui`, item 10)
+### Content components (`@listbud/ui`, item 10)
 
 **Card**
 - Variants: `default`

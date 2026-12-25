@@ -1,13 +1,35 @@
-import { createContext, type ReactNode, useContext } from "react";
+import { createDevice, type Device, type PickedImage } from "@listbud/device";
+import type { Result } from "@listbud/domain";
+import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 import type { DeviceMode } from "@/lib/appEnv";
 
-const DeviceModeContext = createContext<DeviceMode>("mock");
+type DeviceContextValue = {
+  device: Device;
+  /** A photo that arrived because Android closed the app while the camera was open. */
+  restoredPhoto: Result<PickedImage> | null;
+};
 
-/** Placeholder until item 04 adds the adapters. It only carries the mode. */
+const DeviceContext = createContext<DeviceContextValue | null>(null);
+
 export function DeviceProvider({ mode, children }: { mode: DeviceMode; children: ReactNode }) {
-  return <DeviceModeContext value={mode}>{children}</DeviceModeContext>;
+  const [device] = useState(() => createDevice(mode));
+  const [restoredPhoto, setRestoredPhoto] = useState<Result<PickedImage> | null>(null);
+
+  useEffect(() => device.camera.onRestored(setRestoredPhoto), [device]);
+
+  return <DeviceContext value={{ device, restoredPhoto }}>{children}</DeviceContext>;
 }
 
-export function useDeviceMode(): DeviceMode {
-  return useContext(DeviceModeContext);
+function useDeviceContext(): DeviceContextValue {
+  const value = useContext(DeviceContext);
+  if (!value) throw new Error("useDevice needs a DeviceProvider above it");
+  return value;
+}
+
+export function useDevice(): Device {
+  return useDeviceContext().device;
+}
+
+export function useRestoredPhoto(): Result<PickedImage> | null {
+  return useDeviceContext().restoredPhoto;
 }

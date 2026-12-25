@@ -1,4 +1,4 @@
 @import "tailwindcss" source(".");
-@import "@homeledger/ui/styles";
+@import "@listbud/ui/styles";
 
 @source "../../../packages/ui/src";

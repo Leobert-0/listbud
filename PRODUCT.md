@@ -21,7 +21,7 @@ These four are invented examples, not research findings.
 
 ## Product Purpose
 
-HomeLedger helps a family record expenses, track monthly bills, keep photos of receipts and see what is due next. It succeeds when a family can use it for a full month, with or without a signal, and an expense takes under 15 seconds to add.
+ListBud helps a family record expenses, track monthly bills, keep photos of receipts and see what is due next. It succeeds when a family can use it for a full month, with or without a signal, and an expense takes under 15 seconds to add.
 
 ## Positioning
 
@@ -41,17 +41,17 @@ Due dates, proof of payment and the spending record in one place that every fami
 - Ask answers questions about the household's own records and drafts forms. It never saves, and never shows an amount that is not in the records.
 - Words on screen: bill, payment, expense, receipt, household. Never "transaction", "entry" or "document".
 - Out of scope for version 1: paying bills, bank connections, reading receipts automatically, income, investments, iOS.
-- Undecided: the final name and logo, the AI provider, where the browser version is hosted.
+- Undecided: the logo, the AI provider, where the browser version is hosted.
 
 ## Brand Commitments
 
-- "HomeLedger" is a working name. Until the team supplies a logo, the name is set as text.
+- The name is ListBud. Until the team supplies a logo, the name is set as text.
 - `DESIGN.md` is the visual reference, as adapted in `context/ui-tokens.md` and `context/ui-rules.md`. Fonts, palette and direction are settled. CircleCI's name, logo and illustrations are never used.
 - Plain, short sentences. No praise, blame or exclamation marks.
 
 ## Evidence on Hand
 
-- Only invented sample data: the Reyes household in `@homeledger/mocks`. No testimonials, user counts or real receipts exist, and none may be made up.
+- Only invented sample data: the Reyes household in `@listbud/mocks`. No testimonials, user counts or real receipts exist, and none may be made up.
 
 ## Product Principles
 

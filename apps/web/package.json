@@ -1,5 +1,5 @@
 {
-  "name": "@homeledger/web",
+  "name": "@listbud/web",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,26 +8,36 @@
     "build:android": "vite build --mode android",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "cap": "cap"
   },
   "dependencies": {
-    "@homeledger/agent": "workspace:*",
-    "@homeledger/data": "workspace:*",
-    "@homeledger/device": "workspace:*",
-    "@homeledger/domain": "workspace:*",
-    "@homeledger/i18n": "workspace:*",
-    "@homeledger/ledger": "workspace:*",
-    "@homeledger/mocks": "workspace:*",
-    "@homeledger/receipts": "workspace:*",
-    "@homeledger/sync": "workspace:*",
-    "@homeledger/ui": "workspace:*",
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/camera": "9.0.2",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/local-notifications": "9.0.1",
+    "@capacitor/network": "9.0.3",
+    "@listbud/agent": "workspace:*",
+    "@listbud/data": "workspace:*",
+    "@listbud/device": "workspace:*",
+    "@listbud/domain": "workspace:*",
+    "@listbud/i18n": "workspace:*",
+    "@listbud/ledger": "workspace:*",
+    "@listbud/mocks": "workspace:*",
+    "@listbud/receipts": "workspace:*",
+    "@listbud/sync": "workspace:*",
+    "@listbud/ui": "workspace:*",
     "@tanstack/react-query": "5.108.9",
     "@tanstack/react-router": "1.172.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@homeledger/tsconfig": "workspace:*",
+    "@capacitor/cli": "9.2.1",
+    "@listbud/tsconfig": "workspace:*",
+    "@listbud/vitest-config": "workspace:*",
     "@tailwindcss/vite": "4.3.5",
     "@tanstack/router-plugin": "1.170.3",
     "@types/node": "24.19.5",
@@ -36,7 +46,6 @@
     "@vitejs/plugin-react": "6.4.0",
     "tailwindcss": "4.3.5",
     "vite": "8.4.6",
-    "vite-plugin-pwa": "2.0.0",
-    "@homeledger/vitest-config": "workspace:*"
+    "vite-plugin-pwa": "2.0.0"
   }
 }

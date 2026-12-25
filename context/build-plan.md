@@ -1,6 +1,6 @@
 # Build Plan
 
-The order in which HomeLedger is built. Each numbered item is one unit of work: one branch, one pull request, one entry in `progress-tracker.md`. Do not start an item until the previous one meets the Definition of Done in `code-standards.md`.
+The order in which ListBud is built. Each numbered item is one unit of work: one branch, one pull request, one entry in `progress-tracker.md`. Do not start an item until the previous one meets the Definition of Done in `code-standards.md`.
 
 ---
 
@@ -116,7 +116,7 @@ One person building alone follows the numbers.
 
 ### 03 Web app shell (browser)
 
-**UI:** a plain page that says "HomeLedger" and "₱2,450.75" on the canvas colour.
+**UI:** a plain page that says "ListBud" and "₱2,450.75" on the canvas colour.
 
 **Logic (local):**
 - Vite config from `library-docs.md` with React, Tailwind v4, the TanStack Router plugin and the PWA plugin.
@@ -134,7 +134,7 @@ One person building alone follows the numbers.
 **Logic (local):**
 - `capacitor.config.ts`, `npx cap add android`, plugins from `library-docs.md`.
 - Manifest settings from `library-docs.md`: no backup, notification permission.
-- `@homeledger/device` with `native`, `web` and `mock` adapters.
+- `@listbud/device` with `native`, `web` and `mock` adapters.
 - Handle a photo that arrives after Android closed the app.
 
 **Done when:** every button works on a physical phone. Record the phone model and Android version in `progress-tracker.md`.
@@ -156,10 +156,10 @@ One person building alone follows the numbers.
 **UI:** none.
 
 **Logic (local):**
-- `@homeledger/domain`: schemas from `architecture.md`, `Result`, `AppError`, `newId()`, money and date helpers, logging, `track()`.
-- `@homeledger/ledger`: the 16 category definitions and the registry test.
-- `@homeledger/mocks`: the Reyes household from item 61, first version: 6 bills, 3 months of periods and payments, 60 expenses, 12 invented receipt images.
-- `@homeledger/data`: repository interfaces and `createSampleRepositories(seed)`.
+- `@listbud/domain`: schemas from `architecture.md`, `Result`, `AppError`, `newId()`, money and date helpers, logging, `track()`.
+- `@listbud/ledger`: the 16 category definitions and the registry test.
+- `@listbud/mocks`: the Reyes household from item 61, first version: 6 bills, 3 months of periods and payments, 60 expenses, 12 invented receipt images.
+- `@listbud/data`: repository interfaces and `createSampleRepositories(seed)`.
 
 **Done when:** schema, money and date tests pass, and every sample record passes its schema.
 
@@ -168,7 +168,7 @@ One person building alone follows the numbers.
 ### 07 Internationalisation
 
 **Logic (local):**
-- `@homeledger/i18n` with `en` and `fil`, the namespaces from `architecture.md`, typed keys, `initI18n()`.
+- `@listbud/i18n` with `en` and `fil`, the namespaces from `architecture.md`, typed keys, `initI18n()`.
 - Language from preferences; switch without a reload.
 
 **Done when:** a test page switches language at once and a missing key is a type error.
@@ -179,7 +179,7 @@ One person building alone follows the numbers.
 
 ### 08 Primitives
 
-**UI:** generate the shadcn primitives listed in `ui-registry.md` and restyle them to the HomeLedger recipes. One gallery section per primitive with every state.
+**UI:** generate the shadcn primitives listed in `ui-registry.md` and restyle them to the ListBud recipes. One gallery section per primitive with every state.
 
 **Logic (local):** variant maps with `cva`; focus outline on canvas and on navy.
 
@@ -237,7 +237,7 @@ All items in this phase use sample repositories. Compositions are in `ui-rules.m
 
 **UI:** all states of `NextDueCard`, bills this month, `StepChart`, latest expenses, `AskField` (opens a placeholder), `MonthWordmark`, and Home for a new household with no records.
 
-**Logic (sample):** picks the most urgent bill; totals from `@homeledger/ledger` helpers, simple version.
+**Logic (sample):** picks the most urgent bill; totals from `@listbud/ledger` helpers, simple version.
 
 ---
 

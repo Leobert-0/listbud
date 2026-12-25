@@ -1,5 +1,5 @@
 {
-  "name": "@homeledger/sync",
+  "name": "@listbud/sync",
   "private": true,
   "type": "module",
   "exports": {
@@ -9,10 +9,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@homeledger/data": "workspace:*",
-    "@homeledger/domain": "workspace:*"
+    "@listbud/data": "workspace:*",
+    "@listbud/domain": "workspace:*"
   },
   "devDependencies": {
-    "@homeledger/tsconfig": "workspace:*"
+    "@listbud/tsconfig": "workspace:*"
   }
 }

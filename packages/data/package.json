@@ -1,5 +1,5 @@
 {
-  "name": "@homeledger/data",
+  "name": "@listbud/data",
   "private": true,
   "type": "module",
   "exports": {
@@ -9,11 +9,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@homeledger/domain": "workspace:*",
-    "@homeledger/ledger": "workspace:*",
-    "@homeledger/mocks": "workspace:*"
+    "@listbud/domain": "workspace:*",
+    "@listbud/ledger": "workspace:*",
+    "@listbud/mocks": "workspace:*"
   },
   "devDependencies": {
-    "@homeledger/tsconfig": "workspace:*"
+    "@listbud/tsconfig": "workspace:*"
   }
 }

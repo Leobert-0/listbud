@@ -1,6 +1,6 @@
 # UI Tokens
 
-Design tokens for HomeLedger, implemented with Tailwind CSS v4. Every colour, font, size, radius, shadow and motion value used in code comes from this file. `DESIGN.md` (the CircleCI analysis) explains the look behind each token; this file is the implementation. If the two disagree, `DESIGN.md` wins, except for the additions and changes listed below.
+Design tokens for ListBud, implemented with Tailwind CSS v4. Every colour, font, size, radius, shadow and motion value used in code comes from this file. `DESIGN.md` (the CircleCI analysis) explains the look behind each token; this file is the implementation. If the two disagree, `DESIGN.md` wins, except for the additions and changes listed below.
 
 Never hardcode a hex value or use a raw Tailwind colour class in a component. Chart code reads tokens at runtime through `readToken()`; it never contains hex literals.
 
@@ -21,7 +21,7 @@ Tailwind v4 generates utilities from `@theme` variables:
 // Correct: token utilities
 <div className="rounded-lg bg-surface p-4 text-ink">
 
-// Correct: component from @homeledger/ui
+// Correct: component from @listbud/ui
 <StatusBadge status="due-soon" />
 
 // Correct: chart code reads a token at runtime
@@ -34,7 +34,7 @@ const current = readToken("--color-accent-blue");
 <div className="bg-green-400 text-gray-700">     // forbidden
 ```
 
-The default Tailwind palette is removed with `--color-*: initial`, so only HomeLedger colours exist. If a class like `bg-gray-100` produces no style, that is by design.
+The default Tailwind palette is removed with `--color-*: initial`, so only ListBud colours exist. If a class like `bg-gray-100` produces no style, that is by design.
 
 ### What comes from DESIGN.md, and what was added
 
@@ -60,13 +60,13 @@ Not carried over, because they only make sense on a marketing page: `display`, `
 | File | Purpose |
 |---|---|
 | `packages/ui/src/styles/tokens.css` | The `@theme` block below. Single source of truth. |
-| `packages/ui/src/styles/shadcn.css` | Maps shadcn semantic variables to HomeLedger tokens |
+| `packages/ui/src/styles/shadcn.css` | Maps shadcn semantic variables to ListBud tokens |
 | `packages/ui/src/styles/fonts.css` | Font-face rules for the self-hosted fonts |
 | `packages/ui/src/styles/base.css` | Page background, text colour, focus outline, reduced motion, safe areas |
 | `packages/ui/src/styles/globals.css` | Imports the four files above and defines the shared button and panel recipes |
 | `packages/ui/src/tokens.ts` | `readToken()`, `statusTokens`, `chartTokens` |
 | `packages/ui/src/lib/cn.ts` | `cn()` with the custom text sizes registered |
-| `apps/web/src/app.css` | Imports Tailwind and `@homeledger/ui/styles`, and declares `@source` paths |
+| `apps/web/src/app.css` | Imports Tailwind and `@listbud/ui/styles`, and declares `@source` paths |
 
 ---
 
@@ -76,7 +76,7 @@ Not carried over, because they only make sense on a marketing page: `display`, `
 /* packages/ui/src/styles/tokens.css */
 
 @theme static {
-  /* Remove Tailwind's defaults. Only HomeLedger tokens exist. */
+  /* Remove Tailwind's defaults. Only ListBud tokens exist. */
   --color-*: initial;
   --font-*: initial;
   --text-*: initial;
@@ -293,7 +293,7 @@ Spacing uses Tailwind's default `--spacing: 0.25rem` multiplier. It matches the 
 
 ## shadcn Alias Layer
 
-shadcn/ui components use semantic classes such as `bg-background`, `text-muted-foreground`, `border-input`. These must resolve to HomeLedger tokens. The alias layer maps them once.
+shadcn/ui components use semantic classes such as `bg-background`, `text-muted-foreground`, `border-input`. These must resolve to ListBud tokens. The alias layer maps them once.
 
 ```css
 /* packages/ui/src/styles/shadcn.css */
@@ -530,16 +530,16 @@ Tailwind v4 only scans the app's own folder by default. Workspace packages that 
 ```css
 /* apps/web/src/app.css */
 @import "tailwindcss" source(".");
-@import "@homeledger/ui/styles";
+@import "@listbud/ui/styles";
 
 @source "../../../packages/ui/src";
 ```
 
-`@homeledger/ui/styles` is exported from `packages/ui/package.json`:
+`@listbud/ui/styles` is exported from `packages/ui/package.json`:
 
 ```json
 {
-  "name": "@homeledger/ui",
+  "name": "@listbud/ui",
   "exports": {
     ".": "./src/index.ts",
     "./styles": "./src/styles/globals.css",
@@ -557,7 +557,7 @@ Charts need colour values in JavaScript. They read the CSS variables at runtime,
 
 ```ts
 // packages/ui/src/tokens.ts
-import type { BillStatus } from "@homeledger/domain";
+import type { BillStatus } from "@listbud/domain";
 
 export type TokenName = `--color-${string}`;
 
@@ -688,7 +688,7 @@ export const cn = (...inputs: ClassValue[]): string => twMerge(clsx(inputs));
 
 ### Blue rules
 
-`DESIGN.md` keeps `accent-blue` out of buttons and links. HomeLedger does the same.
+`DESIGN.md` keeps `accent-blue` out of buttons and links. ListBud does the same.
 
 | Allowed | Where |
 |---|---|

@@ -1,5 +1,5 @@
 {
-  "name": "@homeledger/domain",
+  "name": "@listbud/domain",
   "private": true,
   "type": "module",
   "exports": {
@@ -10,7 +10,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@homeledger/tsconfig": "workspace:*",
-    "@homeledger/vitest-config": "workspace:*"
+    "@listbud/tsconfig": "workspace:*",
+    "@listbud/vitest-config": "workspace:*"
   }
 }

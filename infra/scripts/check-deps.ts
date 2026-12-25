@@ -14,7 +14,7 @@ type Manifest = {
 type Workspace = { dir: string; key: string; manifest: Manifest };
 type Import = { specifier: string; typeOnly: boolean };
 
-const SCOPE = "@homeledger/";
+const SCOPE = "@listbud/";
 const TOOLING = new Set(["tsconfig", "vitest-config"]);
 
 /** An arrow in architecture.md: the key may import from the values. */
@@ -165,10 +165,10 @@ function checkFile(root: string, workspace: Workspace, file: string): string[] {
       if (!listed && !asType) report(`may not import ${name}`);
       else if (asType && !typeOnly) report(`may import ${name} with "import type" only`);
       if (key === "data" && target === "mocks" && !isTest && !/sample/i.test(path)) {
-        report("only sample repositories and tests may import @homeledger/mocks");
+        report("only sample repositories and tests may import @listbud/mocks");
       }
     } else if (key === "domain" && !isTest && path.includes("/src/") && !DOMAIN_EXTERNALS.has(name)) {
-      report(`@homeledger/domain may only use zod and ulid, not ${name}`);
+      report(`@listbud/domain may only use zod and ulid, not ${name}`);
     }
 
     const rule = RESTRICTED.find(({ matches }) => matches.test(name));

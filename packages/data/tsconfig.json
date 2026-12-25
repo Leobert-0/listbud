@@ -1,4 +1,4 @@
 {
-  "extends": "@homeledger/tsconfig/base.json",
+  "extends": "@listbud/tsconfig/base.json",
   "include": ["src"]
 }

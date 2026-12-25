@@ -1,14 +1,14 @@
 # Project Overview
 
-Read this file first in every session. It defines what HomeLedger is, who uses it, which screens exist, how the core flows work, and what is in and out of scope for the current build. If anything in another context file contradicts this file, this file wins for product questions and `architecture.md` wins for technical questions.
+Read this file first in every session. It defines what ListBud is, who uses it, which screens exist, how the core flows work, and what is in and out of scope for the current build. If anything in another context file contradicts this file, this file wins for product questions and `architecture.md` wins for technical questions.
 
 ---
 
 ## About the Project
 
-HomeLedger is a Household Expense and Bill Management System. It helps a family record what it spends, keep track of monthly bills, store photos of receipts, and see what is due next. It is a web app that also installs on Android phones, and it keeps working without an internet connection.
+ListBud is a Household Expense and Bill Management System. It helps a family record what it spends, keep track of monthly bills, store photos of receipts, and see what is due next. It is a web app that also installs on Android phones, and it keeps working without an internet connection.
 
-"HomeLedger" is a working name. To change it, replace `HomeLedger`, `homeledger` and `com.homeledger.app` across the repository and these files.
+The app is named **ListBud** (decided 2026-12-25; it was "HomeLedger" before). In code the name is `listbud`, and the app ID is `com.listbud.app`. The app ID cannot change after the first Play Store upload.
 
 | Role | Name | Background |
 |---|---|---|
@@ -40,13 +40,13 @@ Families keep bills in drawers, chat threads and memory. That makes three things
 - Bills arrive on different days, from different companies, in different forms. A missed due date can mean a penalty or a disconnection notice.
 - Signal is not reliable everywhere, so an app that needs a connection to save an expense gets abandoned.
 
-HomeLedger puts the due dates, the proof of payment and the spending record in one place that every family member can open, online or not.
+ListBud puts the due dates, the proof of payment and the spending record in one place that every family member can open, online or not.
 
 _Before this goes into a paper, check both figures against the PSA release itself and add findings from the team's own interviews or survey._
 
 ### Why an app instead of a notebook or spreadsheet
 
-| Household task | With paper or a spreadsheet | What HomeLedger does |
+| Household task | With paper or a spreadsheet | What ListBud does |
 |---|---|---|
 | Remember a due date | Someone checks the bill on the fridge | Sorts bills by due date and sends a reminder 3 days before, 1 day before and on the day |
 | Prove a bill was paid | Search for the receipt | Opens the photo attached to that payment |
@@ -56,7 +56,7 @@ _Before this goes into a paper, check both figures against the PSA release itsel
 | Work without signal | Paper works | The app works too, and syncs later |
 | Answer a quick question | Scroll and search | Ask: "How much did we spend on groceries this month?" |
 
-A household's own past is the most useful comparison. HomeLedger compares this month with the same household's earlier months, never with other families.
+A household's own past is the most useful comparison. ListBud compares this month with the same household's earlier months, never with other families.
 
 ---
 
@@ -312,13 +312,13 @@ No screens. See `architecture.md`, Backend.
 | `Reminder` | id, billPeriodId, fireAt | Device only, never synced |
 | `Conversation` | id, turns | Ask history. Device only, never synced |
 
-Full schemas with field types are in `architecture.md` and are implemented as Zod schemas in `@homeledger/domain`.
+Full schemas with field types are in `architecture.md` and are implemented as Zod schemas in `@listbud/domain`.
 
 ### Where data lives
 
 - **On the device, always.** Records in IndexedDB through Dexie. Receipt images as files in the app's private folder on Android, or as blobs in IndexedDB in a browser.
 - **In the cloud, when signed in.** Records in Supabase PostgreSQL. Images in a private Supabase Storage bucket.
-- **During early phases.** Sample data from `@homeledger/mocks`. A "Reset sample data" button is in Settings while sample mode is on.
+- **During early phases.** Sample data from `@listbud/mocks`. A "Reset sample data" button is in Settings while sample mode is on.
 
 ---
 
@@ -352,7 +352,7 @@ Full schemas with field types are in `architecture.md` and are implemented as Zo
 
 Until the local database exists, screens use sample data. It must stay easy to tell apart from real records.
 
-- Sample data lives in `@homeledger/mocks` only, never inside screens.
+- Sample data lives in `@listbud/mocks` only, never inside screens.
 - It uses one invented family, the Reyes household. No real person's bill, account number or receipt photo is ever committed.
 - Real company names such as Meralco or PLDT may appear as text in provider suggestions. Their logos never appear.
 - While sample mode is on, Settings and Home show a small "Sample data" note.
@@ -381,7 +381,7 @@ Event properties never include names, amounts, shops, notes or the text typed in
 
 ## Target User
 
-**Primary user:** Liza Reyes, 38, runs the household money for a family of five in Bulacan. She pays electricity, water, internet and rent, and does the groceries. She has a mid-range Android phone and uses Messenger and GCash every day. She will use HomeLedger only if adding an expense is faster than writing it down.
+**Primary user:** Liza Reyes, 38, runs the household money for a family of five in Bulacan. She pays electricity, water, internet and rent, and does the groceries. She has a mid-range Android phone and uses Messenger and GCash every day. She will use ListBud only if adding an expense is faster than writing it down.
 
 **Second user:** Marco Reyes, 41, Liza's husband. He pays some bills on the way home and forgets to say so. He needs to open the app, tap "Record payment" and be done.
 

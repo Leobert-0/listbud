@@ -1,6 +1,6 @@
 # Library Docs
 
-How to use every library and platform API in HomeLedger correctly. Training data goes stale quickly for Capacitor, Supabase, Tailwind v4, Vite and Zod. This file records the patterns this project uses and the traps already found.
+How to use every library and platform API in ListBud correctly. Training data goes stale quickly for Capacitor, Supabase, Tailwind v4, Vite and Zod. This file records the patterns this project uses and the traps already found.
 
 ---
 
@@ -84,13 +84,13 @@ The newest versions on npm on 25 December 2026. Pin exact versions when an item 
 
 ```json
 {
-  "name": "homeledger",
+  "name": "listbud",
   "private": true,
   "packageManager": "bun@1.4.5",
   "engines": { "node": ">=24" },
   "workspaces": ["apps/*", "packages/*", "tooling/*"],
   "scripts": {
-    "dev": "turbo run dev --filter=@homeledger/web",
+    "dev": "turbo run dev --filter=@listbud/web",
     "build": "turbo run build",
     "android:sync": "bun run --cwd apps/web build:android && bun run --cwd apps/web cap sync android",
     "android:run": "bun run android:sync && bun run --cwd apps/web cap run android",
@@ -132,15 +132,15 @@ The newest versions on npm on 25 December 2026. Pin exact versions when an item 
 
 ```json
 {
-  "name": "@homeledger/ledger",
+  "name": "@listbud/ledger",
   "private": true,
   "type": "module",
   "exports": { ".": "./src/index.ts" },
   "scripts": { "typecheck": "tsc --noEmit", "test": "vitest run" },
-  "dependencies": { "@homeledger/domain": "workspace:*" },
+  "dependencies": { "@listbud/domain": "workspace:*" },
   "devDependencies": {
-    "@homeledger/tsconfig": "workspace:*",
-    "@homeledger/vitest-config": "workspace:*"
+    "@listbud/tsconfig": "workspace:*",
+    "@listbud/vitest-config": "workspace:*"
   }
 }
 ```
@@ -193,8 +193,8 @@ export default defineConfig(({ mode }) => ({
       disable: mode === "android", // the APK already contains every file
       registerType: "prompt",
       manifest: {
-        name: "HomeLedger",
-        short_name: "HomeLedger",
+        name: "ListBud",
+        short_name: "ListBud",
         display: "standalone",
         theme_color: "#1c273a",
         background_color: "#f4f6f9",
@@ -243,7 +243,7 @@ bunx cap run android          # build, install and open on a connected phone
 bunx cap open android         # open in Android Studio
 ```
 
-Requirements: Node 24 or newer, Android Studio 2026.1.4 or newer (it brings the right JDK), and an Android SDK of API 26 or higher. The generated project targets API 37 and runs on Android 8 (API 26) and newer.
+Requirements: Node 24 or newer, Android Studio 2026.1.4 or newer (it brings the right JDK), and an Android SDK of API 26 or higher. From a terminal, Gradle needs `ANDROID_HOME`, and `JAVA_HOME` pointing at a **JDK 21**; the plugins do not build with 17 or 24 alone. Plugins must be listed in `apps/web/package.json`, because `cap sync` only looks there, and in `packages/device/package.json`, which imports them. The generated project targets API 37 and runs on Android 8 (API 26) and newer.
 
 ### `capacitor.config.ts`
 
@@ -252,11 +252,11 @@ Requirements: Node 24 or newer, Android Studio 2026.1.4 or newer (it brings the 
 import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
-  appId: "com.homeledger.app",          // placeholder until the team picks the final one
-  appName: "HomeLedger",
+  appId: "com.listbud.app",          // placeholder until the team picks the final one
+  appName: "ListBud",
   webDir: "dist",
   plugins: {
-    LocalNotifications: { smallIcon: "ic_stat_homeledger", iconColor: "#1c273a" },
+    LocalNotifications: { smallIcon: "ic_stat_listbud", iconColor: "#1c273a" },
   },
 };
 
@@ -281,7 +281,7 @@ With `true`, Android copies the app's data, including household records, into th
 
 - **Camera:** no permission is needed while `saveToGallery` is `false`.
 - **Notifications:** the plugin's own manifest adds `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED`. Do not add them again.
-- **Exact alarms:** not requested. A reminder a few minutes late is fine, and the permission needs a reason in the Play Store review.
+- **Exact alarms:** not requested. A reminder a few minutes late is fine, and the permission needs a reason in the Play Store review. The notifications plugin (9.0.1) adds `SCHEDULE_EXACT_ALARM` in its own manifest, so ours takes it out with `tools:node="remove"`. Check the built APK after a plugin update: `aapt2 dump badging app-debug.apk`.
 - **Photo picker on older phones:** add the `ModuleDependencies` service from the camera plugin's README, so Google Play installs the picker on Android 8 to 10. Without it, the phone's file browser opens instead.
 
 ### Safe areas and system bars
@@ -292,14 +292,21 @@ Capacitor 9 handles these in its core. The default (`SystemBars.insetsHandling: 
 
 ```ts
 // packages/device/src/camera/capturePhoto.ts
-import { Camera } from "@capacitor/camera";
-import { err, ok, type Result } from "@homeledger/domain";
+import { Camera, CameraResultType, CameraSource } from "@capacitor/camera";
+import { err, ok, type Result } from "@listbud/domain";
 
 export type PickedImage = { blob: Blob };
 
 export async function takeReceiptPhoto(): Promise<Result<PickedImage>> {
   try {
-    const photo = await Camera.takePhoto({ quality: 90, saveToGallery: false });
+    // Deprecated, but takePhoto loses the photo when Android closes the app behind the camera
+    const photo = await Camera.getPhoto({
+      source: CameraSource.Camera,
+      resultType: CameraResultType.Uri,
+      quality: 90,
+      saveToGallery: false,
+      webUseInput: true,
+    });
     return await toBlob(photo.webPath, "[device/camera.take]");
   } catch (cause) {
     return cameraError(cause, "[device/camera.take]");
@@ -322,19 +329,23 @@ async function toBlob(webPath: string | undefined, context: string): Promise<Res
   return ok({ blob: await response.blob() });
 }
 
-const CANCELLED = new Set(["OS-PLUG-CAMR-0006", "OS-PLUG-CAMR-0020"]);
+const CANCELLED_CODE = "OS-PLUG-CAMR-0020"; // from the photo picker
+const CANCELLED_MESSAGE = "User cancelled photos app"; // getPhoto and the browser send no code
 
 /** Closing the camera or the picker is not a failure, so the screen shows nothing for "cancelled". */
 function cameraError(cause: unknown, context: string): Result<PickedImage> {
   const code = cause instanceof Error && "code" in cause ? String(cause.code) : "";
-  if (CANCELLED.has(code)) return err({ code: "cancelled", messageKey: "errors:camera.cancelled", cause, context });
+  const message = cause instanceof Error ? cause.message : "";
+  if (code === CANCELLED_CODE || message === CANCELLED_MESSAGE)
+    return err({ code: "cancelled", messageKey: "errors:camera.cancelled", cause, context });
   return err({ code: "device-unavailable", messageKey: "errors:camera.unavailable", cause, context });
 }
 ```
 
-- `takePhoto` and `chooseFromGallery` replaced `getPhoto` and `pickImages`, which are deprecated.
-- In a browser, `takePhoto` uses a file input unless PWA Elements is installed. We do not install it.
-- Closing the camera or the picker without a photo arrives as an error with its own code. The wrapper turns it into `cancelled`, and the screen shows nothing.
+- **Take photos with `getPhoto`, although it is deprecated.** Its replacement, `takePhoto` (camera 9.0.2), keeps the pending call in memory only. If Android closes the app while the camera is open, the photo is lost and `appRestoredResult` never fires. This was seen on a phone in item 04, and is open upstream as ionic-team/capacitor-camera issue 53. `getPhoto` goes away in a later major version, so before upgrading, repeat the test: open the camera, run `adb shell am kill com.listbud.app`, take the photo, and see whether it comes back.
+- `chooseFromGallery` replaced `pickImages`. It has the same limit, but a chosen photo is still in the gallery, so the person only chooses it again.
+- In a browser, `getPhoto` uses a file input unless PWA Elements is installed. We do not install it, and `webUseInput: true` stops the plugin from looking for it and logging a warning.
+- Closing the camera or the picker without a photo arrives as an error: the picker on Android sends a code, while the camera and the browser send only the text "User cancelled photos app". The wrapper turns it into `cancelled`, and the screen shows nothing.
 - Android may close the app while the camera is open. Listen for the result once, at startup:
 
 ```ts
@@ -415,6 +426,7 @@ export async function replaceScheduled(reminders: readonly PlannedReminder[]): P
       title: reminder.title,
       body: reminder.body,
       schedule: { at: reminder.fireAt, allowWhileIdle: true },
+      isExactNotification: false, // the default, true, opens Android's alarm settings
       extra: { billPeriodId: reminder.billPeriodId },
     })),
   });
@@ -422,6 +434,7 @@ export async function replaceScheduled(reminders: readonly PlannedReminder[]): P
 ```
 
 - Android 13 and newer ask for permission. Ask when the first bill is saved, after a line that explains why, not at first launch.
+- Set `isExactNotification: false` on every notification. The default is `true`, and without the exact-alarm permission `schedule()` then opens Android's "Alarms & reminders" settings page.
 - IDs must be 32-bit integers. ULIDs do not fit, so use the numeric key of the `reminders` table.
 - `allowWhileIdle` lets a reminder arrive while the phone sleeps, at most once every 9 minutes per app. All reminders are at the same time of day, so put bills due on the same date into one notification when there are more than two.
 - Some phone makers stop background work aggressively. Test on a real phone overnight, not on the emulator.
@@ -455,9 +468,9 @@ import type {
   StoredFile,
   SyncConflict,
   SyncStateRow,
-} from "@homeledger/domain";
+} from "@listbud/domain";
 
-export type HomeLedgerDb = Dexie & {
+export type ListBudDb = Dexie & {
   bills: EntityTable<Bill, "id">;
   billPeriods: EntityTable<BillPeriod, "id">;
   payments: EntityTable<Payment, "id">;
@@ -470,8 +483,8 @@ export type HomeLedgerDb = Dexie & {
   syncState: Table<SyncStateRow, string>;
 };
 
-export function openDb(name = "homeledger"): HomeLedgerDb {
-  const db = new Dexie(name) as HomeLedgerDb;
+export function openDb(name = "listbud"): ListBudDb {
+  const db = new Dexie(name) as ListBudDb;
   // List only the fields you query by. Everything else is stored without being indexed.
   db.version(1).stores({
     bills: "id, householdId, categoryId",
@@ -545,7 +558,7 @@ export const supabase: SupabaseClient | null =
     : null;
 ```
 
-Create the client once, in the app, and pass it to `@homeledger/sync` and to `RemoteBrain`. Generated types: `supabase gen types > packages/sync/src/database.types.ts`, then `createClient<Database>(...)`.
+Create the client once, in the app, and pass it to `@listbud/sync` and to `RemoteBrain`. Generated types: `supabase gen types > packages/sync/src/database.types.ts`, then `createClient<Database>(...)`.
 
 ### Command line (v3)
 
@@ -742,11 +755,11 @@ Docs: https://ui.shadcn.com/docs/monorepo
   "tailwind": { "config": "", "css": "src/styles/globals.css", "baseColor": "neutral", "cssVariables": true },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@homeledger/ui/primitives",
-    "ui": "@homeledger/ui/primitives",
-    "utils": "@homeledger/ui/lib/cn",
-    "hooks": "@homeledger/ui/hooks",
-    "lib": "@homeledger/ui/lib"
+    "components": "@listbud/ui/primitives",
+    "ui": "@listbud/ui/primitives",
+    "utils": "@listbud/ui/lib/cn",
+    "hooks": "@listbud/ui/hooks",
+    "lib": "@listbud/ui/lib"
   }
 }
 ```
@@ -777,7 +790,7 @@ Docs: https://motion.dev
 
 ```tsx
 import { AnimatePresence, motion } from "motion/react";
-import { transition } from "@homeledger/ui/lib/motion";
+import { transition } from "@listbud/ui/lib/motion";
 
 <AnimatePresence initial={false} mode="wait">
   <motion.span key={status} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transition.base} />
@@ -876,7 +889,7 @@ export const usePreferences = create<Preferences>()(
       setLanguage: (language) => set({ language }),
       setLargeText: (largeText) => set({ largeText }),
     }),
-    { name: "homeledger-preferences", storage: createJSONStorage(() => storage) },
+    { name: "listbud-preferences", storage: createJSONStorage(() => storage) },
   ),
 );
 ```
