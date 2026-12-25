@@ -1,3 +1,4 @@
+import { monthOf } from "@listbud/ledger";
 import {
   AskField,
   Button,
@@ -15,9 +16,9 @@ import { useTranslation } from "react-i18next";
 import { useCategoryLookup, useCurrentMember, useHome } from "@/lib/queries";
 import { useToday } from "@/lib/useToday";
 import { BillSummaryRow } from "@/screens/bills/BillSummaryRow";
+import { SpendingSection } from "@/screens/reports/SpendingSection";
 import { HomeSkeleton } from "./HomeSkeleton";
 import { NextDue } from "./NextDue";
-import { SpendingSection } from "./SpendingSection";
 
 const BILLS_SHOWN = 4;
 
@@ -58,7 +59,14 @@ export function HomeScreen() {
         </section>
       ) : null}
 
-      <SpendingSection today={today} months={months} sameDaysLastMonth={sameDaysLastMonth} />
+      <SpendingSection
+        month={monthOf(today)}
+        today={today}
+        months={months}
+        spent={months.at(-1)?.amount ?? 0}
+        earlier={sameDaysLastMonth}
+        onSelect={(month) => void navigate({ to: "/reports", search: month === monthOf(today) ? {} : { month } })}
+      />
 
       {latestExpenses.length > 0 ? (
         <section className="grid gap-3">

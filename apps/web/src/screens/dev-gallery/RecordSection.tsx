@@ -3,15 +3,18 @@ import {
   AskField,
   BillRow,
   Card,
+  CategoryBars,
   DayGroup,
   ExpenseRow,
   GroupedList,
   ListCard,
   ListGroup,
+  MonthPicker,
   NextDueCard,
   StepChart,
   TrendChart,
 } from "@listbud/ui";
+import { useState } from "react";
 import { Section } from "./Section";
 
 const TODAY = "2026-12-25";
@@ -21,6 +24,7 @@ const amounts: readonly Centavos[] = [0, 21_350_00, 18_980_50, 24_105_75, 19_670
 const months = amounts.map((amount, index) => ({ month: `2026-${String(index + 7).padStart(2, "0")}`, amount }));
 
 export function RecordSection() {
+  const [month, setMonth] = useState("2026-12");
   const bill = { kind: "bill", name: "Meralco", today: TODAY, amount: 2_450_75, paid: 0, moreOverdue: 0 } as const;
   return (
     <>
@@ -121,6 +125,26 @@ export function RecordSection() {
         <Card>
           <StepChart months={months} currentMonth="2026-12" onSelect={noop} />
         </Card>
+      </Section>
+      <Section title="Month picker">
+        <MonthPicker
+          month={month}
+          months={["2026-12", "2026-11", "2026-10"]}
+          titleOf={(value) => `Month ${value}`}
+          onChange={setMonth}
+        />
+      </Section>
+      <Section title="Category bars">
+        <CategoryBars
+          label="Category bars"
+          rows={[
+            { id: "a", category: groceries, amount: 9_500_00, share: 0.52 },
+            { id: "b", category: { icon: "wrench", name: "Home supplies and repairs" }, amount: 2_450_75, share: 0.13 },
+            { id: "c", category: { icon: "bus", name: "Transport" }, amount: 60_00, share: 0.004 },
+          ]}
+          smaller={{ amount: 95_00, share: 0.006 }}
+          onSelect={noop}
+        />
       </Section>
       <Section title="Trend chart">
         <Card>

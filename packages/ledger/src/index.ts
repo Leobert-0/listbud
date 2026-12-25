@@ -10,6 +10,7 @@ export { type CategoryTotal, type CategoryTotals, categoryTotals } from "./categ
 export { DEFAULT_REMINDER_DAYS, PERIODS_AHEAD_DAYS } from "./constants";
 export { type ExpenseDay, expenseDays } from "./expenseDays";
 export { type LedgerEntry, ledgerEntries } from "./ledgerEntries";
+export { type MonthReport, monthReport, reportMonths } from "./monthReport";
 export {
   firstDayOf,
   lastDayOf,

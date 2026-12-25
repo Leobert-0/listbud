@@ -131,6 +131,10 @@ Status `built`.
 | NextDueCard | `packages/ui/src/components/next-due-card/NextDueCard.tsx` | `kind`: `bill`, `later` (nothing in 30 days), `none` (`hasBills`). Leave `onPay` and `onAdd` out for a viewer |
 | DayGroup | `packages/ui/src/components/day-group/DayGroup.tsx` | `date`, `today`, `total`. One day inside a GroupedList: Today, Yesterday, then "Wed, Dec 23" |
 | StepChart | `packages/ui/src/components/charts/StepChart.tsx` | `months` (oldest first), `currentMonth`, `onSelect`. An amount of 0 says "No records" |
+| CategoryBars | `packages/ui/src/components/charts/CategoryBars.tsx` | `label`, `rows` (largest first: `id`, `category`, `amount`, `share`), `smaller`, `onSelect`. Bars compare with the largest one |
+| MonthPicker | `packages/ui/src/components/month-picker/MonthPicker.tsx` | `month`, `months` (latest first), `titleOf`, `onChange`. Arrows, and a sheet with every month |
+| OptionList | `packages/ui/src/components/option-sheet/OptionList.tsx` | `title`, `options`, `value`, `onChoose`. The sheet of `OptionSheet` and `MonthPicker` |
+| SpendingSection | `apps/web/src/screens/reports/SpendingSection.tsx` | The fact as a title, the comparison and the `StepChart`. Home and Reports |
 | TrendChart | `packages/ui/src/components/charts/TrendChart.tsx` | `label`, `points` (oldest first: `id`, `label`, `value`), `unit` (`peso`, `kWh`, `m³`). Recharts loads with the first chart. The numbers are also a table for screen readers |
 | AskField | `packages/ui/src/components/ask-field/AskField.tsx` | `example`, `onPress`. It is a button |
 | Totals | `@listbud/ledger` | `ledgerEntries()`, `monthTotals()`, `sameDaysLastMonth()`, `billSummaries()`, `currentSummary()`, `nextDue()`, `billMonths()`, `stillToPay()`, `expenseDays()`, `mostUsedFirst()`. Screens never add amounts themselves |
@@ -241,7 +245,6 @@ Status `built`, in the gallery section Motion. Sheets are under Drawer; press fe
 | Component | Props | Used by |
 |---|---|---|
 | TrendChart, second line | `compare?`, dashed | M-17 |
-| CategoryBars | `rows: { category, amount, share }[]`, `onSelect?` | M-16, W-06 |
 | BudgetBar | `category`, `spent`, `limit`; states: normal, 80 percent or more, over | M-04, M-16, M-18 |
 
 StepChart rounds column heights for the look. The exact amount is always written under the column.
@@ -264,7 +267,6 @@ StepChart rounds column heights for the look. The exact amount is always written
 | InviteCode | Code in Space Mono with Copy, Share and the end date | M-22 |
 | SyncLine | One sentence with the current state | M-23, M-24 |
 | ConflictCard | Both versions side by side with changed fields marked by a word, not only colour | M-24 |
-| MonthPicker | Previous, current, next, and a list of months | M-16, M-18 |
 | SettingRow, SwitchRow | `packages/ui/src/components/setting-row/SettingRow.tsx`. A row that opens a screen, with a value and a chevron; and a row that is a switch, with an optional `helper`, whose whole height is the touch target | M-20, M-23 |
 | IconPicker | `packages/ui/src/components/icon-picker/IconPicker.tsx`. The 16 category pictures as radio buttons, each with a name for screen readers | M-19 |
 | ReadingSettings | `apps/web/src/screens/settings/ReadingSettings.tsx`. Language, larger text, reduce motion | M-01, M-23 |

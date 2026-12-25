@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 3 (Local data and bill engine), in progress
-**Last completed:** Photos in the forms, M-06, M-07, M-08 and M-10 (2026-12-25)
+**Last completed:** Item 32 Reports (M-16) (2026-12-25)
 **In progress:** None
-**Next:** Item 32 Reports (M-16)
+**Next:** Item 33 Category trend (M-17)
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -106,7 +106,7 @@ Fill this in as items install packages. The planning references are in `library-
 
 ### Phase 5: Reports, Budgets and Export
 
-- [ ] 32 Reports (M-16)
+- [x] 32 Reports (M-16) (2026-12-25, feat/32-reports)
 - [ ] 33 Category trend (M-17)
 - [ ] 34 Budgets (M-18)
 - [ ] 35 Export (M-25)
@@ -316,6 +316,10 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | Taking a photo off a form only unlinks it. Deleting is only in the viewer | A tap on the X must not lose a photo | apps/web/src/lib/useFormPhotos.ts |
 | 2026-12-25 | The bill form has a photo only for a new bill, and it goes to the first due date | A photo belongs to one due date. A bill that is there already has "Receipts" on its own screen | apps/web/src/screens/bills/BillFormScreen.tsx |
 | 2026-12-25 | "Receipts" of a bill also shows the proofs of its payments, after the paper bill | People look for both on the bill. The limit of five counts only the photos of the bill itself | apps/web/src/screens/bills/BillReceipts.tsx |
+| 2026-12-25 | A month that is over is compared with the whole month before it | The rules only cover the month in progress. All its days are over, so all days of both months count | packages/ledger/src/monthReport.ts |
+| 2026-12-25 | The chart keeps the latest six months while one of them is chosen, and its blue column is the chosen month | The columns would move away under the finger that tapped them | packages/ledger/src/monthReport.ts |
+| 2026-12-25 | A category bar is measured against the largest category, and the words say the share of the total | With many categories, bars measured against the total are too short to compare | packages/ui/src/components/charts/CategoryBars.tsx |
+| 2026-12-25 | Choosing a month works like a filter: back leaves Reports, and the month stays while another tab is open | The other tabs do the same with their filters | apps/web/src/screens/reports/ReportsScreen.tsx |
 
 ---
 
@@ -345,6 +349,7 @@ These were made while writing the context files. Each can still change cheaply b
 
 _List i18n keys whose Filipino value is missing or machine-drafted. Remove them once reviewed._
 
+- `home:spending.*Over`, `home:spending.chart`, `common:month`, `reports:byCategory`, `reports:smaller`, `reports:share`, `reports:empty.month` (item 32)
 - `receipts:form` (photos in the forms)
 - `receipts:viewer`, `receipts:done.deleted`, `errors:share` (item 31)
 - `receipts:empty.noneFiltered`, `receipts:empty.allLinked`, `receipts:search`, `receipts:filter`, `receipts:tile` (item 30)
@@ -464,3 +469,5 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: Item 31 was checked in Chrome at 360, 390 and 430 px in both languages, with normal and larger text, and the detector found nothing. Items 30 and 31 were also checked on the emulator with a saved camera photo: the small photo in the grid, the viewer, the share sheet, and closing that sheet. **Not checked:** a pinch with two real fingers, sending the photo to another app, and a PDF.
 - 2026-12-25: M-15 has no way to move a receipt from a wrong record to another one, because `ui-rules.md` has only "Delete" in its menu. The way out is to delete the photo and add it again. Worth a decision.
 - 2026-12-25: The emulator can stop at its start with a question about sending a crash report. `emulator -avd listbud -no-window -no-metrics -crash-report-mode never` starts without it, and sends nothing.
+- 2026-12-25: Item 32 was checked in Chrome at 360, 390 and 430 px in both languages and with larger text, and the detector found nothing. A month tapped on Home opens in Reports. **Left for their own items:** opening a category (33) and the "Budgets" part of M-16 (34). **Not checked:** on the emulator, because nothing in it is native.
+- 2026-12-25: Tests of whole screens wait up to 3 seconds for something to appear, and may take 15 seconds. Loading the charts for one screen held up the next test for just over the usual second.

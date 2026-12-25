@@ -3,9 +3,12 @@ import { create } from "zustand";
 import type { BillFilter } from "@/screens/bills/billFilter";
 import type { ExpensesSearch } from "@/screens/expenses/expenseFilter";
 import type { ReceiptsSearch } from "@/screens/receipts/receiptFilter";
+import type { ReportsSearch } from "@/screens/reports/reportSearch";
 
 /** The filters of every tab, as they are in the address. */
-export type TabSearch = ExpensesSearch & ReceiptsSearch & { status?: Exclude<BillFilter, "all"> | undefined };
+export type TabSearch = ExpensesSearch &
+  ReceiptsSearch &
+  ReportsSearch & { status?: Exclude<BillFilter, "all"> | undefined };
 
 type Session = {
   signedIn: boolean;
