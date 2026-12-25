@@ -11,7 +11,8 @@ const EARLIEST = "1900-01-01";
 
 type Props = {
   label: string;
-  value: LocalDate;
+  /** Null when nothing is chosen yet. */
+  value: LocalDate | null;
   today: LocalDate;
   onChange: (value: LocalDate) => void;
   /** Off for a date that is mostly in the future, such as a first due date. */
@@ -40,7 +41,7 @@ export function DateField({ label, value, today, onChange, quickDays = true, min
       aria-label={quickDays ? t("form.chooseDate") : label}
       aria-invalid={Boolean(error)}
       aria-describedby={error || helper ? messageId : undefined}
-      value={typed ?? value}
+      value={typed ?? value ?? ""}
       min={min}
       max={max}
       onChange={(event) => type(event.target.value)}

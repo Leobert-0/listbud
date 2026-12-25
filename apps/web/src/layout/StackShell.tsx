@@ -21,7 +21,7 @@ export function StackShell({ title, action, footer, children }: Props) {
     <div className="flex min-h-dvh flex-col bg-canvas">
       <header className="sticky top-0 z-sticky border-hairline border-b bg-surface pt-[var(--safe-top)]">
         <div className="mx-auto flex min-h-14 max-w-phone items-center gap-2 px-2">
-          <Button variant="icon" aria-label={t("action.back")} onClick={goBack}>
+          <Button variant="icon" aria-label={t("action.back")} onClick={() => goBack()}>
             <ArrowLeft aria-hidden />
           </Button>
           <h1 className="min-w-0 flex-1 text-body-strong">{title}</h1>

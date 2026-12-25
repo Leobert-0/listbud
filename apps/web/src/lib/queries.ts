@@ -1,7 +1,10 @@
-import type { Repositories } from "@listbud/data";
-import type { AppError, HouseholdInput, LocalDate, Member, Result } from "@listbud/domain";
+import type { Category, Repositories } from "@listbud/data";
+import type { AppError, CategoryKind, HouseholdInput, LocalDate, Member, Result } from "@listbud/domain";
 import {
+  billPeriodId,
   billSummaries,
+  builtInCategories,
+  type CategoryDefinition,
   categoryIconNames,
   firstDayOf,
   ledgerEntries,
@@ -12,10 +15,11 @@ import {
   sameDaysLastMonth,
   stillToPay,
 } from "@listbud/ledger";
-import type { CategoryIcon } from "@listbud/ui";
+import type { CategoryIcon, PickerCategory } from "@listbud/ui";
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useRepositories } from "@/providers/DataProvider";
+import type { BillToSave } from "@/screens/bills/billForm";
 import { useSession } from "@/stores/session";
 
 const MONTHS_ON_HOME = 6;
@@ -34,6 +38,7 @@ export const queryKeys = {
   household: { all: ["household"] },
   members: { all: ["members"] },
   categories: { all: ["categories"] },
+  bills: { all: ["bills"], one: (id: string) => ["bills", id] },
   /** Everything that is worked out from several kinds of records. */
   ledger: {
     all: ["ledger"],
@@ -85,19 +90,54 @@ export function useCreateHousehold() {
 }
 
 /** The built-in categories, and the household's own. Hidden ones are included, because old records still use them. */
-export function useCategoryLookup(): CategoryLookup {
+function useCategories() {
   const repositories = useRepositories();
-  const { t } = useTranslation(["common", "categories"]);
-  const categories = useQuery({
+  return useQuery({
     queryKey: queryKeys.categories.all,
     queryFn: async () => unwrap(await repositories.categories.list()),
   });
+}
+
+function useCategoryNames(): (category: Category) => { name: string; icon: CategoryIcon } {
+  const { t } = useTranslation(["common", "categories"]);
+  return (category) => ({
+    name: category.nameKey ? t(category.nameKey) : (category.customName ?? ""),
+    icon: categoryIconNames.find((name) => name === category.icon) ?? "package",
+  });
+}
+
+export type FormCategory = PickerCategory & {
+  /** What a new bill of this kind starts with. */
+  bill: CategoryDefinition["bill"];
+  usageUnit: CategoryDefinition["usageUnit"];
+};
+
+/** For a form: without the hidden ones, but with the one that the record already has. Undefined while loading. */
+export function useFormCategories(kind: CategoryKind, chosenId?: string): FormCategory[] | undefined {
+  const categories = useCategories();
+  const describe = useCategoryNames();
+  return categories.data
+    ?.filter((category) => category.id === chosenId || (category.kind === kind && !category.hidden))
+    .map((category) => {
+      const definition: CategoryDefinition | undefined = builtInCategories.find(({ id }) => id === category.id);
+      return {
+        id: category.id,
+        ...describe(category),
+        searchWords: definition ? [...definition.searchWords.en, ...definition.searchWords.fil] : [],
+        bill: definition?.bill,
+        usageUnit: definition?.usageUnit,
+      };
+    });
+}
+
+export function useCategoryLookup(): CategoryLookup {
+  const { t } = useTranslation(["common", "categories"]);
+  const categories = useCategories();
+  const describe = useCategoryNames();
   return (id) => {
     const category = categories.data?.find((candidate) => candidate.id === id);
     // A deleted category shows as Other.
-    if (!category) return { name: t("categories:other.name"), icon: "package" };
-    const icon = categoryIconNames.find((name) => name === category.icon) ?? "package";
-    return { name: category.nameKey ? t(category.nameKey) : (category.customName ?? ""), icon };
+    return category ? describe(category) : { name: t("categories:other.name"), icon: "package" };
   };
 }
 
@@ -163,4 +203,34 @@ export function useOverdueCount(today: LocalDate): number {
     select: ({ summaries }) => summaries.filter(({ status }) => status === "overdue").length,
   });
   return count.data ?? 0;
+}
+
+export function useBill(id: string) {
+  const repositories = useRepositories();
+  return useQuery({
+    queryKey: queryKeys.bills.one(id),
+    queryFn: async () => unwrap(await repositories.bills.get(id)),
+  });
+}
+
+export function useSaveBill(today: LocalDate) {
+  const { bills, billPeriods } = useRepositories();
+  const queryClient = useQueryClient();
+  return useMutation({
+    networkMode: "always",
+    mutationFn: async ({ input, firstAmountCentavos }: BillToSave) => {
+      const bill = unwrap(await bills.save(input));
+      unwrap(await bills.ensurePeriods(today));
+      if (firstAmountCentavos !== null) {
+        const first = billPeriodId(bill.id, bill.recurrence.firstDueOn);
+        unwrap(await billPeriods.setAmount(first, { amountCentavos: firstAmountCentavos, usage: null }));
+      }
+      return bill;
+    },
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.bills.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.ledger.all }),
+      ]),
+  });
 }

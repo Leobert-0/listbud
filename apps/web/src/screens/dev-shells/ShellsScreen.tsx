@@ -80,7 +80,7 @@ function FormDemo() {
             Plain shell
           </Link>
         </Button>
-        <Button variant="link" onClick={goBack}>
+        <Button variant="link" onClick={() => goBack()}>
           Back
         </Button>
       </div>
