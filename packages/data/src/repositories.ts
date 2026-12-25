@@ -1,0 +1,146 @@
+import type {
+  Bill,
+  BillInput,
+  BillPeriod,
+  Budget,
+  BudgetInput,
+  CategoryKind,
+  CategoryPreferenceInput,
+  Centavos,
+  Conversation,
+  CustomCategory,
+  CustomCategoryInput,
+  Expense,
+  ExpenseInput,
+  Household,
+  HouseholdInput,
+  LocalDate,
+  Member,
+  Payment,
+  PaymentInput,
+  Receipt,
+  ReceiptInput,
+  ReceiptLink,
+  Reminder,
+  ReminderInput,
+  Result,
+  SyncConflict,
+  Usage,
+} from "@listbud/domain";
+import type { CategoryDefinition } from "@listbud/ledger";
+
+/** Both ends are included. */
+export type DateRange = { from: LocalDate; to: LocalDate };
+
+export type HouseholdRepository = {
+  /** Null on a new device, before anyone has set up a household. */
+  current(): Promise<Result<Household | null>>;
+  create(input: HouseholdInput): Promise<Result<Household>>;
+};
+
+export type MemberRepository = { list(): Promise<Result<Member[]>> };
+
+export type BillRepository = {
+  /** By name. */
+  list(): Promise<Result<Bill[]>>;
+  get(id: string): Promise<Result<Bill>>;
+  save(input: BillInput): Promise<Result<Bill>>;
+  /** Stops new periods after this date. History stays. */
+  end(id: string, lastDueOn: LocalDate): Promise<Result<Bill>>;
+  remove(id: string): Promise<Result<void>>;
+  /** Creates every missing period up to 60 days ahead. Running it twice changes nothing. */
+  ensurePeriods(today: LocalDate): Promise<Result<void>>;
+};
+
+export type BillPeriodRepository = {
+  /** Soonest first. */
+  listByDueDate(filter?: Partial<DateRange> & { billId?: string }): Promise<Result<BillPeriod[]>>;
+  get(id: string): Promise<Result<BillPeriod>>;
+  setAmount(id: string, change: { amountCentavos: Centavos | null; usage: Usage | null }): Promise<Result<BillPeriod>>;
+};
+
+export type PaymentRepository = {
+  /** Newest first. */
+  list(range?: Partial<DateRange>): Promise<Result<Payment[]>>;
+  listByPeriod(billPeriodId: string): Promise<Result<Payment[]>>;
+  /** Also sets the period's amount when it was not known yet. */
+  record(input: PaymentInput): Promise<Result<Payment>>;
+  remove(id: string): Promise<Result<void>>;
+};
+
+export type ExpenseFilter = Partial<DateRange> & { categoryId?: string; search?: string };
+export type ExpenseRepository = {
+  /** Newest first. Search looks in the shop and the note. */
+  list(filter?: ExpenseFilter): Promise<Result<Expense[]>>;
+  get(id: string): Promise<Result<Expense>>;
+  save(input: ExpenseInput): Promise<Result<Expense>>;
+  remove(id: string): Promise<Result<void>>;
+};
+
+export type ReceiptRepository = {
+  /** Newest first. `linkedTo: null` gives the receipts that nobody has linked yet. */
+  list(filter?: { linkedTo?: ReceiptLink | null }): Promise<Result<Receipt[]>>;
+  get(id: string): Promise<Result<Receipt>>;
+  /** Write the image to the file store first, under the same ID. */
+  create(input: ReceiptInput): Promise<Result<Receipt>>;
+  link(id: string, linkedTo: ReceiptLink | null): Promise<Result<Receipt>>;
+  remove(id: string): Promise<Result<void>>;
+};
+
+/** A built-in category has a nameKey; a custom or renamed one has a customName. */
+export type Category = {
+  id: string;
+  kind: CategoryKind;
+  icon: string;
+  hidden: boolean;
+  nameKey: CategoryDefinition["nameKey"] | null;
+  customName: string | null;
+};
+export type CategoryRepository = {
+  /** Built-in categories in their own order, then custom ones by name. Hidden ones are included. */
+  list(): Promise<Result<Category[]>>;
+  saveCustom(input: CustomCategoryInput): Promise<Result<CustomCategory>>;
+  removeCustom(id: string): Promise<Result<void>>;
+  setPreference(input: CategoryPreferenceInput): Promise<Result<void>>;
+};
+
+export type BudgetRepository = {
+  /** Oldest month first. */
+  list(): Promise<Result<Budget[]>>;
+  save(input: BudgetInput): Promise<Result<Budget>>;
+  remove(id: string): Promise<Result<void>>;
+};
+
+export type ReminderRepository = {
+  /** Soonest first. */
+  list(): Promise<Result<Reminder[]>>;
+  replaceAll(reminders: readonly ReminderInput[]): Promise<Result<Reminder[]>>;
+};
+
+export type ConversationRepository = {
+  list(): Promise<Result<Conversation[]>>;
+  get(id: string): Promise<Result<Conversation>>;
+  save(conversation: Conversation): Promise<Result<Conversation>>;
+  remove(id: string): Promise<Result<void>>;
+};
+
+export type ConflictRepository = {
+  list(): Promise<Result<SyncConflict[]>>;
+  keepTheirs(id: string): Promise<Result<void>>;
+  useMine(id: string): Promise<Result<void>>;
+};
+
+export type Repositories = {
+  households: HouseholdRepository;
+  members: MemberRepository;
+  bills: BillRepository;
+  billPeriods: BillPeriodRepository;
+  payments: PaymentRepository;
+  expenses: ExpenseRepository;
+  receipts: ReceiptRepository;
+  categories: CategoryRepository;
+  budgets: BudgetRepository;
+  reminders: ReminderRepository;
+  conversations: ConversationRepository;
+  conflicts: ConflictRepository;
+};

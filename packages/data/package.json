@@ -6,14 +6,17 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@listbud/domain": "workspace:*",
     "@listbud/ledger": "workspace:*",
-    "@listbud/mocks": "workspace:*"
+    "@listbud/mocks": "workspace:*",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@listbud/tsconfig": "workspace:*"
+    "@listbud/tsconfig": "workspace:*",
+    "@listbud/vitest-config": "workspace:*"
   }
 }
