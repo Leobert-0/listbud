@@ -2,6 +2,7 @@ import { Toaster } from "@listbud/ui";
 import { Outlet, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useAndroidBack } from "@/lib/useAndroidBack";
+import { useDisplaySettings } from "@/lib/useDisplaySettings";
 import { findTab } from "./tabs";
 
 /** What every screen shares. */
@@ -9,6 +10,7 @@ export function RootLayout() {
   const { t } = useTranslation("common");
   const onTab = useRouterState({ select: (state) => findTab(state.location.pathname) !== undefined });
   useAndroidBack();
+  useDisplaySettings();
   return (
     <>
       <Outlet />

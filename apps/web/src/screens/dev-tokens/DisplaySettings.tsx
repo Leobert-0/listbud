@@ -1,20 +1,8 @@
-import { useEffect, useState } from "react";
+import { usePreferences } from "@/stores/preferences";
 
-/** Tries the two attributes that the Settings screen will set later. */
+/** The app's own settings, so they are kept. */
 export function DisplaySettings() {
-  const [largeText, setLargeText] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
-
-  useEffect(() => {
-    const { dataset } = document.documentElement;
-    if (largeText) dataset.textScale = "large";
-    if (reducedMotion) dataset.reducedMotion = "true";
-    return () => {
-      delete dataset.textScale;
-      delete dataset.reducedMotion;
-    };
-  }, [largeText, reducedMotion]);
-
+  const { largeText, setLargeText, reduceMotion, setReduceMotion } = usePreferences();
   return (
     <div className="grid justify-items-start gap-3">
       <label className="flex min-h-12 items-center gap-3 text-body text-ink">
@@ -29,8 +17,8 @@ export function DisplaySettings() {
       <label className="flex min-h-12 items-center gap-3 text-body text-ink">
         <input
           type="checkbox"
-          checked={reducedMotion}
-          onChange={(event) => setReducedMotion(event.target.checked)}
+          checked={reduceMotion}
+          onChange={(event) => setReduceMotion(event.target.checked)}
           className="size-6 accent-slate"
         />
         Reduce motion

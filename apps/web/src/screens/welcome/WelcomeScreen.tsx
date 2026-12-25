@@ -1,12 +1,11 @@
 import { addDays } from "@listbud/domain";
-import type { Language } from "@listbud/i18n";
-import { BillRow, Button, LabelBadge, ListCard, Logo, SegmentedControl } from "@listbud/ui";
+import { BillRow, Button, LabelBadge, ListCard, Logo } from "@listbud/ui";
 import { Link } from "@tanstack/react-router";
 import type { ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import { PlainShell } from "@/layout/PlainShell";
 import { useToday } from "@/lib/useToday";
-import { usePreferences } from "@/stores/preferences";
+import { ReadingSettings } from "@/screens/settings/ReadingSettings";
 
 type SampleBill = Pick<ComponentProps<typeof BillRow>, "name" | "category" | "status"> & {
   amount: number;
@@ -15,10 +14,8 @@ type SampleBill = Pick<ComponentProps<typeof BillRow>, "name" | "category" | "st
 
 /** M-01 */
 export function WelcomeScreen() {
-  const { t } = useTranslation(["welcome", "common", "settings"]);
+  const { t } = useTranslation(["welcome", "common"]);
   const today = useToday();
-  const language = usePreferences((state) => state.language);
-  const setLanguage = usePreferences((state) => state.setLanguage);
   const bills: readonly SampleBill[] = [
     { name: "Converge", category: { icon: "wifi" }, dueIn: -5, amount: 1_699_00, status: "overdue" },
     { name: "Meralco", category: { icon: "zap" }, dueIn: 3, amount: 2_450_75, status: "due-soon" },
@@ -59,15 +56,7 @@ export function WelcomeScreen() {
           </ListCard>
         </div>
       </div>
-      <SegmentedControl<Language>
-        label={t("settings:language.label")}
-        options={[
-          { value: "en", label: t("settings:language.en") },
-          { value: "fil", label: t("settings:language.fil") },
-        ]}
-        value={language}
-        onChange={setLanguage}
-      />
+      <ReadingSettings />
     </PlainShell>
   );
 }

@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TabsRouteImport } from './routes/_tabs'
 import { Route as AskRouteImport } from './routes/ask'
+import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as TabsIndexRouteImport } from './routes/_tabs/index'
@@ -41,6 +42,11 @@ const TabsRoute = TabsRouteImport.update({
 const AskRoute = AskRouteImport.update({
   id: '/ask',
   path: '/ask',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CategoriesRoute = CategoriesRouteImport.update({
+  id: '/categories',
+  path: '/categories',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -157,6 +163,7 @@ const ExpensesExpenseIdEditRoute = ExpensesExpenseIdEditRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof TabsIndexRoute
   '/ask': typeof AskRoute
+  '/categories': typeof CategoriesRoute
   '/settings': typeof SettingsRoute
   '/sign-in': typeof SignInRoute
   '/bills/new': typeof BillsNewRoute
@@ -181,6 +188,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/ask': typeof AskRoute
+  '/categories': typeof CategoriesRoute
   '/settings': typeof SettingsRoute
   '/sign-in': typeof SignInRoute
   '/bills/new': typeof BillsNewRoute
@@ -208,6 +216,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_tabs': typeof TabsRouteWithChildren
   '/ask': typeof AskRoute
+  '/categories': typeof CategoriesRoute
   '/settings': typeof SettingsRoute
   '/sign-in': typeof SignInRoute
   '/bills/new': typeof BillsNewRoute
@@ -236,6 +245,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/ask'
+    | '/categories'
     | '/settings'
     | '/sign-in'
     | '/bills/new'
@@ -260,6 +270,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/ask'
+    | '/categories'
     | '/settings'
     | '/sign-in'
     | '/bills/new'
@@ -286,6 +297,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_tabs'
     | '/ask'
+    | '/categories'
     | '/settings'
     | '/sign-in'
     | '/bills/new'
@@ -313,6 +325,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   TabsRoute: typeof TabsRouteWithChildren
   AskRoute: typeof AskRoute
+  CategoriesRoute: typeof CategoriesRoute
   SettingsRoute: typeof SettingsRoute
   SignInRoute: typeof SignInRoute
   BillsNewRoute: typeof BillsNewRoute
@@ -346,6 +359,13 @@ declare module '@tanstack/react-router' {
       path: '/ask'
       fullPath: '/ask'
       preLoaderRoute: typeof AskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/categories': {
+      id: '/categories'
+      path: '/categories'
+      fullPath: '/categories'
+      preLoaderRoute: typeof CategoriesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -526,6 +546,7 @@ const TabsRouteWithChildren = TabsRoute._addFileChildren(TabsRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   TabsRoute: TabsRouteWithChildren,
   AskRoute: AskRoute,
+  CategoriesRoute: CategoriesRoute,
   SettingsRoute: SettingsRoute,
   SignInRoute: SignInRoute,
   BillsNewRoute: BillsNewRoute,

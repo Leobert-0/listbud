@@ -247,7 +247,10 @@ StepChart rounds column heights for the look. The exact amount is always written
 | SyncLine | One sentence with the current state | M-23, M-24 |
 | ConflictCard | Both versions side by side with changed fields marked by a word, not only colour | M-24 |
 | MonthPicker | Previous, current, next, and a list of months | M-16, M-18 |
-| SettingRow | Label, value or switch, chevron when it opens a screen | M-20, M-23 |
+| SettingRow, SwitchRow | `packages/ui/src/components/setting-row/SettingRow.tsx`. A row that opens a screen, with a value and a chevron; and a row that is a switch, with an optional `helper`, whose whole height is the touch target | M-20, M-23 |
+| IconPicker | `packages/ui/src/components/icon-picker/IconPicker.tsx`. The 16 category pictures as radio buttons, each with a name for screen readers | M-19 |
+| ReadingSettings | `apps/web/src/screens/settings/ReadingSettings.tsx`. Language, larger text, reduce motion | M-01, M-23 |
+| useChangeCategory, useAddCategory | `apps/web/src/lib/categoryQueries.ts`. A switch shows its change at once; a failure puts it back and says why | M-19 |
 
 ---
 
