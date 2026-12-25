@@ -802,7 +802,9 @@ import { transition } from "@listbud/ui/lib/motion";
 
 - Import from `motion/react`, never `framer-motion`.
 - `initial={false}` stops animations when a screen loads.
-- Respect `useReducedMotion()` and the in-app setting.
+- Use `useReducedMotion()` from `@listbud/ui`, not the one from `motion/react`. Ours also follows the setting in the app.
+- Our cascade layers lose to the CSS that vaul and sonner add. `base.css` sets their times with `:where(...)` and `!important`, before the reduced-motion rules.
+- With Radix, the closing animation needs a different `@keyframes` name than the opening one. With the same name, reversed, the element disappears at once.
 - CSS transitions are enough for press, hover and colour. Use Motion for things that enter, leave or move in a list.
 
 ---

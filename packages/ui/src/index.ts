@@ -1,5 +1,9 @@
 export { toast } from "sonner";
+export { SlidePanel } from "./components/slide-panel/SlidePanel";
+export { Swap } from "./components/swap/Swap";
 export { cn } from "./lib/cn";
+export { useCountingAmount } from "./lib/useCountingAmount";
+export { useReducedMotion } from "./lib/useReducedMotion";
 export { Button, type ButtonProps } from "./primitives/button";
 export { Checkbox } from "./primitives/checkbox";
 export {

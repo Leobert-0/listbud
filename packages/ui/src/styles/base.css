@@ -52,6 +52,17 @@
     outline-color: var(--color-primary-glow);
   }
 
+  /*
+   * vaul and sonner set their own times, some of them inline. :where() keeps these rules as weak as
+   * the reduced-motion rules below, which come later and win.
+   */
+  :where([data-vaul-drawer], [data-vaul-overlay], [data-sonner-toast]) {
+    animation-duration: var(--duration-slow) !important;
+    animation-timing-function: var(--ease-out-soft) !important;
+    transition-duration: var(--duration-slow) !important;
+    transition-timing-function: var(--ease-out-soft) !important;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

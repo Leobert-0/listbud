@@ -95,6 +95,18 @@ Every entry below has status `planned`.
 - Used by: M-04, M-16, W-02
 - Notes: hidden from screen readers; the month is already in the heading. Filipino uses `ene`, `peb`, `mar`, `abr`, `may`, `hun`, `hul`, `ago`, `set`, `okt`, `nob`, `dis`.
 
+### Motion (item 09)
+
+Status `built`, in the gallery section Motion. Sheets are under Drawer; press feedback is on every button.
+
+| Name | Path | Notes |
+|---|---|---|
+| `transition`, `instant` | `packages/ui/src/lib/motion.ts` | `fast`, `base`, `slow`. A test compares them with `tokens.css` |
+| `useReducedMotion()` | `packages/ui/src/lib/useReducedMotion.ts` | True for the phone's setting or `data-reduced-motion="true"`. Do not use the hook from `motion/react`: it knows only the phone's setting |
+| `useCountingAmount(amount)` | `packages/ui/src/lib/useCountingAmount.ts` | The number to show now. For the eye only: screen readers get the real amount |
+| Swap | `packages/ui/src/components/swap/Swap.tsx` | `id`, `children`. Fades from the old content to the new one, such as a status badge |
+| SlidePanel | `packages/ui/src/components/slide-panel/SlidePanel.tsx` | `open`, `label`, `children`. Movement for SidePanel; not a dialog |
+
 ### Layout (app, item 12)
 
 | Component | Path | Notes |

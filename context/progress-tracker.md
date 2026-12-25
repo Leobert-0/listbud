@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 1 (Design system), in progress
-**Last completed:** Item 08 Primitives (2026-12-25)
+**Last completed:** Item 09 Motion (2026-12-25)
 **In progress:** None
-**Next:** Item 09 Motion
+**Next:** Item 10 Core components
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -45,7 +45,7 @@ Fill this in as items install packages. The planning references are in `library-
 | i18next, react-i18next, zustand | 27.2.16, 18.0.4, 5.1.1 | Item 07, with @capacitor/preferences 9.0.3 |
 | radix-ui, vaul, sonner, class-variance-authority, lucide-react | 1.9.1, 1.1.2, 2.0.8, 0.7.1, 1.96.0 | Item 08 |
 | @testing-library/react, @testing-library/user-event, jsdom | 16.3.3, 14.6.15, 31.3.0 | Item 08 |
-| motion | _pending_ | Item 09 |
+| motion | 15.0.3 | Item 09 |
 | react-hook-form, @hookform/resolvers | _pending_ | Item 17 |
 | dexie, fake-indexeddb | _pending_ | Item 22 |
 | xstate, @xstate/react | _pending_ | Item 28 |
@@ -70,7 +70,7 @@ Fill this in as items install packages. The planning references are in `library-
 ### Phase 1: Design System
 
 - [x] 08 Primitives (2026-12-25, feat/08-primitives)
-- [ ] 09 Motion
+- [x] 09 Motion (2026-12-25, feat/09-motion)
 - [ ] 10 Core components
 - [ ] 11 Brand, icons and empty states
 - [ ] 12 Shells and navigation
@@ -247,6 +247,7 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | Sheets are `content` or `full` height, instead of half and full | A sheet with three rows needs less than half the screen, and one with larger text needs more | ui-registry.md |
 | 2026-12-25 | A danger dialog opens with no button focused and ignores taps outside | A stray Enter or tap must not delete a household | ui-registry.md |
 | 2026-12-25 | New token `animate-spin` for the loader, and one icon line weight (1.75) in base.css | The button loader needs it; ui-rules.md sets the weight | ui-tokens.md |
+| 2026-12-25 | New tokens `animate-fade-in` and `animate-fade-out` for dialogs | A dialog has no direction to come from, so it fades | ui-tokens.md |
 
 ---
 
@@ -318,3 +319,4 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: The initial JavaScript is 157 KB gzipped, of a budget of 300 KB.
 - 2026-12-25: The shadcn CLI was used only to print its source. It wanted to install `cn` and `next-themes`, which are not on the approved list.
 - 2026-12-25: Item 08 was checked in Chrome at 360, 390, 430 and 1280 px, offline, in both languages, with larger text, by keyboard and by dragging, and on the vivo V2038. `check:design` found nothing on `/dev/gallery` (it had time for 20 of 46 controls), and Impeccable's alignment check found nothing.
+- 2026-12-25: Item 09 was measured in Chrome: amount 302 ms, sheet 265 ms in and 330 ms out, side panel about 300 ms, badge under 200 ms, and everything within 55 ms with either reduced-motion setting. **Open:** the frame rate on the phone was not measured, because its screen was off. Do it with the gallery check at the end of Phase 1. In desktop Chrome the first sheet after a load skips about 150 ms of frames; later ones do not.
