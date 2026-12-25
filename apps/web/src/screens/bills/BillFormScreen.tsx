@@ -11,8 +11,10 @@ import { useBill, useSaveBill } from "@/lib/billQueries";
 import { type FormCategory, useFormCategories } from "@/lib/queries";
 import { useAppForm } from "@/lib/useAppForm";
 import { useFormDraft, useKeepDraft } from "@/lib/useFormDraft";
+import { useFormPhotos } from "@/lib/useFormPhotos";
 import { useGoBack } from "@/lib/useGoBack";
 import { useToday } from "@/lib/useToday";
+import { FormPhotos } from "@/screens/receipts/FormPhotos";
 import { BillFields } from "./BillFields";
 import { billFormOf, billFormSchema, billToSave, emptyBillForm } from "./billForm";
 
@@ -56,14 +58,15 @@ function Waiting({ title }: { title: string }): ReactNode {
 type Props = { title: string; original: Bill | null; categories: readonly FormCategory[] };
 
 function BillForm({ title, original, categories }: Props) {
-  const { t } = useTranslation("bills");
+  const { t } = useTranslation(["bills", "receipts"]);
   const today = useToday();
   const goBack = useGoBack();
   const formId = useId();
   const isNew = original === null;
   const draft = useFormDraft("bill", { isNew, today });
   const id = original?.id ?? draft.id;
-  const save = useSaveBill(today);
+  const photos = useFormPhotos();
+  const save = useSaveBill(today, photos.changes);
   const form = useAppForm({
     schema: billFormSchema,
     defaultValues: draft.values ?? (original ? billFormOf(original) : emptyBillForm()),
@@ -102,9 +105,19 @@ function BillForm({ title, original, categories }: Props) {
             }}
           />
         ) : null}
-        <BillFields form={form} categories={categories} isNew={isNew} today={today} />
+        <BillFields
+          form={form}
+          categories={categories}
+          isNew={isNew}
+          today={today}
+          // A bill that is there already has its photos by due date, on its own screen.
+          photos={isNew ? <FormPhotos label={t("receipts:form.bill")} state={photos} /> : null}
+        />
       </form>
-      <UnsavedChangesGuard when={form.formState.isDirty && !save.isSuccess} onLeave={draft.forget} />
+      <UnsavedChangesGuard
+        when={(form.formState.isDirty || photos.isChanged) && !save.isSuccess}
+        onLeave={draft.forget}
+      />
     </StackShell>
   );
 }

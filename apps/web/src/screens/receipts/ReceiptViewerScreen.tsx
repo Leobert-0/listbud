@@ -1,7 +1,7 @@
 import type { RotateDeg } from "@listbud/receipts";
-import { Button, ErrorNote, PHOTO_ZOOM, PhotoControl, PhotoViewer } from "@listbud/ui";
+import { Button, ErrorNote, PhotoControl } from "@listbud/ui";
 import { useNavigate } from "@tanstack/react-router";
-import { FileText, ImageOff, RotateCw, Share2, ZoomIn, ZoomOut } from "lucide-react";
+import { RotateCw, Share2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PhotoShell } from "@/layout/PhotoShell";
@@ -12,7 +12,9 @@ import { useReceiptUrl } from "@/lib/useReceiptUrl";
 import { useShareReceipt } from "@/lib/useShareReceipt";
 import { type Destination, LinkSheet } from "@/screens/capture/LinkSheet";
 import { LinkedRecord } from "./LinkedRecord";
+import { ReceiptImage } from "./ReceiptImage";
 import { ReceiptMenu } from "./ReceiptMenu";
+import { ZoomControl } from "./ZoomControl";
 
 const nextTurn = { 0: 90, 90: 180, 180: 270, 270: 0 } as const;
 
@@ -28,7 +30,6 @@ export function ReceiptViewerScreen({ receiptId }: { receiptId: string }) {
   // Only the view turns. The photo stays as it was saved.
   const [rotateDeg, setRotateDeg] = useState<RotateDeg>(0);
   const [zoom, setZoom] = useState(1);
-  const [isBroken, setIsBroken] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
   const item = items.find(({ receipt }) => receipt.id === receiptId);
 
@@ -47,8 +48,6 @@ export function ReceiptViewerScreen({ receiptId }: { receiptId: string }) {
   const { receipt, record } = item;
   const canEdit = member.role !== "viewer";
   const isPdf = receipt.mimeType === "application/pdf";
-  const isMissing = url === null || isBroken;
-  const isZoomed = zoom > 1;
   const choose = (destination: Destination) => {
     setLinkOpen(false);
     if (destination.type === "newExpense") void navigate({ to: "/expenses/new", search: { photo: receiptId } });
@@ -60,38 +59,13 @@ export function ReceiptViewerScreen({ receiptId }: { receiptId: string }) {
       <PhotoShell
         title={t("viewer.title")}
         action={canEdit ? <ReceiptMenu receipt={receipt} /> : null}
-        photo={
-          isMissing ? (
-            <p className="grid justify-items-center gap-3 text-center text-body">
-              <ImageOff aria-hidden className="size-12" />
-              {t("errors:files.missing")}
-            </p>
-          ) : isPdf ? (
-            <p className="grid justify-items-center gap-3 text-body">
-              <FileText aria-hidden className="size-12" />
-              {t("review.pdf", { size: Math.ceil(receipt.sizeBytes / 1024) })}
-            </p>
-          ) : url ? (
-            <PhotoViewer
-              src={url}
-              alt={t("viewer.photo")}
-              rotateDeg={rotateDeg}
-              zoom={zoom}
-              onZoomChange={setZoom}
-              onError={() => setIsBroken(true)}
-            />
-          ) : null
-        }
+        photo={<ReceiptImage receipt={receipt} url={url} rotateDeg={rotateDeg} zoom={zoom} onZoomChange={setZoom} />}
         controls={
-          isMissing ? null : (
+          url === null ? null : (
             <>
               {isPdf ? null : (
                 <>
-                  <PhotoControl
-                    icon={isZoomed ? ZoomOut : ZoomIn}
-                    label={isZoomed ? t("review.zoomOut") : t("review.zoomIn")}
-                    onPress={() => setZoom(isZoomed ? 1 : PHOTO_ZOOM)}
-                  />
+                  <ZoomControl zoom={zoom} onZoomChange={setZoom} />
                   <PhotoControl
                     icon={RotateCw}
                     label={t("viewer.rotate")}

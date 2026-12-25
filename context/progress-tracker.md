@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 3 (Local data and bill engine), in progress
-**Last completed:** Item 31 Receipt viewer (M-15) (2026-12-25)
+**Last completed:** Photos in the forms, M-06, M-07, M-08 and M-10 (2026-12-25)
 **In progress:** None
-**Next:** Photos in the forms (see Notes), then item 32 Reports (M-16)
+**Next:** Item 32 Reports (M-16)
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -311,6 +311,11 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | Deleting a receipt leaves its photo on the device, and `receipts.restore()` brings the record back | Undo has to bring back the photo too. The photos of deleted receipts are not cleaned up yet | packages/data/src/repositories.ts |
 | 2026-12-25 | A shared photo is copied to `shared/` in the cache first, and the copy is deleted at the next share | Android may share only from the cache, and the other app can still be reading the copy when the share sheet closes | packages/device/src/share/adapters.ts |
 | 2026-12-25 | The name of a shared receipt has only its day: `receipt-2026-12-25.jpg` | The person who gets the file does not have to know the name of the bill or the shop | apps/web/src/lib/useShareReceipt.ts |
+| 2026-12-25 | The capture opens as a layer on top of a form (`CaptureLayer`), and not as a route | A route would close the form, and what was typed would be lost | apps/web/src/screens/capture/CaptureLayer.tsx |
+| 2026-12-25 | A photo in a form is saved at once, as not linked. The record takes it when the form is saved | Closing the form, or Android closing the app, loses no photo. It waits under "Not linked yet" | apps/web/src/lib/useFormPhotos.ts |
+| 2026-12-25 | Taking a photo off a form only unlinks it. Deleting is only in the viewer | A tap on the X must not lose a photo | apps/web/src/lib/useFormPhotos.ts |
+| 2026-12-25 | The bill form has a photo only for a new bill, and it goes to the first due date | A photo belongs to one due date. A bill that is there already has "Receipts" on its own screen | apps/web/src/screens/bills/BillFormScreen.tsx |
+| 2026-12-25 | "Receipts" of a bill also shows the proofs of its payments, after the paper bill | People look for both on the bill. The limit of five counts only the photos of the bill itself | apps/web/src/screens/bills/BillReceipts.tsx |
 
 ---
 
@@ -340,6 +345,7 @@ These were made while writing the context files. Each can still change cheaply b
 
 _List i18n keys whose Filipino value is missing or machine-drafted. Remove them once reviewed._
 
+- `receipts:form` (photos in the forms)
 - `receipts:viewer`, `receipts:done.deleted`, `errors:share` (item 31)
 - `receipts:empty.noneFiltered`, `receipts:empty.allLinked`, `receipts:search`, `receipts:filter`, `receipts:tile` (item 30)
 - Category names in `project-overview.md` (table of built-in categories)
@@ -362,6 +368,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 
 | Date | Phone model | Android | Item | Camera and picker | Notifications | Notes |
 |---|---|---|---|---|---|---|
+| 2026-12-25 | Emulator, 720 x 1560, 2 GB | 17 | 31b | Camera from a bill and from a payment: take, cancel | Not tried | Back closes the sheet, and asks before a photo is given up. The typed amount is still there after the photo |
 | 2026-12-25 | Emulator, 720 x 1560, 2 GB | 17 | 30, 31 | A photo from before | Not tried | Grid, viewer, share sheet with the photo. Back closes the share sheet, then the viewer |
 | 2026-12-25 | Emulator, 720 x 1560, 2 GB | 17 | 11 to 15 | Not tried | Not tried | WebView 149. Back closes the keyboard, a sheet, then the screen, asks before leaving a changed form, and leaves the app from Welcome. App icon, light status bar icons on navy, gallery in both languages and text sizes. Longest frame gap 33 ms in two runs |
 | 2026-12-25 | Emulator at 720 x 1280 (360 x 640 px) | 17 | 20 | Not tried | Not tried | Add an expense from Home with real taps: 4 taps and an amount. With the keyboard open, 341 px are left: amount, the first row of categories and Save are visible. With a slow keyboard Android scrolled the amount under the title bar; fixed and tried 10 times |
@@ -448,7 +455,7 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: `PhotoShell` let a long receipt run off the bottom of the screen. Fixed in item 28.
 - 2026-12-25: M-13 shows only the photo until item 29. Leaving it keeps the photo in memory, so item 29 has to ask before it is given up.
 - 2026-12-25: Item 29: checked in Chrome in both languages at 360, 390 and 430 px and with large text, and on the emulator: double tap, moving the photo, save for later, and the original deleted. **Not checked:** a pinch with two real fingers, and `/impeccable polish` was not run.
-- 2026-12-25: **Still to do, photos in the forms:** "Add a photo" in M-06, M-07 and M-08, and in M-10 except for a photo that came from the capture. Until then a photo that was linked to a bill or a payment is saved but not shown there. The capture has to open on top of the form, or what was typed is lost. `PhotoField` is ready for it.
+- 2026-12-25: Photos in the forms are done on feat/31b-photos-in-forms: "Add a photo" in M-06, M-07, M-08 and M-10. Checked in Chrome at 360, 390 and 430 px in both languages and with larger text; the detector found nothing. Checked on the emulator with its camera: take, cancel, Back, "Keep the photo", a photo on a bill and one with a payment. **Not checked:** "Choose photo" from a form on Android, Back with the full on-screen keyboard open (the emulator showed only the small toolbar of a physical keyboard this time; items 11 to 21 did check it), and a real phone.
 - 2026-12-25: For item 30: a receipt can be linked to a record that is gone, after a deleted expense or a changed due date. Show it under "Not linked yet". Thumbnails of the sample household need their `.thumb` names in `withSampleImages()`.
 - 2026-12-25: The repository now has a remote, https://github.com/Leobert-0/listbud, with `dev` and `main`. From here on an item can be a pull request. `dev` is the default branch. **Still to do on GitHub:** the description.
 - 2026-12-25: Item 30 was checked in Chrome at 360, 390 and 430 px in both languages, with normal and larger text. The detector had only its known hint about heading sizes. The waiting-to-upload and downloading tiles are in the gallery; the app shows them once photos are uploaded (item 52).

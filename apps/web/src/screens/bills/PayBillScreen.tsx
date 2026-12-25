@@ -36,8 +36,10 @@ import { UnsavedChangesGuard } from "@/layout/UnsavedChangesGuard";
 import { useBillDetail, useRecordPayment } from "@/lib/billQueries";
 import { useCurrentMember, useMembers } from "@/lib/queries";
 import { useAppForm } from "@/lib/useAppForm";
+import { useFormPhotos } from "@/lib/useFormPhotos";
 import { useGoBack } from "@/lib/useGoBack";
 import { useToday } from "@/lib/useToday";
+import { FormPhotos } from "@/screens/receipts/FormPhotos";
 import { usePreferences } from "@/stores/preferences";
 import { DueWords } from "./PeriodSummary";
 
@@ -102,14 +104,15 @@ type FormProps = {
 };
 
 function PaymentForm({ summary, members, payer, lastMethod, today }: FormProps) {
-  const { t } = useTranslation("bills");
+  const { t } = useTranslation(["bills", "receipts"]);
   const { bill, period, paidCentavos } = summary;
   const left = balance(period.amountCentavos, paidCentavos);
   const formId = useId();
   // Made once, so that a second try after a failure does not record the payment twice.
   const [id] = useState(newId);
   const goBack = useGoBack();
-  const record = useRecordPayment(period);
+  const photos = useFormPhotos();
+  const record = useRecordPayment(period, photos.changes);
   const detailsOpen = usePreferences((state) => state.detailsOpen.payment) ?? false;
   const setDetailsOpen = usePreferences((state) => state.setDetailsOpen);
   const { set, text, errorOf, watch, handleSubmit, formState } = useAppForm({
@@ -198,8 +201,9 @@ function PaymentForm({ summary, members, payer, lastMethod, today }: FormProps) 
             {(control) => <Textarea {...control} {...text("note")} maxLength={PAYMENT_NOTE_MAX} />}
           </Field>
         </MoreDetails>
+        <FormPhotos label={t("receipts:form.payment")} state={photos} />
       </form>
-      <UnsavedChangesGuard when={formState.isDirty && !record.isSuccess} />
+      <UnsavedChangesGuard when={(formState.isDirty || photos.isChanged) && !record.isSuccess} />
     </StackShell>
   );
 }

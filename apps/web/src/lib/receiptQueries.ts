@@ -1,4 +1,4 @@
-import type { Receipt, ReceiptLink, Result } from "@listbud/domain";
+import { ok, type Receipt, type ReceiptLink, type Result } from "@listbud/domain";
 import { type ReceiptItem, receiptItems } from "@listbud/ledger";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -52,6 +52,25 @@ export function useReceiptsChanged(): () => Promise<void> {
   return async () => {
     const changed = [queryKeys.receipts.all, queryKeys.expenses.all, queryKeys.ledger.all];
     await Promise.all(changed.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+  };
+}
+
+/** What a form did to the photos of its record, by the ID of the receipt. */
+export type PhotoChanges = { added: readonly string[]; removed: readonly string[] };
+
+/** Safe to do again after a failure. Those that go make room for those that come. */
+export function useApplyPhotos(): (changes: PhotoChanges, link: ReceiptLink) => Promise<Result<void>> {
+  const { receipts } = useRepositories();
+  const changed = useReceiptsChanged();
+  return async ({ added, removed }, link) => {
+    const work = [...removed.map((id) => ({ id, to: null })), ...added.map((id) => ({ id, to: link }))];
+    if (work.length === 0) return ok(undefined);
+    for (const { id, to } of work) {
+      const result = await receipts.link(id, to);
+      if (!result.ok) return result;
+    }
+    await changed();
+    return ok(undefined);
   };
 }
 
