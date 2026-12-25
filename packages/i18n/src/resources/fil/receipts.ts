@@ -22,6 +22,7 @@ export const receipts = {
     uploading: "Naghihintay ma-upload",
     downloading: "Dina-download",
   },
+  form: { label: "Litrato ng resibo", bill: "Litrato ng papel na bill", payment: "Patunay ng pagbayad" },
   capture: {
     title: "Magdagdag ng resibo",
     take: "Kumuha ng litrato",

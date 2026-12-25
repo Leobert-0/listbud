@@ -13,7 +13,7 @@ import {
   Switch,
   Textarea,
 } from "@listbud/ui";
-import { useId } from "react";
+import { type ReactNode, useId } from "react";
 import { useTranslation } from "react-i18next";
 import type { FormCategory } from "@/lib/queries";
 import type { AppForm } from "@/lib/useAppForm";
@@ -28,9 +28,11 @@ type Props = {
   categories: readonly FormCategory[];
   isNew: boolean;
   today: LocalDate;
+  /** The last field, under "More details". */
+  photos: ReactNode;
 };
 
-export function BillFields({ form, categories, isNew, today }: Props) {
+export function BillFields({ form, categories, isNew, today, photos }: Props) {
   const { t } = useTranslation("bills");
   const { set, text, errorOf, setValue } = form;
   const { dirtyFields } = form.formState;
@@ -104,7 +106,7 @@ export function BillFields({ form, categories, isNew, today }: Props) {
         value={values.reminderDays}
         onChange={(days) => set("reminderDays", days)}
       />
-      <Details form={form} />
+      <Details form={form} photos={photos} />
     </>
   );
 }
@@ -149,7 +151,7 @@ function AmountPart({ form, isNew, today }: Pick<Props, "form" | "isNew" | "toda
   );
 }
 
-function Details({ form }: Pick<Props, "form">) {
+function Details({ form, photos }: Pick<Props, "form" | "photos">) {
   const { t } = useTranslation("bills");
   const open = usePreferences((state) => state.detailsOpen.bill) ?? false;
   const setOpen = usePreferences((state) => state.setDetailsOpen);
@@ -167,6 +169,7 @@ function Details({ form }: Pick<Props, "form">) {
       <Field label={t("form.notes")} optional error={errorOf("notes")}>
         {(control) => <Textarea {...control} {...text("notes")} maxLength={BILL_NOTES_MAX} />}
       </Field>
+      {photos}
     </MoreDetails>
   );
 }

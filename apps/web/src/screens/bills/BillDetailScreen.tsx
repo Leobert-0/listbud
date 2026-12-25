@@ -13,6 +13,7 @@ import { useToday } from "@/lib/useToday";
 import { AboutBill } from "./AboutBill";
 import { AmountSheet } from "./AmountSheet";
 import { BillMenu } from "./BillMenu";
+import { BillReceipts } from "./BillReceipts";
 import { BillTrend } from "./BillTrend";
 import { EarlierBills } from "./EarlierBills";
 import { PaymentList } from "./PaymentList";
@@ -40,10 +41,12 @@ export function BillDetailScreen({ billId, due }: Props) {
   }
   if (!detail.data || !member) return <Waiting />;
 
-  const { bill, summaries, payments } = detail.data;
+  const { bill, summaries, payments, receipts } = detail.data;
   const summary = summaries.find(({ period }) => period.dueOn === due) ?? currentSummary(summaries);
   const canEdit = member.role !== "viewer";
   const hasAmount = summary !== undefined && summary.period.amountCentavos !== null;
+  const ownPayments = payments.filter(({ billPeriodId }) => billPeriodId === summary?.period.id);
+  const ownIds = new Set([summary?.period.id, ...ownPayments.map(({ id }) => id)]);
   const editAmount = () => setAmountOpen(true);
 
   return (
@@ -82,11 +85,12 @@ export function BillDetailScreen({ billId, due }: Props) {
             ) : null}
           </div>
           <BillTrend summaries={summaries} until={summary.period.dueOn} />
-          <PaymentList
-            payments={payments.filter(({ billPeriodId }) => billPeriodId === summary.period.id)}
+          <BillReceipts
+            periodId={summary.period.id}
+            receipts={receipts.filter(({ linkedTo }) => linkedTo && ownIds.has(linkedTo.id))}
             canEdit={canEdit}
-            today={today}
           />
+          <PaymentList payments={ownPayments} canEdit={canEdit} today={today} />
           <AmountSheet
             open={amountOpen}
             onOpenChange={setAmountOpen}

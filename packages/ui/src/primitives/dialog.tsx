@@ -47,6 +47,24 @@ export function DialogContent({
   );
 }
 
+type FullScreenProps = ComponentProps<typeof DialogPrimitive.Content> & { title: string };
+
+/** A whole screen on top of another one, such as a photo over a form. What is below it stays as it was. */
+export function FullScreenContent({ title, className, children, ...props }: FullScreenProps) {
+  return (
+    <DialogPrimitive.Portal>
+      <DialogPrimitive.Content
+        aria-describedby={undefined}
+        {...props}
+        className={cn("fixed inset-0 z-dialog bg-navy outline-none", className)}
+      >
+        <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title>
+        {children}
+      </DialogPrimitive.Content>
+    </DialogPrimitive.Portal>
+  );
+}
+
 export function DialogTitle({ className, ...props }: ComponentProps<typeof DialogPrimitive.Title>) {
   return <DialogPrimitive.Title {...props} className={cn("text-heading-md text-ink", className)} />;
 }

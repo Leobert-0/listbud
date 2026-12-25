@@ -9,6 +9,7 @@ import { useGoBack } from "@/lib/useGoBack";
 import { useCapture } from "@/providers/CaptureProvider";
 import { type Destination, LinkSheet } from "./LinkSheet";
 import { ReviewPhoto } from "./ReviewPhoto";
+import { useLeaveWords } from "./useLeaveWords";
 
 /** M-13 */
 export function ReviewScreen() {
@@ -18,6 +19,7 @@ export function ReviewScreen() {
   const { draft, state, send, save } = useCapture();
   const [rotateDeg, setRotateDeg] = useState<RotateDeg>(0);
   const [linkOpen, setLinkOpen] = useState(false);
+  const leaveWords = useLeaveWords();
   const isOver = state === "saved" || state === "cancelled";
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: only for somebody who comes back here after a photo was saved
@@ -53,16 +55,7 @@ export function ReviewScreen() {
         }}
       />
       <LinkSheet open={linkOpen} onOpenChange={setLinkOpen} onChoose={(destination) => void choose(destination)} />
-      <UnsavedChangesGuard
-        when
-        onLeave={() => send({ type: "CANCEL" })}
-        words={{
-          title: t("leave.title"),
-          message: t("leave.message"),
-          keep: t("leave.keep"),
-          leave: t("leave.leave"),
-        }}
-      />
+      <UnsavedChangesGuard when onLeave={() => send({ type: "CANCEL" })} words={leaveWords} />
     </>
   );
 }

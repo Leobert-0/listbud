@@ -22,6 +22,7 @@ export const receipts = {
     uploading: "Waiting to upload",
     downloading: "Downloading",
   },
+  form: { label: "Photo of the receipt", bill: "Photo of the paper bill", payment: "Proof of payment" },
   capture: {
     title: "Add a receipt",
     take: "Take photo",

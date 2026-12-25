@@ -1,10 +1,11 @@
 import { type PhotoProblem, photoProblem, type RotateDeg } from "@listbud/receipts";
-import { Button, PHOTO_ZOOM, PhotoControl, PhotoViewer } from "@listbud/ui";
-import { FileText, Image, RotateCcw, RotateCw, TriangleAlert, ZoomIn, ZoomOut } from "lucide-react";
+import { Button, PhotoControl, PhotoViewer } from "@listbud/ui";
+import { FileText, Image, RotateCcw, RotateCw, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PhotoShell } from "@/layout/PhotoShell";
 import { type CaptureDraft, useCapture } from "@/providers/CaptureProvider";
+import { ZoomControl } from "@/screens/receipts/ZoomControl";
 
 const nextTurn = { 0: 90, 90: 180, 180: 270, 270: 0 } as const;
 
@@ -25,7 +26,6 @@ export function ReviewPhoto({ draft, onClose, onUse }: Props) {
   const problem = useProblem(draft.blob);
   const isPdf = draft.blob.type === "application/pdf";
   const isBusy = state === "saving" || state === "picking";
-  const isZoomed = zoom > 1;
   const hint = error ? t(error.messageKey) : problem;
 
   return (
@@ -58,11 +58,7 @@ export function ReviewPhoto({ draft, onClose, onUse }: Props) {
         <>
           {isPdf ? null : (
             <>
-              <PhotoControl
-                icon={isZoomed ? ZoomOut : ZoomIn}
-                label={isZoomed ? t("review.zoomOut") : t("review.zoomIn")}
-                onPress={() => setZoom(isZoomed ? 1 : PHOTO_ZOOM)}
-              />
+              <ZoomControl zoom={zoom} onZoomChange={setZoom} />
               <PhotoControl
                 icon={RotateCw}
                 label={t("review.rotate")}

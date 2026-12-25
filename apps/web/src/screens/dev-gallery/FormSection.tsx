@@ -16,6 +16,7 @@ import {
   MethodPicker,
   MoreDetails,
   PhotoField,
+  PhotoThumb,
   ReminderPicker,
   RepeatPicker,
 } from "@listbud/ui";
@@ -86,20 +87,26 @@ export function FormSection() {
       <MethodPicker label="Payment method" value={method} onChange={setMethod} />
       <PhotoField
         label="Photos"
-        photos={photos}
+        count={photos.length}
         max={MAX_RECEIPTS_PER_RECORD}
         onAdd={() => setPhotos((all) => [...all, samplePhoto(Date.now())])}
-        onOpen={() => undefined}
-        onRemove={(id) => setPhotos((all) => all.filter((photo) => photo.id !== id))}
-      />
-      <PhotoField
-        label="Photos, none yet"
-        photos={[]}
-        max={MAX_RECEIPTS_PER_RECORD}
-        onAdd={() => undefined}
-        onOpen={() => undefined}
-        onRemove={() => undefined}
-      />
+      >
+        {photos.map(({ id, url }, index) => (
+          <PhotoThumb
+            key={id}
+            number={index + 1}
+            url={url}
+            onOpen={() => undefined}
+            onRemove={() => setPhotos((all) => all.filter((photo) => photo.id !== id))}
+          />
+        ))}
+      </PhotoField>
+      <PhotoField label="A PDF, a missing photo and one that loads, only to look at" count={3} max={5}>
+        <PhotoThumb number={1} url={undefined} isPdf onOpen={() => undefined} />
+        <PhotoThumb number={2} url={null} onOpen={() => undefined} />
+        <PhotoThumb number={3} url={undefined} onOpen={() => undefined} />
+      </PhotoField>
+      <PhotoField label="Photos, none yet" count={0} max={MAX_RECEIPTS_PER_RECORD} onAdd={() => undefined} />
       <MoreDetails open={detailsOpen} onOpenChange={setDetailsOpen}>
         <Field label="Note" optional helper="Only your household sees this.">
           {(control) => <Input {...control} />}

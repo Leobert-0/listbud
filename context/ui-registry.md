@@ -112,7 +112,9 @@ Status `built`, in the gallery sections Money and dates, Badges, List, Category 
 | MethodPicker | `label`, `value`, `onChange` | |
 | RepeatPicker | `label`, `value`, `onChange`, `nextDates` | The form gets the dates from `dueDatesUntil()` |
 | ReminderPicker | `label`, `value`, `onChange` | Days before: 3, 1, 0 |
-| PhotoField | `label`, `photos`, `max`, `onAdd`, `onOpen`, `onRemove` | `max` is `MAX_RECEIPTS_PER_RECORD` |
+| PhotoField | `label`, `hideLabel`, `count`, `max`, `onAdd` (left out: only to look at), `PhotoThumb`s as children | `max` is `MAX_RECEIPTS_PER_RECORD` |
+| PhotoThumb | `number`, `url` (undefined: loading, null: not on this device), `isPdf`, `onOpen`, `onRemove` (optional). A `<li>` | In a form use `FormPhotos`, which has it all |
+| FullScreenContent | `title` (read aloud only). Inside `Dialog`: a whole screen on top of another | For a photo over a form |
 | FileDrop | `label`, `action`, `accept`, `onFile` | Wide screens only. The whole area is the label of a file input, so the keyboard works too |
 | MoreDetails | `open`, `onOpenChange` | The form keeps `open` in preferences |
 
@@ -225,6 +227,12 @@ Status `built`, in the gallery section Motion. Sheets are under Drawer; press fe
 | PhotoViewer | `src`, `alt`, `rotateDeg`, `zoom`, `onZoomChange`, `onError`. Pinch and double tap zoom, a finger or the arrow keys move it. The screen has the Zoom button and uses `PHOTO_ZOOM` | M-13, M-15 |
 | PhotoControl | One labelled 48 px button on navy: `icon`, `label`, `onPress`, `disabled`. `PhotoShell` puts them in a row | M-13, M-15 |
 | LinkSheet | `apps/web/src/screens/capture/LinkSheet.tsx`. New expense, a bill, a payment, save for later. `onChoose` gets the destination. `isSaved` leaves out "Save for later" | M-13, M-15 |
+| CaptureSheet | `apps/web/src/screens/capture/CaptureSheet.tsx`. "Take photo" and "Choose photo": a sheet, and from 1024 px a dialog with a `FileDrop` | M-12 and every form |
+| CaptureLayer | `apps/web/src/screens/capture/CaptureLayer.tsx`. M-12 and M-13 on top of another screen. `linkedTo`, `onSaved`, `onClose`. Send `START` before showing it | M-06, M-07, M-08, M-10 |
+| FormPhotos, useFormPhotos | `apps/web/src/screens/receipts/FormPhotos.tsx`, `apps/web/src/lib/useFormPhotos.ts`. "Add a photo" of a form. Save its `changes` with `useApplyPhotos()` | M-06, M-08, M-10 |
+| BillReceipts | `apps/web/src/screens/bills/BillReceipts.tsx`. The photos of one due date and its payments | M-07 |
+| ReceiptThumb, ReceiptLook | `apps/web/src/screens/receipts/`. A `PhotoThumb` from the device, and a photo of a form at full size on top of it | Forms, M-07 |
+| ReceiptImage, ZoomControl | `apps/web/src/screens/receipts/`. The photo on navy, or what there is in place of it, and its Zoom button | M-13, M-15, `ReceiptLook` |
 | LinkedRecord | `apps/web/src/screens/receipts/LinkedRecord.tsx`. The record of a receipt as one row on navy. A tap opens it | M-15 |
 | ReceiptPhoto | `apps/web/src/screens/receipts/ReceiptPhoto.tsx`. A receipt at full width. With `onOpen` a tap opens the viewer | M-10, M-11 |
 
