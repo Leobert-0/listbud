@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 0 (Workspace foundation), in progress
-**Last completed:** Item 02 Tooling (2026-12-25)
+**Last completed:** Item 03 Web app shell (2026-12-25)
 **In progress:** None
-**Next:** Item 03 Web app shell (browser)
+**Next:** Item 04 Capacitor Android shell and device check screen
 **Blocked:** None. Open questions 1 to 3 should be answered before item 04.
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -37,8 +37,8 @@ Fill this in as items install packages. The planning references are in `library-
 | node | 24.11.1 | 24 or newer |
 | bun | 1.4.5 | Item 01 |
 | turbo, @biomejs/biome, typescript, vitest | 2.11.17, 2.6.12, 7.1.2, 5.1.2 | Items 01 and 02 |
-| react, react-dom, vite, tailwindcss, vite-plugin-pwa | _pending_ | Item 03 |
-| @tanstack/react-router, @tanstack/react-query | _pending_ | Item 03 |
+| react, react-dom, vite, tailwindcss, vite-plugin-pwa | 19.3.1, 19.3.1, 8.4.6, 4.3.5, 2.0.0 | Item 03 |
+| @tanstack/react-router, @tanstack/react-query | 1.172.1, 5.108.9 | Item 03 |
 | @capacitor/* | _pending_ | Item 04 |
 | Fontsource packages | _pending_ | Item 05 |
 | zod, ulid | _pending_ | Item 06 |
@@ -60,7 +60,7 @@ Fill this in as items install packages. The planning references are in `library-
 
 - [x] 01 Monorepo scaffold (2026-12-25, feat/01-monorepo-scaffold)
 - [x] 02 Tooling (2026-12-25, feat/02-tooling)
-- [ ] 03 Web app shell (browser)
+- [x] 03 Web app shell (browser) (2026-12-25, feat/03-web-shell)
 - [ ] 04 Capacitor Android shell and device check screen
 - [ ] 05 Tokens, fonts and base styles
 - [ ] 06 Domain schemas and sample data
@@ -283,3 +283,6 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: The repository has no remote yet, so each item is a branch merged into `dev` locally instead of a pull request. `tooling/typescript/base.json` was written in item 01, because the empty packages cannot be typechecked without it.
 - 2026-12-25: `check:deps` also fails on packages that are used but missing from a `package.json` (the hoisted layout hides them), on `@capacitor/*`, `@supabase/supabase-js` and `recharts` outside their folders, and on relative imports that leave a package. A package gets its `test` script together with its first test.
 - 2026-12-25: Impeccable 4.13.20 is installed for this project with its Claude Code hook. It checks UI files after each edit and once at the end of a session.
+- 2026-12-25: `tokens.css` was added in item 03, copied from `ui-tokens.md`, because the first page needs the canvas colour. The other style files follow in item 05.
+- 2026-12-25: The web manifest has no `icons` yet, since the files do not exist. Put back the `icons` block from `library-docs.md` in item 11.
+- 2026-12-25: Without `VITE_` variables the app uses sample data, with mock devices in development and `auto` in a build. A misspelled mode stops the app at start.

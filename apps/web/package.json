@@ -3,7 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "dev": "vite",
+    "build": "vite build",
+    "build:android": "vite build --mode android",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
+    "test": "vitest run"
   },
   "dependencies": {
     "@homeledger/agent": "workspace:*",
@@ -15,9 +20,23 @@
     "@homeledger/mocks": "workspace:*",
     "@homeledger/receipts": "workspace:*",
     "@homeledger/sync": "workspace:*",
-    "@homeledger/ui": "workspace:*"
+    "@homeledger/ui": "workspace:*",
+    "@tanstack/react-query": "5.108.9",
+    "@tanstack/react-router": "1.172.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@homeledger/tsconfig": "workspace:*"
+    "@homeledger/tsconfig": "workspace:*",
+    "@tailwindcss/vite": "4.3.5",
+    "@tanstack/router-plugin": "1.170.3",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "tailwindcss": "4.3.5",
+    "vite": "8.4.6",
+    "vite-plugin-pwa": "2.0.0",
+    "@homeledger/vitest-config": "workspace:*"
   }
 }

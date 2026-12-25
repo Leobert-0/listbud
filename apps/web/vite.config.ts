@@ -1,0 +1,32 @@
+import { fileURLToPath, URL } from "node:url";
+import tailwindcss from "@tailwindcss/vite";
+import { tanstackRouter } from "@tanstack/router-plugin/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+import { VitePWA } from "vite-plugin-pwa";
+
+export default defineConfig(({ mode }) => ({
+  plugins: [
+    tanstackRouter({ target: "react", autoCodeSplitting: true }), // must come before react()
+    react(),
+    tailwindcss(),
+    VitePWA({
+      disable: mode === "android", // the APK already contains every file
+      registerType: "prompt",
+      manifest: {
+        name: "HomeLedger",
+        short_name: "HomeLedger",
+        display: "standalone",
+        theme_color: "#1c273a",
+        background_color: "#f4f6f9",
+      },
+      workbox: {
+        globPatterns: ["**/*.{js,css,html,woff2,png,svg}"],
+        navigateFallback: "/index.html",
+      },
+    }),
+  ],
+  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
+  server: { port: 5173, strictPort: true },
+  build: { target: "es2022" },
+}));
