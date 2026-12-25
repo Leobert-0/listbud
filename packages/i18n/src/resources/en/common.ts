@@ -41,4 +41,11 @@ export const common = {
     photosFull: "This has {{count}} photos, which is the most it can keep.",
   },
   method: { cash: "Cash", gcash: "GCash", maya: "Maya", bank: "Bank transfer", card: "Card", other: "Other" },
+  leave: {
+    title: "Leave without saving?",
+    message: "What you typed on this form will be gone.",
+    keep: "Keep editing",
+    leave: "Leave",
+  },
+  notBuilt: "This screen is not built yet.",
 } as const;

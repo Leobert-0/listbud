@@ -9,15 +9,50 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as TabsRouteImport } from './routes/_tabs'
+import { Route as AskRouteImport } from './routes/ask'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as TabsIndexRouteImport } from './routes/_tabs/index'
+import { Route as BillsNewRouteImport } from './routes/bills/new'
+import { Route as CaptureIndexRouteImport } from './routes/capture/index'
 import { Route as DevDeviceRouteImport } from './routes/dev/device'
 import { Route as DevGalleryRouteImport } from './routes/dev/gallery'
 import { Route as DevLanguageRouteImport } from './routes/dev/language'
 import { Route as DevTokensRouteImport } from './routes/dev/tokens'
+import { Route as ExpensesNewRouteImport } from './routes/expenses/new'
+import { Route as TabsBillsIndexRouteImport } from './routes/_tabs/bills.index'
+import { Route as TabsExpensesIndexRouteImport } from './routes/_tabs/expenses.index'
+import { Route as TabsReceiptsIndexRouteImport } from './routes/_tabs/receipts.index'
+import { Route as TabsReportsIndexRouteImport } from './routes/_tabs/reports.index'
+import { Route as DevShellKindRouteImport } from './routes/dev/shell.$kind'
 
-const IndexRoute = IndexRouteImport.update({
+const TabsRoute = TabsRouteImport.update({
+  id: '/_tabs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AskRoute = AskRouteImport.update({
+  id: '/ask',
+  path: '/ask',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TabsIndexRoute = TabsIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => TabsRoute,
+} as any)
+const BillsNewRoute = BillsNewRouteImport.update({
+  id: '/bills/new',
+  path: '/bills/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CaptureIndexRoute = CaptureIndexRouteImport.update({
+  id: '/capture/',
+  path: '/capture/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevDeviceRoute = DevDeviceRouteImport.update({
@@ -40,59 +75,201 @@ const DevTokensRoute = DevTokensRouteImport.update({
   path: '/dev/tokens',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExpensesNewRoute = ExpensesNewRouteImport.update({
+  id: '/expenses/new',
+  path: '/expenses/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TabsBillsIndexRoute = TabsBillsIndexRouteImport.update({
+  id: '/bills/',
+  path: '/bills/',
+  getParentRoute: () => TabsRoute,
+} as any)
+const TabsExpensesIndexRoute = TabsExpensesIndexRouteImport.update({
+  id: '/expenses/',
+  path: '/expenses/',
+  getParentRoute: () => TabsRoute,
+} as any)
+const TabsReceiptsIndexRoute = TabsReceiptsIndexRouteImport.update({
+  id: '/receipts/',
+  path: '/receipts/',
+  getParentRoute: () => TabsRoute,
+} as any)
+const TabsReportsIndexRoute = TabsReportsIndexRouteImport.update({
+  id: '/reports/',
+  path: '/reports/',
+  getParentRoute: () => TabsRoute,
+} as any)
+const DevShellKindRoute = DevShellKindRouteImport.update({
+  id: '/dev/shell/$kind',
+  path: '/dev/shell/$kind',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof TabsIndexRoute
+  '/ask': typeof AskRoute
+  '/settings': typeof SettingsRoute
+  '/bills/new': typeof BillsNewRoute
   '/dev/device': typeof DevDeviceRoute
   '/dev/gallery': typeof DevGalleryRoute
   '/dev/language': typeof DevLanguageRoute
   '/dev/tokens': typeof DevTokensRoute
+  '/expenses/new': typeof ExpensesNewRoute
+  '/capture/': typeof CaptureIndexRoute
+  '/dev/shell/$kind': typeof DevShellKindRoute
+  '/bills/': typeof TabsBillsIndexRoute
+  '/expenses/': typeof TabsExpensesIndexRoute
+  '/receipts/': typeof TabsReceiptsIndexRoute
+  '/reports/': typeof TabsReportsIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/ask': typeof AskRoute
+  '/settings': typeof SettingsRoute
+  '/bills/new': typeof BillsNewRoute
   '/dev/device': typeof DevDeviceRoute
   '/dev/gallery': typeof DevGalleryRoute
   '/dev/language': typeof DevLanguageRoute
   '/dev/tokens': typeof DevTokensRoute
+  '/expenses/new': typeof ExpensesNewRoute
+  '/': typeof TabsIndexRoute
+  '/capture': typeof CaptureIndexRoute
+  '/dev/shell/$kind': typeof DevShellKindRoute
+  '/bills': typeof TabsBillsIndexRoute
+  '/expenses': typeof TabsExpensesIndexRoute
+  '/receipts': typeof TabsReceiptsIndexRoute
+  '/reports': typeof TabsReportsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_tabs': typeof TabsRouteWithChildren
+  '/ask': typeof AskRoute
+  '/settings': typeof SettingsRoute
+  '/bills/new': typeof BillsNewRoute
   '/dev/device': typeof DevDeviceRoute
   '/dev/gallery': typeof DevGalleryRoute
   '/dev/language': typeof DevLanguageRoute
   '/dev/tokens': typeof DevTokensRoute
+  '/expenses/new': typeof ExpensesNewRoute
+  '/_tabs/': typeof TabsIndexRoute
+  '/capture/': typeof CaptureIndexRoute
+  '/dev/shell/$kind': typeof DevShellKindRoute
+  '/_tabs/bills/': typeof TabsBillsIndexRoute
+  '/_tabs/expenses/': typeof TabsExpensesIndexRoute
+  '/_tabs/receipts/': typeof TabsReceiptsIndexRoute
+  '/_tabs/reports/': typeof TabsReportsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/dev/device' | '/dev/gallery' | '/dev/language' | '/dev/tokens'
-  fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dev/device' | '/dev/gallery' | '/dev/language' | '/dev/tokens'
-  id:
-    | '__root__'
     | '/'
+    | '/ask'
+    | '/settings'
+    | '/bills/new'
     | '/dev/device'
     | '/dev/gallery'
     | '/dev/language'
     | '/dev/tokens'
+    | '/expenses/new'
+    | '/capture/'
+    | '/dev/shell/$kind'
+    | '/bills/'
+    | '/expenses/'
+    | '/receipts/'
+    | '/reports/'
+  fileRoutesByTo: FileRoutesByTo
+  to:
+    | '/ask'
+    | '/settings'
+    | '/bills/new'
+    | '/dev/device'
+    | '/dev/gallery'
+    | '/dev/language'
+    | '/dev/tokens'
+    | '/expenses/new'
+    | '/'
+    | '/capture'
+    | '/dev/shell/$kind'
+    | '/bills'
+    | '/expenses'
+    | '/receipts'
+    | '/reports'
+  id:
+    | '__root__'
+    | '/_tabs'
+    | '/ask'
+    | '/settings'
+    | '/bills/new'
+    | '/dev/device'
+    | '/dev/gallery'
+    | '/dev/language'
+    | '/dev/tokens'
+    | '/expenses/new'
+    | '/_tabs/'
+    | '/capture/'
+    | '/dev/shell/$kind'
+    | '/_tabs/bills/'
+    | '/_tabs/expenses/'
+    | '/_tabs/receipts/'
+    | '/_tabs/reports/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  TabsRoute: typeof TabsRouteWithChildren
+  AskRoute: typeof AskRoute
+  SettingsRoute: typeof SettingsRoute
+  BillsNewRoute: typeof BillsNewRoute
   DevDeviceRoute: typeof DevDeviceRoute
   DevGalleryRoute: typeof DevGalleryRoute
   DevLanguageRoute: typeof DevLanguageRoute
   DevTokensRoute: typeof DevTokensRoute
+  ExpensesNewRoute: typeof ExpensesNewRoute
+  CaptureIndexRoute: typeof CaptureIndexRoute
+  DevShellKindRoute: typeof DevShellKindRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_tabs': {
+      id: '/_tabs'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof TabsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ask': {
+      id: '/ask'
+      path: '/ask'
+      fullPath: '/ask'
+      preLoaderRoute: typeof AskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_tabs/': {
+      id: '/_tabs/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof TabsIndexRouteImport
+      parentRoute: typeof TabsRoute
+    }
+    '/bills/new': {
+      id: '/bills/new'
+      path: '/bills/new'
+      fullPath: '/bills/new'
+      preLoaderRoute: typeof BillsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/capture/': {
+      id: '/capture/'
+      path: '/capture'
+      fullPath: '/capture/'
+      preLoaderRoute: typeof CaptureIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dev/device': {
@@ -123,15 +300,81 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DevTokensRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/expenses/new': {
+      id: '/expenses/new'
+      path: '/expenses/new'
+      fullPath: '/expenses/new'
+      preLoaderRoute: typeof ExpensesNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_tabs/bills/': {
+      id: '/_tabs/bills/'
+      path: '/bills'
+      fullPath: '/bills/'
+      preLoaderRoute: typeof TabsBillsIndexRouteImport
+      parentRoute: typeof TabsRoute
+    }
+    '/_tabs/expenses/': {
+      id: '/_tabs/expenses/'
+      path: '/expenses'
+      fullPath: '/expenses/'
+      preLoaderRoute: typeof TabsExpensesIndexRouteImport
+      parentRoute: typeof TabsRoute
+    }
+    '/_tabs/receipts/': {
+      id: '/_tabs/receipts/'
+      path: '/receipts'
+      fullPath: '/receipts/'
+      preLoaderRoute: typeof TabsReceiptsIndexRouteImport
+      parentRoute: typeof TabsRoute
+    }
+    '/_tabs/reports/': {
+      id: '/_tabs/reports/'
+      path: '/reports'
+      fullPath: '/reports/'
+      preLoaderRoute: typeof TabsReportsIndexRouteImport
+      parentRoute: typeof TabsRoute
+    }
+    '/dev/shell/$kind': {
+      id: '/dev/shell/$kind'
+      path: '/dev/shell/$kind'
+      fullPath: '/dev/shell/$kind'
+      preLoaderRoute: typeof DevShellKindRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface TabsRouteChildren {
+  TabsIndexRoute: typeof TabsIndexRoute
+  TabsBillsIndexRoute: typeof TabsBillsIndexRoute
+  TabsExpensesIndexRoute: typeof TabsExpensesIndexRoute
+  TabsReceiptsIndexRoute: typeof TabsReceiptsIndexRoute
+  TabsReportsIndexRoute: typeof TabsReportsIndexRoute
+}
+
+const TabsRouteChildren: TabsRouteChildren = {
+  TabsIndexRoute: TabsIndexRoute,
+  TabsBillsIndexRoute: TabsBillsIndexRoute,
+  TabsExpensesIndexRoute: TabsExpensesIndexRoute,
+  TabsReceiptsIndexRoute: TabsReceiptsIndexRoute,
+  TabsReportsIndexRoute: TabsReportsIndexRoute,
+}
+
+const TabsRouteWithChildren = TabsRoute._addFileChildren(TabsRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  TabsRoute: TabsRouteWithChildren,
+  AskRoute: AskRoute,
+  SettingsRoute: SettingsRoute,
+  BillsNewRoute: BillsNewRoute,
   DevDeviceRoute: DevDeviceRoute,
   DevGalleryRoute: DevGalleryRoute,
   DevLanguageRoute: DevLanguageRoute,
   DevTokensRoute: DevTokensRoute,
+  ExpensesNewRoute: ExpensesNewRoute,
+  CaptureIndexRoute: CaptureIndexRoute,
+  DevShellKindRoute: DevShellKindRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

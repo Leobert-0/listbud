@@ -18,7 +18,7 @@ export const buttonVariants = cva("[&_svg]:shrink-0", {
       slate: "hl-button-slate",
       "slate-on-dark": "hl-button-slate-on-dark",
       danger: "hl-button-danger",
-      link: "inline-flex min-h-12 items-center gap-2 text-button text-ink-muted underline-offset-4 hover:underline active:text-ink disabled:pointer-events-none disabled:opacity-40",
+      link: "inline-flex min-h-12 min-w-12 items-center gap-2 text-button text-ink-muted underline-offset-4 hover:underline active:text-ink disabled:pointer-events-none disabled:opacity-40",
       icon: `${iconButton} text-ink hover:bg-hairline`,
       "icon-on-dark": `${iconButton} text-on-dark hover:bg-slate`,
     },

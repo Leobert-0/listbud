@@ -25,4 +25,7 @@ export const bills = {
     noMatch: "No bills match this filter.",
     noPayments: "Payments for this bill will show here.",
   },
+  overdueCount_one: "{{count}} overdue",
+  overdueCount_other: "{{count}} overdue",
+  form: { titleNew: "Add a bill" },
 } as const;

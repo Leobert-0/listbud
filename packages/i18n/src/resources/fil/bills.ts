@@ -25,4 +25,7 @@ export const bills = {
     noMatch: "Walang bill na tugma sa filter na ito.",
     noPayments: "Dito lalabas ang mga bayad para sa bill na ito.",
   },
+  overdueCount_one: "{{count}} lagpas na",
+  overdueCount_other: "{{count}} lagpas na",
+  form: { titleNew: "Magdagdag ng bill" },
 } as const;

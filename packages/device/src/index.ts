@@ -8,3 +8,4 @@ export { createMockNotifications, type MockNotifications } from "./notifications
 export type { NotificationAdapter, PlannedReminder } from "./notifications/types";
 export { detectRuntime, type Runtime } from "./runtime";
 export type { Unsubscribe } from "./subscription";
+export { createMockSystem, type MockSystem, type SystemAdapter } from "./system/adapters";
