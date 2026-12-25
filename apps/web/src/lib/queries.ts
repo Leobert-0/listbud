@@ -2,6 +2,7 @@ import type { Category, ExpenseFilter, Repositories } from "@listbud/data";
 import type { AppError, CategoryKind, HouseholdInput, LocalDate, Member, Result } from "@listbud/domain";
 import {
   billSummaries,
+  budgetUse,
   builtInCategories,
   type CategoryDefinition,
   categoryIconNames,
@@ -102,13 +103,12 @@ export function useCreateHousehold() {
 }
 
 /** The built-in categories, and the household's own. Hidden ones are included, because old records still use them. */
-export function useCategories() {
-  const repositories = useRepositories();
-  return useQuery({
+export const categoriesQuery = (repositories: Repositories) =>
+  queryOptions({
     queryKey: queryKeys.categories.all,
     queryFn: async () => unwrap(await repositories.categories.list()),
   });
-}
+export const useCategories = () => useQuery(categoriesQuery(useRepositories()));
 
 const definitionOf = (id: string): CategoryDefinition | undefined =>
   builtInCategories.find((category) => category.id === id);
@@ -164,11 +164,13 @@ export function useHome(today: LocalDate) {
     queryFn: async () => {
       const months = monthsUpTo(today, MONTHS_ON_HOME);
       const from = firstDayOf(months[0] ?? monthOf(today));
-      const [billList, periodList, paymentList, expenseList] = await Promise.all([
+      const [billList, periodList, paymentList, expenseList, categoryList, budgetList] = await Promise.all([
         repositories.bills.list(),
         repositories.billPeriods.listByDueDate(),
         repositories.payments.list(),
         repositories.expenses.list({ from, to: today }),
+        repositories.categories.list(),
+        repositories.budgets.list(),
       ]);
       const bills = unwrap(billList);
       const payments = unwrap(paymentList);
@@ -184,6 +186,11 @@ export function useHome(today: LocalDate) {
         ),
         months: monthTotals(entries, months),
         sameDaysLastMonth: sameDaysLastMonth(entries, today),
+        /** Only those that are nearly used up, or passed. */
+        budgets: budgetUse(unwrap(budgetList), entries, {
+          month: monthOf(today),
+          categoryIds: new Set(unwrap(categoryList).map(({ id }) => id)),
+        }).filter(({ state }) => state !== "normal"),
         latestExpenses: expenses.slice(0, LATEST_EXPENSES),
       };
     },

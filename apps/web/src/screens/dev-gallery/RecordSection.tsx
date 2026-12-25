@@ -2,6 +2,7 @@ import { addDays, type Centavos } from "@listbud/domain";
 import {
   AskField,
   BillRow,
+  BudgetBar,
   Card,
   CategoryBars,
   DayGroup,
@@ -145,6 +146,29 @@ export function RecordSection() {
           smaller={{ amount: 95_00, share: 0.006 }}
           onSelect={noop}
         />
+      </Section>
+      <Section title="Budget bars">
+        <ListCard label="Budget bars">
+          <BudgetBar name="All spending" spent={18_420_00} limit={30_000_00} left={11_580_00} over={0} state="normal" />
+          <BudgetBar
+            name="Groceries"
+            spent={5_360_00}
+            limit={6_000_00}
+            left={640_00}
+            over={0}
+            state="near"
+            onPress={noop}
+          />
+          <BudgetBar
+            name="Home supplies and repairs"
+            spent={1_320_00}
+            limit={1_000_00}
+            left={0}
+            over={320_00}
+            state="over"
+            onPress={noop}
+          />
+        </ListCard>
       </Section>
       <Section title="Trend chart">
         <Card>

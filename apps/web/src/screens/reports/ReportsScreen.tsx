@@ -1,5 +1,5 @@
 import type { Month } from "@listbud/domain";
-import { firstDayOf, monthOf, monthReport, reportMonths } from "@listbud/ledger";
+import { budgetUse, firstDayOf, monthOf, monthReport, reportMonths } from "@listbud/ledger";
 import { Button, CategoryBars, EmptyState, ErrorNote, MonthPicker, MonthWordmark, SectionHeading } from "@listbud/ui";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -7,12 +7,13 @@ import { useCategoryLookup, useCurrentMember } from "@/lib/queries";
 import { useSpending } from "@/lib/reportQueries";
 import { useMonthTitle } from "@/lib/useMonthTitle";
 import { useToday } from "@/lib/useToday";
+import { BudgetList } from "@/screens/budgets/BudgetList";
 import { ReportsSkeleton } from "./ReportsSkeleton";
 import { SpendingSection } from "./SpendingSection";
 
 /** M-16 */
 export function ReportsScreen() {
-  const { t } = useTranslation(["reports", "errors"]);
+  const { t } = useTranslation(["reports", "errors", "budgets"]);
   const today = useToday();
   const titleOf = useMonthTitle(today);
   const { month: wanted } = useSearch({ from: "/_tabs/reports/" });
@@ -25,7 +26,7 @@ export function ReportsScreen() {
     return <ErrorNote message={t(spending.error.messageKey)} onRetry={() => void spending.refetch()} />;
   if (spending.isPending || !member) return <ReportsSkeleton />;
 
-  const { entries, categoryIds } = spending.data;
+  const { entries, categoryIds, budgets } = spending.data;
   if (entries.length === 0) {
     return (
       <EmptyState
@@ -45,6 +46,8 @@ export function ReportsScreen() {
   const months = reportMonths(entries, today);
   const month = wanted && months.includes(wanted) ? wanted : currentMonth;
   const { byCategory, ...facts } = monthReport(entries, { month, today, categoryIds });
+  const uses = budgetUse(budgets, entries, { month, categoryIds });
+  const inMonth = month === currentMonth ? {} : { month };
   const open = (next: Month) =>
     // Like a filter: back leaves the tab, and the page stays where it is.
     void navigate({ search: next === currentMonth ? {} : { month: next }, replace: true, resetScroll: false });
@@ -68,7 +71,7 @@ export function ReportsScreen() {
               void navigate({
                 to: "/reports/$categoryId",
                 params: { categoryId },
-                search: month === currentMonth ? {} : { month },
+                search: inMonth,
               })
             }
           />
@@ -76,6 +79,26 @@ export function ReportsScreen() {
       ) : (
         <EmptyState message={t("empty.month", { month: titleOf(month) })} />
       )}
+      {uses.length > 0 ? (
+        <section className="grid gap-3">
+          <SectionHeading title={t("budgets:title")} />
+          <BudgetList uses={uses} onPress={() => void navigate({ to: "/budgets", search: inMonth })} />
+        </section>
+      ) : member.role === "owner" ? (
+        <section className="grid gap-3">
+          <SectionHeading title={t("budgets:title")} />
+          <EmptyState
+            message={t("budgets:empty.none")}
+            action={
+              <Button variant="slate" asChild>
+                <Link to="/budgets" search={inMonth}>
+                  {t("budgets:empty.action")}
+                </Link>
+              </Button>
+            }
+          />
+        </section>
+      ) : null}
       <MonthWordmark month={firstDayOf(month)} />
     </>
   );

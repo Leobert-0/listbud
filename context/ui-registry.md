@@ -132,11 +132,14 @@ Status `built`.
 | DayGroup | `packages/ui/src/components/day-group/DayGroup.tsx` | `date`, `today`, `total`. One day inside a GroupedList: Today, Yesterday, then "Wed, Dec 23" |
 | StepChart | `packages/ui/src/components/charts/StepChart.tsx` | `months` (oldest first), `currentMonth`, `onSelect`. An amount of 0 says "No records" |
 | CategoryBars | `packages/ui/src/components/charts/CategoryBars.tsx` | `label`, `rows` (largest first: `id`, `category`, `amount`, `share`), `smaller`, `onSelect`. A whole track is everything that was spent |
+| BudgetBar | `packages/ui/src/components/charts/BudgetBar.tsx` | `name`, `spent`, `limit`, `left`, `over`, `state`: `normal`, `near` (from 80 percent), `over`; `onPress`. The words say what is left or over |
 | Track | `packages/ui/src/components/charts/Track.tsx` | `share` from 0 to 1, `fill`: `navy`, `slate`, `danger`. The bar of `CategoryBars` and `BudgetBar` |
 | MonthPicker | `packages/ui/src/components/month-picker/MonthPicker.tsx` | `month`, `months` (latest first), `titleOf`, `onChange`. Arrows, and a sheet with every month |
 | OptionList | `packages/ui/src/components/option-sheet/OptionList.tsx` | `title`, `options`, `value`, `onChoose`. The sheet of `OptionSheet` and `MonthPicker` |
 | CategoryUsage | `apps/web/src/screens/reports/CategoryUsage.tsx` | `usage`, `unit`. What was used and the price of one unit. Hidden without a usage |
 | CategoryRecords | `apps/web/src/screens/reports/CategoryRecords.tsx` | `entries`, `records`. The payments and expenses of a total. A tap opens one |
+| BudgetList | `apps/web/src/screens/budgets/BudgetList.tsx` | `uses`, `onPress`. The bars of a month, on Home, in Reports and in Budgets |
+| BudgetSheet | `apps/web/src/screens/budgets/BudgetSheet.tsx` | `title`, `amount`, `month`, `onSave`, `onRemove`. The limit of one budget |
 | SpendingSection | `apps/web/src/screens/reports/SpendingSection.tsx` | The fact as a title, the comparison and the `StepChart`. Home and Reports |
 | TrendChart | `packages/ui/src/components/charts/TrendChart.tsx` | `label`, `points` (oldest first: `id`, `label`, `value`), `unit` (`peso`, `kWh`, `m³`). Recharts loads with the first chart. The numbers are also a table for screen readers |
 | AskField | `packages/ui/src/components/ask-field/AskField.tsx` | `example`, `onPress`. It is a button |
@@ -248,7 +251,6 @@ Status `built`, in the gallery section Motion. Sheets are under Drawer; press fe
 | Component | Props | Used by |
 |---|---|---|
 | TrendChart, second line | `compare?`, dashed | M-17 |
-| BudgetBar | `category`, `spent`, `limit`; states: normal, 80 percent or more, over | M-04, M-16, M-18 |
 
 StepChart rounds column heights for the look. The exact amount is always written under the column.
 

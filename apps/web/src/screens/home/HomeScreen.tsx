@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import { useCategoryLookup, useCurrentMember, useHome } from "@/lib/queries";
 import { useToday } from "@/lib/useToday";
 import { BillSummaryRow } from "@/screens/bills/BillSummaryRow";
+import { BudgetList } from "@/screens/budgets/BudgetList";
 import { SpendingSection } from "@/screens/reports/SpendingSection";
 import { HomeSkeleton } from "./HomeSkeleton";
 import { NextDue } from "./NextDue";
@@ -24,7 +25,7 @@ const BILLS_SHOWN = 4;
 
 /** M-04 */
 export function HomeScreen() {
-  const { t } = useTranslation(["home", "errors", "expenses", "ask"]);
+  const { t } = useTranslation(["home", "errors", "expenses", "ask", "budgets"]);
   const today = useToday();
   const navigate = useNavigate();
   const home = useHome(today);
@@ -36,7 +37,7 @@ export function HomeScreen() {
   if (home.isPending || !member) return <HomeSkeleton />;
   const canEdit = member.role !== "viewer";
 
-  const { hasBills, next, monthBills, months, sameDaysLastMonth, latestExpenses } = home.data;
+  const { hasBills, next, monthBills, months, sameDaysLastMonth, budgets, latestExpenses } = home.data;
   const exampleQuestion = () => {
     if (next.kind !== "bill") return t("ask:example.spent");
     if (next.summary.status === "overdue") return t("ask:example.overdue");
@@ -67,6 +68,13 @@ export function HomeScreen() {
         earlier={sameDaysLastMonth}
         onSelect={(month) => void navigate({ to: "/reports", search: month === monthOf(today) ? {} : { month } })}
       />
+
+      {budgets.length > 0 ? (
+        <section className="grid gap-3">
+          <SectionHeading title={t("budgets:title")} />
+          <BudgetList uses={budgets} onPress={() => void navigate({ to: "/budgets" })} />
+        </section>
+      ) : null}
 
       {latestExpenses.length > 0 ? (
         <section className="grid gap-3">
