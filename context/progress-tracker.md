@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 2 (Core screens), in progress
-**Last completed:** Item 15 Home (2026-12-25)
+**Last completed:** Item 16 Bills (2026-12-25)
 **In progress:** None
-**Next:** Item 16 Bills
+**Next:** Item 17 Add or edit bill
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -80,7 +80,7 @@ Fill this in as items install packages. The planning references are in `library-
 
 - [x] 14 Welcome, sign-in and household setup (M-01 to M-03) (2026-12-25, feat/14-welcome)
 - [x] 15 Home (M-04) (2026-12-25, feat/15-home)
-- [ ] 16 Bills (M-05)
+- [x] 16 Bills (M-05) (2026-12-25, feat/16-bills)
 - [ ] 17 Add or edit bill (M-06)
 - [ ] 18 Bill detail and record payment (M-07, M-08)
 - [ ] 19 Expenses and expense detail (M-09, M-11)
@@ -264,6 +264,9 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | Home shows the skeleton until the household member is known | Otherwise Record payment appears a moment after the rest | screens/home |
 | 2026-12-25 | Chart labels leave out the peso sign: 18.4k | Six labels do not fit at 360 px with larger text. ui-rules.md already writes it this way | packages/domain/src/money.ts |
 | 2026-12-25 | Everyday phone checks run on an Android emulator | The owner asked not to use their own phone | Device QA Log |
+| 2026-12-25 | Bills lists earlier months with an unpaid bill first, then this month and later, then finished months, latest first | Keeps overdue bills on top when the list is grouped by month | packages/ledger/src/billList.ts |
+| 2026-12-25 | "Still to pay" adds bills due up to the end of this month, overdue ones of earlier months too, and says how many have no amount yet | A total that leaves a bill out must say so | packages/ledger/src/billList.ts |
+| 2026-12-25 | The filters of a tab are in the address, and in the session store while another tab is open | ui-rules.md: each tab remembers its filters | stores/session.ts, layout/TabBar.tsx |
 
 ---
 
@@ -297,6 +300,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 - Example questions for Ask in `architecture.md`
 - `common:optional` (opsyonal), `common:notifications` (Mga abiso)
 - `home`, `bills:paidOn`, `bills:pay`, `ask:example`, `expenses:detail` (item 15)
+- `bills:toPay`, `bills:filter` (item 16)
 - Every `empty` key (item 11)
 - The whole `welcome` namespace, `errors:email`, `errors:password`, `errors:inviteCode` (item 14)
 - `common:leave`, `common:notBuilt`, `nav:add`, `nav:openSettings`, `bills:overdueCount` (item 12)
@@ -358,3 +362,5 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: Still open on Home: `BudgetBar` comes with budgets (item 34), and a month in `StepChart` opens Reports once it has a month picker (item 32).
 - 2026-12-25: The waiting Phase 1 phone checks were done on the emulator. It uses the computer's graphics card, so its smoothness says nothing about a cheap phone. The Phase 1 checkpoint on a real phone, and the demo to the team, are still open.
 - 2026-12-25: The emulator is called `listbud` and keeps its data in `D:\Android\avd`. Start it with `emulator -avd listbud`. Close it before running browser checks on a computer with 16 GB of memory.
+- 2026-12-25: Item 16 was checked in Chrome at 360, 390, 430 and 768 px in both languages, with normal and larger text. The "No bills match" state cannot be reached with the sample household yet; test it in item 18, by paying the overdue bill.
+- 2026-12-25: A tap on an older bill opens the bill, not that month. Item 18 decides how an older period opens.

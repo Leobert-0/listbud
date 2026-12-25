@@ -1,6 +1,9 @@
 import { Check } from "lucide-react";
-import { type ReactNode, useId } from "react";
+import { type ReactNode, useEffect, useId, useRef } from "react";
 import { cn } from "../../lib/cn";
+
+/** The space beside the first and the last chip. */
+const EDGE_PX = 16;
 
 export type Choice<Value extends string> = { value: Value; label: string };
 
@@ -27,6 +30,19 @@ type Multiple<Value extends string> = {
 export function ChipGroup<Value extends string>(props: Shared<Value> & (Single<Value> | Multiple<Value>)) {
   const { label, hideLabel = false, options, layout = "wrap", describedBy, children } = props;
   const name = useId();
+  const row = useRef<HTMLDivElement>(null);
+  const chosen = props.multiple ? props.value.join() : props.value;
+
+  // A chosen filter must be readable, also when the screen opens with one that is past the edge.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs again for each choice
+  useEffect(() => {
+    const chip = layout === "scroll" ? row.current?.querySelector("input:checked")?.closest("label") : null;
+    if (!row.current || !chip) return;
+    const edge = row.current.getBoundingClientRect();
+    const { left, right } = chip.getBoundingClientRect();
+    if (right > edge.right - EDGE_PX) row.current.scrollLeft += right - edge.right + EDGE_PX;
+    else if (left < edge.left + EDGE_PX) row.current.scrollLeft += left - edge.left - EDGE_PX;
+  }, [layout, chosen]);
 
   const isOn = (value: Value) => (props.multiple ? props.value.includes(value) : props.value === value);
   const choose = (value: Value) => {
@@ -39,7 +55,7 @@ export function ChipGroup<Value extends string>(props: Shared<Value> & (Single<V
   return (
     <fieldset aria-describedby={describedBy} className="min-w-0">
       <legend className={hideLabel ? "sr-only" : "mb-2 text-caption font-medium text-ink"}>{label}</legend>
-      <div className={cn("flex gap-2", layout === "wrap" ? "flex-wrap" : "-mx-4 overflow-x-auto px-4 py-1")}>
+      <div ref={row} className={cn("flex gap-2", layout === "wrap" ? "flex-wrap" : "-mx-4 overflow-x-auto px-4 py-1")}>
         {options.map((option) => (
           <ChoiceChip
             key={option.value}

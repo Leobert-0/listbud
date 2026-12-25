@@ -1,3 +1,4 @@
+export { type BillMonth, billMonths, type StillToPay, stillToPay } from "./billList";
 export { type BillStatusInput, billStatus, DUE_SOON_DAYS } from "./billStatus";
 export { type BillSummary, billSummaries, NEXT_DUE_DAYS, type NextDue, nextDue } from "./billSummary";
 export { type CategoryDefinition, type CategoryIconName, categoryIconNames } from "./categories/contract";

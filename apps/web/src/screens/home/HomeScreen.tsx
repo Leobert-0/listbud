@@ -1,6 +1,5 @@
 import {
   AskField,
-  BillRow,
   Button,
   EmptyState,
   ErrorNote,
@@ -15,6 +14,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useCategoryLookup, useCurrentMember, useHome } from "@/lib/queries";
 import { useToday } from "@/lib/useToday";
+import { BillSummaryRow } from "@/screens/bills/BillSummaryRow";
 import { HomeSkeleton } from "./HomeSkeleton";
 import { NextDue } from "./NextDue";
 import { SpendingSection } from "./SpendingSection";
@@ -50,19 +50,8 @@ export function HomeScreen() {
         <section className="grid gap-3">
           <SectionHeading title={t("bills.title")} />
           <ListCard label={t("bills.title")}>
-            {monthBills.slice(0, BILLS_SHOWN).map(({ bill, period, paidCentavos, paidOn, status }) => (
-              <BillRow
-                key={period.id}
-                name={bill.name}
-                category={categoryOf(bill.categoryId)}
-                dueOn={period.dueOn}
-                today={today}
-                amount={period.amountCentavos}
-                paid={paidCentavos}
-                paidOn={paidOn}
-                status={status}
-                onPress={() => void navigate({ to: "/bills/$billId", params: { billId: bill.id } })}
-              />
+            {monthBills.slice(0, BILLS_SHOWN).map((summary) => (
+              <BillSummaryRow key={summary.period.id} summary={summary} categoryOf={categoryOf} today={today} />
             ))}
           </ListCard>
           <SeeAll to="/bills">{t("bills.all")}</SeeAll>
