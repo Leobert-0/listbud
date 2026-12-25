@@ -1,6 +1,7 @@
 import { cn, useReducedMotion } from "@listbud/ui";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { useSession } from "@/stores/session";
 import { type Tab, tabs } from "./tabs";
 
 type Props = { current: Tab; overdueCount: number };
@@ -8,6 +9,7 @@ type Props = { current: Tab; overdueCount: number };
 export function TabBar({ current, overdueCount }: Props) {
   const { t } = useTranslation(["nav", "bills"]);
   const reducedMotion = useReducedMotion();
+  const tabSearch = useSession((state) => state.tabSearch);
 
   return (
     <nav
@@ -23,6 +25,7 @@ export function TabBar({ current, overdueCount }: Props) {
             <Link
               key={tab.to}
               to={tab.to}
+              search={tabSearch[tab.to] ?? {}}
               // Tabs replace each other, so Android back leaves the app and does not walk through every tab.
               replace
               aria-current={isCurrent ? "page" : undefined}

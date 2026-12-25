@@ -29,5 +29,12 @@ export const bills = {
   overdueCount_other: "{{count}} overdue",
   form: { titleNew: "Add a bill" },
   paidOn: "Paid {{date}}",
+  toPay: {
+    left: "<amount/> still to pay in {{month}}",
+    nothing: "Nothing left to pay in {{month}}",
+    withoutAmount_one: "{{count}} bill has no amount yet",
+    withoutAmount_other: "{{count}} bills have no amount yet",
+  },
+  filter: { label: "Show bills by status", all: "All", clear: "Show all bills" },
   pay: { action: "Record payment" },
 } as const;

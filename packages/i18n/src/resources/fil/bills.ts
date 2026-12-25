@@ -29,5 +29,12 @@ export const bills = {
   overdueCount_other: "{{count}} lagpas na",
   form: { titleNew: "Magdagdag ng bill" },
   paidOn: "Binayaran noong {{date}}",
+  toPay: {
+    left: "<amount/> pa ang babayaran ngayong {{month}}",
+    nothing: "Wala nang babayaran ngayong {{month}}",
+    withoutAmount_one: "{{count}} bill ang wala pang halaga",
+    withoutAmount_other: "{{count}} bill ang wala pang halaga",
+  },
+  filter: { label: "Ipakita ang mga bill ayon sa katayuan", all: "Lahat", clear: "Ipakita ang lahat ng bill" },
   pay: { action: "Itala ang bayad" },
 } as const;

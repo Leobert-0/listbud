@@ -18,6 +18,7 @@ export { ExpenseRow } from "./components/expense-row/ExpenseRow";
 export { Field } from "./components/field/Field";
 export { InitialsAvatar } from "./components/initials-avatar/InitialsAvatar";
 export { LabelBadge } from "./components/label-badge/LabelBadge";
+export { GroupedList, ListGroup } from "./components/list/GroupedList";
 export { ListCard } from "./components/list/ListCard";
 export { ListRow } from "./components/list/ListRow";
 export { MethodPicker } from "./components/method-picker/MethodPicker";

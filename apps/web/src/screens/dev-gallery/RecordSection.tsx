@@ -1,5 +1,15 @@
 import { addDays, type Centavos } from "@listbud/domain";
-import { AskField, BillRow, Card, ExpenseRow, ListCard, NextDueCard, StepChart } from "@listbud/ui";
+import {
+  AskField,
+  BillRow,
+  Card,
+  ExpenseRow,
+  GroupedList,
+  ListCard,
+  ListGroup,
+  NextDueCard,
+  StepChart,
+} from "@listbud/ui";
 import { Section } from "./Section";
 
 const TODAY = "2026-12-25";
@@ -70,6 +80,30 @@ export function RecordSection() {
           />
           <ExpenseRow merchant="" category={groceries} spentOn="2026-12-10" today={TODAY} amount={95_00} />
         </ListCard>
+      </Section>
+      <Section title="Grouped list">
+        <GroupedList>
+          <ListGroup title="December">
+            <BillRow
+              name="Water"
+              category={{ icon: "droplet" }}
+              dueOn="2026-12-31"
+              today={TODAY}
+              amount={612_00}
+              status="due-soon"
+            />
+          </ListGroup>
+          <ListGroup title="January 2027">
+            <BillRow
+              name="Rent"
+              category={{ icon: "house" }}
+              dueOn="2027-01-05"
+              today={TODAY}
+              amount={9_500_00}
+              status="upcoming"
+            />
+          </ListGroup>
+        </GroupedList>
       </Section>
       <Section title="Step chart">
         <Card>

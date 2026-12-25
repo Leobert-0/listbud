@@ -1,5 +1,9 @@
 import type { Member } from "@listbud/domain";
 import { create } from "zustand";
+import type { BillFilter } from "@/screens/bills/billFilter";
+
+/** The filters of every tab, as they are in the address. */
+export type TabSearch = { status?: Exclude<BillFilter, "all"> | undefined };
 
 type Session = {
   signedIn: boolean;
@@ -7,6 +11,9 @@ type Session = {
   /** In sample mode there is no sign-in, so the person using the app is the sample member with this role. */
   sampleRole: Member["role"];
   setSampleRole: (role: Member["role"]) => void;
+  /** The filters a tab had when the person left it, by its path. */
+  tabSearch: Readonly<Record<string, TabSearch>>;
+  keepTabSearch: (path: string, search: TabSearch) => void;
 };
 
 /** Not saved: it starts again with the app. Item 47 adds the signed-in person. */
@@ -15,4 +22,6 @@ export const useSession = create<Session>()((set) => ({
   setSignedIn: (signedIn) => set({ signedIn }),
   sampleRole: "owner",
   setSampleRole: (sampleRole) => set({ sampleRole }),
+  tabSearch: {},
+  keepTabSearch: (path, search) => set(({ tabSearch }) => ({ tabSearch: { ...tabSearch, [path]: search } })),
 }));

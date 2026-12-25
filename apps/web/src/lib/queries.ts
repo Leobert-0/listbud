@@ -10,6 +10,7 @@ import {
   monthTotals,
   nextDue,
   sameDaysLastMonth,
+  stillToPay,
 } from "@listbud/ledger";
 import type { CategoryIcon } from "@listbud/ui";
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -36,7 +37,7 @@ export const queryKeys = {
   /** Everything that is worked out from several kinds of records. */
   ledger: {
     all: ["ledger"],
-    overdueCount: (today: LocalDate) => ["ledger", "overdue-count", today],
+    bills: (today: LocalDate) => ["ledger", "bills", today],
     home: (today: LocalDate) => ["ledger", "home", today],
   },
 } as const;
@@ -134,14 +135,14 @@ export function useHome(today: LocalDate) {
   });
 }
 
-export function useOverdueCount(today: LocalDate): number {
-  const repositories = useRepositories();
-  const count = useQuery({
-    queryKey: queryKeys.ledger.overdueCount(today),
+/** Every bill with its status, in the order of the list. The Bills tab and its number read it once, together. */
+const billsQuery = (repositories: Repositories, today: LocalDate) =>
+  queryOptions({
+    queryKey: queryKeys.ledger.bills(today),
     queryFn: async () => {
       const [bills, periods, payments] = await Promise.all([
         repositories.bills.list(),
-        repositories.billPeriods.listByDueDate({ to: today }),
+        repositories.billPeriods.listByDueDate(),
         repositories.payments.list(),
       ]);
       const summaries = billSummaries({
@@ -150,8 +151,16 @@ export function useOverdueCount(today: LocalDate): number {
         payments: unwrap(payments),
         today,
       });
-      return summaries.filter(({ status }) => status === "overdue").length;
+      return { summaries, toPay: stillToPay(summaries, today) };
     },
+  });
+
+export const useBills = (today: LocalDate) => useQuery(billsQuery(useRepositories(), today));
+
+export function useOverdueCount(today: LocalDate): number {
+  const count = useQuery({
+    ...billsQuery(useRepositories(), today),
+    select: ({ summaries }) => summaries.filter(({ status }) => status === "overdue").length,
   });
   return count.data ?? 0;
 }

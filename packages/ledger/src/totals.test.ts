@@ -10,6 +10,7 @@ import {
   paymentSchema,
 } from "@listbud/domain";
 import { describe, expect, it } from "vitest";
+import { billMonths, stillToPay } from "./billList";
 import { billSummaries, nextDue } from "./billSummary";
 import { ledgerEntries } from "./ledgerEntries";
 import { monthsUpTo, monthTotals, sameDaysLastMonth } from "./monthTotals";
@@ -165,5 +166,45 @@ describe("nextDue", () => {
 
   it("has none without bills", () => {
     expect(next()).toEqual({ kind: "none" });
+  });
+});
+
+describe("the list of bills", () => {
+  const summarize = (periods: BillPeriod[], payments: Payment[] = []) =>
+    billSummaries({ bills: [bill("a"), bill("b"), bill("c")], periods, payments, today: TODAY });
+
+  it("starts with the months that need a payment, and ends with the finished ones", () => {
+    const october = period("a", "2026-10-20");
+    const november = period("a", "2026-11-20");
+    const december = period("a", "2026-12-01");
+    const months = billMonths(
+      summarize(
+        [october, november, december, period("b", "2026-12-28"), period("c", "2026-09-10"), period("b", "2027-01-28")],
+        [
+          payment(october, 1000_00, "2026-10-20"),
+          payment(november, 1000_00, "2026-11-20"),
+          payment(december, 1000_00, "2026-12-01"),
+        ],
+      ),
+      TODAY,
+    );
+    expect(months.map(({ month }) => month)).toEqual(["2026-09", "2026-12", "2027-01", "2026-11", "2026-10"]);
+    expect(months[1]?.summaries.map(({ period: { dueOn } }) => dueOn)).toEqual(["2026-12-28", "2026-12-01"]);
+  });
+
+  it("adds what is left up to the end of the month, with older overdue bills", () => {
+    const partPaid = period("a", "2026-12-31", 2450_75);
+    const paid = period("b", "2026-12-01");
+    const summaries = summarize(
+      [partPaid, paid, period("c", "2026-11-20", 300_00), period("b", "2027-01-01"), period("c", "2026-12-30", null)],
+      [payment(partPaid, 1950_75, "2026-12-20"), payment(paid, 1000_00, "2026-12-01")],
+    );
+    expect(stillToPay(summaries, TODAY)).toEqual({ amount: 800_00, withoutAmount: 1 });
+  });
+
+  it("is zero when everything is paid", () => {
+    const paid = period("a", "2026-12-01");
+    const summaries = summarize([paid], [payment(paid, 1200_00, "2026-12-01")]);
+    expect(stillToPay(summaries, TODAY)).toEqual({ amount: 0, withoutAmount: 0 });
   });
 });

@@ -97,6 +97,7 @@ Status `built`, in the gallery sections Money and dates, Badges, List, Category 
 | ChipGroup | `label`, `options`, `value`, `onChange`, `multiple`, `layout`: `wrap`, `scroll`, `describedBy` | Real radio buttons or checkboxes. `ChoiceChip` is inside it |
 | SegmentedControl | `label`, `options`, `value`, `onChange` | Two or three options |
 | SearchField | `label`, `value`, `onChange` | With a clear button |
+| GroupedList / ListGroup | none; `title` | One card for a list in parts, such as bills by month. Each part has a real h2 |
 | EmptyState | `message`, `action` | No picture |
 | ErrorNote | `message`, `onRetry` | Takes the place of the content |
 | OptionSheet | `label`, `placeholder`, `options`, `value`, `onChange` | In place of a dropdown on phones |
@@ -125,7 +126,8 @@ Status `built`.
 | NextDueCard | `packages/ui/src/components/next-due-card/NextDueCard.tsx` | `kind`: `bill`, `later` (nothing in 30 days), `none` (`hasBills`). Leave `onPay` and `onAdd` out for a viewer |
 | StepChart | `packages/ui/src/components/charts/StepChart.tsx` | `months` (oldest first), `currentMonth`, `onSelect`. An amount of 0 says "No records" |
 | AskField | `packages/ui/src/components/ask-field/AskField.tsx` | `example`, `onPress`. It is a button |
-| Totals | `@listbud/ledger` | `ledgerEntries()`, `monthTotals()`, `sameDaysLastMonth()`, `billSummaries()`, `nextDue()`. Screens never add amounts themselves |
+| Totals | `@listbud/ledger` | `ledgerEntries()`, `monthTotals()`, `sameDaysLastMonth()`, `billSummaries()`, `nextDue()`, `billMonths()`, `stillToPay()`. Screens never add amounts themselves |
+| BillSummaryRow | `apps/web/src/screens/bills/BillSummaryRow.tsx` | `summary`, `categoryOf`, `today`. A BillRow that opens its bill |
 | useCategoryLookup | `apps/web/src/lib/queries.ts` | Name and icon for a category ID, for the rows |
 | useAppForm | `apps/web/src/lib/useAppForm.ts` | Every form. `text(name)` for an Input, `errorOf(name)` for its Field |
 | FormError, PasswordInput | `apps/web/src/screens/welcome/` | Used by M-02 and M-03 |
@@ -136,7 +138,7 @@ Status `built`, except `SidebarShell` (item 57). See them at `/dev/shell/form`, 
 
 | Part | Path | Notes |
 |---|---|---|
-| AppShell | `apps/web/src/layout/AppShell.tsx` | `tab`. The page itself scrolls, and the router keeps one position per tab |
+| AppShell | `apps/web/src/layout/AppShell.tsx` | `tab`. The page itself scrolls. Each tab keeps its position, and its filters in the session store |
 | StackShell | `apps/web/src/layout/StackShell.tsx` | `title`, `action`, `footer` (an ActionBand) |
 | PhotoShell | `apps/web/src/layout/PhotoShell.tsx` | `title`, `photo`, `controls`, `footer`. Turns the status bar icons light |
 | PlainShell | `apps/web/src/layout/PlainShell.tsx` | `actions` at the bottom |
