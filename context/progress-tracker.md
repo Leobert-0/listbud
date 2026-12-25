@@ -334,6 +334,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 |---|---|---|---|---|---|---|
 | 2026-12-25 | Emulator, 720 x 1560, 2 GB | 17 | 11 to 15 | Not tried | Not tried | WebView 149. Back closes the keyboard, a sheet, then the screen, asks before leaving a changed form, and leaves the app from Welcome. App icon, light status bar icons on navy, gallery in both languages and text sizes. Longest frame gap 33 ms in two runs |
 | 2026-12-25 | Emulator at 720 x 1280 (360 x 640 px) | 17 | 20 | Not tried | Not tried | Add an expense from Home with real taps: 4 taps and an amount. With the keyboard open, 341 px are left: amount, the first row of categories and Save are visible. With a slow keyboard Android scrolled the amount under the title bar; fixed and tried 10 times |
+| 2026-12-25 | Emulator, 720 x 1560, 2 GB | 17 | 16 to 21 | Not tried | Not tried | Airplane mode, Filipino, larger text. Larger text survives a restart. Back closes the keyboard, the sheet, then the screen |
 | 2026-12-25 | vivo V2038 (6 GB) | 13 | 04 | Works: take, choose, cancel, and take or cancel after Android closed the app | Arrived within seconds of its time | WebView 159. File write, read and delete work. Network shows Wi-Fi; offline not tried on the phone |
 
 ---
