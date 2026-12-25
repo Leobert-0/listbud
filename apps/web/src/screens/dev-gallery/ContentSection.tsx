@@ -72,10 +72,11 @@ export function ContentSection() {
           <span>
             <Money amount={500_00} /> in a sentence, <Money amount={18_420_00} short /> on a chart
           </span>
-          {["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-28", "2027-01-05", "2026-12-20"].map((date) => (
+          {["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-28", "2027-01-05"].map((date) => (
             <DateText key={date} date={date} today={TODAY} />
           ))}
           <DateText date="2026-12-28" today={TODAY} style="long" />
+          <span>{t("day.overdue", { count: 5 })}</span>
         </Card>
       </Section>
       <Section title="Badges">

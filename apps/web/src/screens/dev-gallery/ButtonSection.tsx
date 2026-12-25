@@ -20,7 +20,9 @@ export function ButtonSection() {
         <Button variant="slate" loading={saving} onClick={save}>
           Record payment
         </Button>
-        <Button variant="danger">Delete bill</Button>
+        <Button variant="danger" loading={saving} onClick={save}>
+          Delete bill
+        </Button>
         <Button variant="link">
           See all bills
           <ArrowRight aria-hidden className="size-5 text-arrow-green" />
@@ -68,8 +70,14 @@ export function ButtonSection() {
         <Button variant="icon-on-dark" aria-label="Search">
           <Search aria-hidden />
         </Button>
+        <Button variant="primary-on-dark" disabled>
+          Disabled
+        </Button>
         <Button variant="slate-on-dark" disabled>
           Disabled
+        </Button>
+        <Button variant="icon-on-dark" aria-label="Search" disabled>
+          <Search aria-hidden />
         </Button>
       </div>
     </>

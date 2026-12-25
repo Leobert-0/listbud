@@ -72,6 +72,7 @@ export function FieldSection() {
       </Section>
       <Section title="Select">
         <PaymentSelect id="g-select" label="Payment method" />
+        <PaymentSelect id="g-select-chosen" label="With a choice" initial="GCash" />
         <PaymentSelect id="g-select-error" label="With an error" invalid />
         <PaymentSelect id="g-select-off" label="Disabled" disabled />
       </Section>
@@ -84,6 +85,7 @@ function Toggles({ kind }: { kind: "checkbox" | "switch" }) {
   const states = [
     { label: "Off", props: {} },
     { label: "On", props: { defaultChecked: true } },
+    ...(kind === "checkbox" ? [{ label: "With an error", props: { "aria-invalid": true } }] : []),
     { label: "Off, disabled", props: { disabled: true } },
     { label: "On, disabled", props: { disabled: true, defaultChecked: true } },
   ];
@@ -101,13 +103,13 @@ function Toggles({ kind }: { kind: "checkbox" | "switch" }) {
   );
 }
 
-type PaymentSelectProps = { id: string; label: string; invalid?: boolean; disabled?: boolean };
+type PaymentSelectProps = { id: string; label: string; initial?: string; invalid?: boolean; disabled?: boolean };
 
-function PaymentSelect({ id, label, invalid = false, disabled = false }: PaymentSelectProps) {
+function PaymentSelect({ id, label, initial = "", invalid = false, disabled = false }: PaymentSelectProps) {
   return (
     <div>
       <Label htmlFor={id}>{label}</Label>
-      <Select disabled={disabled}>
+      <Select disabled={disabled} defaultValue={initial}>
         <SelectTrigger id={id} aria-invalid={invalid}>
           <SelectValue placeholder="Choose one" />
         </SelectTrigger>

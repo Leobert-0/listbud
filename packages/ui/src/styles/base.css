@@ -33,6 +33,10 @@
     text-wrap: balance;
   }
 
+  p {
+    text-wrap: pretty;
+  }
+
   /* Every icon has the same line weight. */
   .lucide {
     stroke-width: 1.75;
