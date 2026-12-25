@@ -131,7 +131,8 @@ Status `built`.
 | NextDueCard | `packages/ui/src/components/next-due-card/NextDueCard.tsx` | `kind`: `bill`, `later` (nothing in 30 days), `none` (`hasBills`). Leave `onPay` and `onAdd` out for a viewer |
 | DayGroup | `packages/ui/src/components/day-group/DayGroup.tsx` | `date`, `today`, `total`. One day inside a GroupedList: Today, Yesterday, then "Wed, Dec 23" |
 | StepChart | `packages/ui/src/components/charts/StepChart.tsx` | `months` (oldest first), `currentMonth`, `onSelect`. An amount of 0 says "No records" |
-| CategoryBars | `packages/ui/src/components/charts/CategoryBars.tsx` | `label`, `rows` (largest first: `id`, `category`, `amount`, `share`), `smaller`, `onSelect`. Bars compare with the largest one |
+| CategoryBars | `packages/ui/src/components/charts/CategoryBars.tsx` | `label`, `rows` (largest first: `id`, `category`, `amount`, `share`), `smaller`, `onSelect`. A whole track is everything that was spent |
+| Track | `packages/ui/src/components/charts/Track.tsx` | `share` from 0 to 1, `fill`: `navy`, `slate`, `danger`. The bar of `CategoryBars` and `BudgetBar` |
 | MonthPicker | `packages/ui/src/components/month-picker/MonthPicker.tsx` | `month`, `months` (latest first), `titleOf`, `onChange`. Arrows, and a sheet with every month |
 | OptionList | `packages/ui/src/components/option-sheet/OptionList.tsx` | `title`, `options`, `value`, `onChoose`. The sheet of `OptionSheet` and `MonthPicker` |
 | CategoryUsage | `apps/web/src/screens/reports/CategoryUsage.tsx` | `usage`, `unit`. What was used and the price of one unit. Hidden without a usage |
