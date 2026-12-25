@@ -15,10 +15,12 @@ import { reminders } from "./fil/reminders";
 import { reports } from "./fil/reports";
 import { settings } from "./fil/settings";
 import { sync } from "./fil/sync";
+import { welcome } from "./fil/welcome";
 
 /** Must have every key that English has. A missing one is a type error. */
 export const fil = {
   common,
+  welcome,
   nav,
   home,
   bills,

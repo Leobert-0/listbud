@@ -1,35 +1,15 @@
-import { createDevice, createMockSystem } from "@listbud/device";
 import { initI18n } from "@listbud/i18n";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { createBrowserHistory, createMemoryHistory, type RouterHistory } from "@tanstack/react-router";
+import { createBrowserHistory, type RouterHistory } from "@tanstack/react-router";
 import { act, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AppRouter } from "@/AppRouter";
-import { DataProvider } from "@/providers/DataProvider";
-import { DeviceProvider } from "@/providers/DeviceProvider";
+import { usePreferences } from "@/stores/preferences";
 import { useSession } from "@/stores/session";
-import { renderWithApp } from "./renderWithApp";
-
-const openApp = (...entries: string[]) => openAppWith(createMemoryHistory({ initialEntries: entries }));
-
-function openAppWith(history: RouterHistory) {
-  const system = createMockSystem();
-  const app = renderWithApp(
-    <QueryClientProvider client={new QueryClient()}>
-      <DeviceProvider mode="mock" device={{ ...createDevice("mock"), system }}>
-        <DataProvider mode="sample">
-          <AppRouter history={history} />
-        </DataProvider>
-      </DeviceProvider>
-    </QueryClientProvider>,
-  );
-  const pressBack = () => act(async () => system.pressBack());
-  return { ...app, system, pressBack, path: () => history.location.pathname };
-}
+import { openApp, openAppWith } from "./openApp";
 
 beforeEach(async () => {
   window.scrollTo = vi.fn() as typeof window.scrollTo;
   useSession.setState({ sampleRole: "owner" });
+  usePreferences.setState({ started: true });
   await initI18n("en");
 });
 

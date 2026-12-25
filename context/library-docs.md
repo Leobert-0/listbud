@@ -956,8 +956,19 @@ export async function initI18n(language: "en" | "fil") {
 ## react-hook-form
 
 ```tsx
-const form = useForm({ resolver: zodResolver(expenseInputSchema), mode: "onBlur", defaultValues });
+// apps/web/src/lib/useAppForm.ts wraps useForm. Every form uses it.
+const { text, errorOf, control, handleSubmit, formState } = useAppForm({
+  schema: expenseInputSchema,
+  defaultValues,
+  firstField: "merchant",
+});
+
+<Field label={t("…")} error={errorOf("merchant")}>
+  {(field) => <Input {...field} {...text("merchant")} />}
+</Field>;
 ```
+
+It checks a field when the person leaves it after typing, and all of them on save. `mode: "onBlur"` also complains about an empty field that was only passed through, and the new line of text moves the button away from under the finger. Give the main button `type="submit"`, so it does not take the focus before the click.
 
 `AmountField`, `DateField` and the pickers use `Controller`, because their values are centavos and dates, not text. Error messages are i18n keys from the schema.
 

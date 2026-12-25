@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as TabsRouteImport } from './routes/_tabs'
 import { Route as AskRouteImport } from './routes/ask'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as TabsIndexRouteImport } from './routes/_tabs/index'
 import { Route as BillsNewRouteImport } from './routes/bills/new'
 import { Route as CaptureIndexRouteImport } from './routes/capture/index'
@@ -20,6 +21,8 @@ import { Route as DevGalleryRouteImport } from './routes/dev/gallery'
 import { Route as DevLanguageRouteImport } from './routes/dev/language'
 import { Route as DevTokensRouteImport } from './routes/dev/tokens'
 import { Route as ExpensesNewRouteImport } from './routes/expenses/new'
+import { Route as WelcomeIndexRouteImport } from './routes/welcome/index'
+import { Route as WelcomeHouseholdRouteImport } from './routes/welcome/household'
 import { Route as TabsBillsIndexRouteImport } from './routes/_tabs/bills.index'
 import { Route as TabsExpensesIndexRouteImport } from './routes/_tabs/expenses.index'
 import { Route as TabsReceiptsIndexRouteImport } from './routes/_tabs/receipts.index'
@@ -38,6 +41,11 @@ const AskRoute = AskRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignInRoute = SignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TabsIndexRoute = TabsIndexRouteImport.update({
@@ -80,6 +88,16 @@ const ExpensesNewRoute = ExpensesNewRouteImport.update({
   path: '/expenses/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WelcomeIndexRoute = WelcomeIndexRouteImport.update({
+  id: '/welcome/',
+  path: '/welcome/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WelcomeHouseholdRoute = WelcomeHouseholdRouteImport.update({
+  id: '/welcome/household',
+  path: '/welcome/household',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TabsBillsIndexRoute = TabsBillsIndexRouteImport.update({
   id: '/bills/',
   path: '/bills/',
@@ -110,13 +128,16 @@ export interface FileRoutesByFullPath {
   '/': typeof TabsIndexRoute
   '/ask': typeof AskRoute
   '/settings': typeof SettingsRoute
+  '/sign-in': typeof SignInRoute
   '/bills/new': typeof BillsNewRoute
   '/dev/device': typeof DevDeviceRoute
   '/dev/gallery': typeof DevGalleryRoute
   '/dev/language': typeof DevLanguageRoute
   '/dev/tokens': typeof DevTokensRoute
   '/expenses/new': typeof ExpensesNewRoute
+  '/welcome/household': typeof WelcomeHouseholdRoute
   '/capture/': typeof CaptureIndexRoute
+  '/welcome/': typeof WelcomeIndexRoute
   '/dev/shell/$kind': typeof DevShellKindRoute
   '/bills/': typeof TabsBillsIndexRoute
   '/expenses/': typeof TabsExpensesIndexRoute
@@ -126,14 +147,17 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/ask': typeof AskRoute
   '/settings': typeof SettingsRoute
+  '/sign-in': typeof SignInRoute
   '/bills/new': typeof BillsNewRoute
   '/dev/device': typeof DevDeviceRoute
   '/dev/gallery': typeof DevGalleryRoute
   '/dev/language': typeof DevLanguageRoute
   '/dev/tokens': typeof DevTokensRoute
   '/expenses/new': typeof ExpensesNewRoute
+  '/welcome/household': typeof WelcomeHouseholdRoute
   '/': typeof TabsIndexRoute
   '/capture': typeof CaptureIndexRoute
+  '/welcome': typeof WelcomeIndexRoute
   '/dev/shell/$kind': typeof DevShellKindRoute
   '/bills': typeof TabsBillsIndexRoute
   '/expenses': typeof TabsExpensesIndexRoute
@@ -145,14 +169,17 @@ export interface FileRoutesById {
   '/_tabs': typeof TabsRouteWithChildren
   '/ask': typeof AskRoute
   '/settings': typeof SettingsRoute
+  '/sign-in': typeof SignInRoute
   '/bills/new': typeof BillsNewRoute
   '/dev/device': typeof DevDeviceRoute
   '/dev/gallery': typeof DevGalleryRoute
   '/dev/language': typeof DevLanguageRoute
   '/dev/tokens': typeof DevTokensRoute
   '/expenses/new': typeof ExpensesNewRoute
+  '/welcome/household': typeof WelcomeHouseholdRoute
   '/_tabs/': typeof TabsIndexRoute
   '/capture/': typeof CaptureIndexRoute
+  '/welcome/': typeof WelcomeIndexRoute
   '/dev/shell/$kind': typeof DevShellKindRoute
   '/_tabs/bills/': typeof TabsBillsIndexRoute
   '/_tabs/expenses/': typeof TabsExpensesIndexRoute
@@ -165,13 +192,16 @@ export interface FileRouteTypes {
     | '/'
     | '/ask'
     | '/settings'
+    | '/sign-in'
     | '/bills/new'
     | '/dev/device'
     | '/dev/gallery'
     | '/dev/language'
     | '/dev/tokens'
     | '/expenses/new'
+    | '/welcome/household'
     | '/capture/'
+    | '/welcome/'
     | '/dev/shell/$kind'
     | '/bills/'
     | '/expenses/'
@@ -181,14 +211,17 @@ export interface FileRouteTypes {
   to:
     | '/ask'
     | '/settings'
+    | '/sign-in'
     | '/bills/new'
     | '/dev/device'
     | '/dev/gallery'
     | '/dev/language'
     | '/dev/tokens'
     | '/expenses/new'
+    | '/welcome/household'
     | '/'
     | '/capture'
+    | '/welcome'
     | '/dev/shell/$kind'
     | '/bills'
     | '/expenses'
@@ -199,14 +232,17 @@ export interface FileRouteTypes {
     | '/_tabs'
     | '/ask'
     | '/settings'
+    | '/sign-in'
     | '/bills/new'
     | '/dev/device'
     | '/dev/gallery'
     | '/dev/language'
     | '/dev/tokens'
     | '/expenses/new'
+    | '/welcome/household'
     | '/_tabs/'
     | '/capture/'
+    | '/welcome/'
     | '/dev/shell/$kind'
     | '/_tabs/bills/'
     | '/_tabs/expenses/'
@@ -218,13 +254,16 @@ export interface RootRouteChildren {
   TabsRoute: typeof TabsRouteWithChildren
   AskRoute: typeof AskRoute
   SettingsRoute: typeof SettingsRoute
+  SignInRoute: typeof SignInRoute
   BillsNewRoute: typeof BillsNewRoute
   DevDeviceRoute: typeof DevDeviceRoute
   DevGalleryRoute: typeof DevGalleryRoute
   DevLanguageRoute: typeof DevLanguageRoute
   DevTokensRoute: typeof DevTokensRoute
   ExpensesNewRoute: typeof ExpensesNewRoute
+  WelcomeHouseholdRoute: typeof WelcomeHouseholdRoute
   CaptureIndexRoute: typeof CaptureIndexRoute
+  WelcomeIndexRoute: typeof WelcomeIndexRoute
   DevShellKindRoute: typeof DevShellKindRoute
 }
 
@@ -249,6 +288,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-in': {
+      id: '/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof SignInRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_tabs/': {
@@ -305,6 +351,20 @@ declare module '@tanstack/react-router' {
       path: '/expenses/new'
       fullPath: '/expenses/new'
       preLoaderRoute: typeof ExpensesNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/welcome/': {
+      id: '/welcome/'
+      path: '/welcome'
+      fullPath: '/welcome/'
+      preLoaderRoute: typeof WelcomeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/welcome/household': {
+      id: '/welcome/household'
+      path: '/welcome/household'
+      fullPath: '/welcome/household'
+      preLoaderRoute: typeof WelcomeHouseholdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_tabs/bills/': {
@@ -367,13 +427,16 @@ const rootRouteChildren: RootRouteChildren = {
   TabsRoute: TabsRouteWithChildren,
   AskRoute: AskRoute,
   SettingsRoute: SettingsRoute,
+  SignInRoute: SignInRoute,
   BillsNewRoute: BillsNewRoute,
   DevDeviceRoute: DevDeviceRoute,
   DevGalleryRoute: DevGalleryRoute,
   DevLanguageRoute: DevLanguageRoute,
   DevTokensRoute: DevTokensRoute,
   ExpensesNewRoute: ExpensesNewRoute,
+  WelcomeHouseholdRoute: WelcomeHouseholdRoute,
   CaptureIndexRoute: CaptureIndexRoute,
+  WelcomeIndexRoute: WelcomeIndexRoute,
   DevShellKindRoute: DevShellKindRoute,
 }
 export const routeTree = rootRouteImport

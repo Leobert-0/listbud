@@ -1,6 +1,7 @@
 export { toast } from "sonner";
 export { Logo } from "./brand/Logo";
 export { AmountField } from "./components/amount-field/AmountField";
+export { BillRow } from "./components/bill-row/BillRow";
 export { Card } from "./components/card/Card";
 export { CategoryPicker, type PickerCategory } from "./components/category-picker/CategoryPicker";
 export { type CategoryIcon, CategoryTile } from "./components/category-tile/CategoryTile";

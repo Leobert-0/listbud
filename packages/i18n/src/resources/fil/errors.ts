@@ -3,6 +3,16 @@ export const errors = {
     required: "Maglagay ng pangalan",
     tooLong: "Gumamit ng mas maikling pangalan",
   },
+  email: {
+    invalid: "Maglagay ng email address, tulad ng name@example.com",
+  },
+  password: {
+    required: "Ilagay ang password mo",
+    tooShort: "Gumamit ng hindi bababa sa 8 karakter",
+  },
+  inviteCode: {
+    invalid: "Ilagay ang 10 letra at numero ng code",
+  },
   category: {
     required: "Pumili ng kategorya",
   },

@@ -114,6 +114,16 @@ Status `built`, in the gallery sections Money and dates, Badges, List, Category 
 
 `@listbud/ui` may not import code from `domain`, so the app passes `formatPesos()` and the date helpers in with `DomainHelpersProvider`. Inside the package, read them with `useDomainHelpers()`. The behaviour of these components is tested in `apps/web/src/test/components.test.tsx`, where the real helpers and texts are available.
 
+### Records and forms (from item 14)
+
+Status `built`.
+
+| Component | Path | Notes |
+|---|---|---|
+| BillRow | `packages/ui/src/components/bill-row/BillRow.tsx` | `name`, `category`, `dueOn`, `today`, `amount` (null: "Not set yet"), `paid`, `status`, `onPress`. A part-paid bill shows what is left; an overdue one shows the days |
+| useAppForm | `apps/web/src/lib/useAppForm.ts` | Every form. `text(name)` for an Input, `errorOf(name)` for its Field |
+| FormError, PasswordInput | `apps/web/src/screens/welcome/` | Used by M-02 and M-03 |
+
 ### Shells and navigation (item 12)
 
 Status `built`, except `SidebarShell` (item 57). See them at `/dev/shell/form`, `/dev/shell/photo` and `/dev/shell/plain`; the tab shell is every tab screen.
@@ -172,7 +182,6 @@ Status `built`, in the gallery section Motion. Sheets are under Drawer; press fe
 | Component | Notes | Used by |
 |---|---|---|
 | NextDueCard | Navy card. States: overdue, due soon, upcoming, nothing due, no bills yet, viewer (no button) | M-04, W-02 |
-| BillRow | Icon tile, name, due date in words, amount or "Not set yet", StatusBadge | M-01, M-04, M-05 |
 | ExpenseRow | Icon tile or thumbnail, shop, category and date, amount | M-04, M-09, M-17 |
 | PaymentRow | Date, method, payer, amount, proof thumbnail | M-07 |
 | DayGroup | Day heading with total, then rows | M-09 |

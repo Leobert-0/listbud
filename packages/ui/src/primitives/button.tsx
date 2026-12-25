@@ -63,6 +63,7 @@ export function Button({
   type = "button",
   className,
   onClick,
+  onMouseDown,
   children,
   ...props
 }: ButtonProps) {
@@ -80,6 +81,11 @@ export function Button({
       onClick={(event) => {
         if (loading) event.preventDefault();
         else onClick?.(event);
+      }}
+      onMouseDown={(event) => {
+        onMouseDown?.(event);
+        // The field keeps the focus until the click. Its error would otherwise appear first and move this button away.
+        if (type === "submit") event.preventDefault();
       }}
       className={cn(buttonVariants({ variant, size }), className)}
     >
