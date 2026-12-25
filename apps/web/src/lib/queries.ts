@@ -1,4 +1,4 @@
-import type { Category, Repositories } from "@listbud/data";
+import type { Category, ExpenseFilter, Repositories } from "@listbud/data";
 import type { AppError, CategoryKind, HouseholdInput, LocalDate, Member, Result } from "@listbud/domain";
 import {
   billSummaries,
@@ -38,6 +38,11 @@ export const queryKeys = {
   members: { all: ["members"] },
   categories: { all: ["categories"] },
   bills: { all: ["bills"], one: (id: string) => ["bills", id] },
+  expenses: {
+    all: ["expenses"],
+    list: (filter: ExpenseFilter) => ["expenses", "list", filter],
+    one: (id: string) => ["expenses", "one", id],
+  },
   /** Everything that is worked out from several kinds of records. */
   ledger: {
     all: ["ledger"],

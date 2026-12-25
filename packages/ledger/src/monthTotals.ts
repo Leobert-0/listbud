@@ -1,8 +1,9 @@
-import { addMonths, type Centavos, type LocalDate, type Month, sumCentavos } from "@listbud/domain";
+import { addDays, addMonths, type Centavos, type LocalDate, type Month, sumCentavos } from "@listbud/domain";
 import type { LedgerEntry } from "./ledgerEntries";
 
 export const monthOf = (date: LocalDate): Month => date.slice(0, 7);
 export const firstDayOf = (month: Month): LocalDate => `${month}-01`;
+export const lastDayOf = (month: Month): LocalDate => addDays(addMonths(firstDayOf(month), 1), -1);
 
 /** The month of this day and the ones before it, oldest first. */
 export function monthsUpTo(today: LocalDate, count: number): Month[] {

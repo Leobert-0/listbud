@@ -1,26 +1,11 @@
-import type { Bill, BillPeriod, LocalDate, Payment, PaymentInput, Result, Usage } from "@listbud/domain";
+import type { Bill, BillPeriod, LocalDate, Payment, PaymentInput, Usage } from "@listbud/domain";
 import { billPeriodId, billSummaries } from "@listbud/ledger";
-import { toast } from "@listbud/ui";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useRepositories } from "@/providers/DataProvider";
 import type { BillToSave } from "@/screens/bills/billForm";
 import { queryKeys, unwrap } from "./queries";
-
-/** After any change to bills or payments. */
-function useRefreshBills() {
-  const queryClient = useQueryClient();
-  /**
-   * With `whenShown`, the screen that comes next opens with the old numbers and then changes.
-   * That is what lets the badge and the total move after a payment.
-   */
-  return ({ whenShown = false } = {}) =>
-    Promise.all(
-      [queryKeys.bills.all, queryKeys.ledger.all].map((queryKey) =>
-        queryClient.invalidateQueries({ queryKey, refetchType: whenShown ? "none" : "active" }),
-      ),
-    );
-}
+import { useRefresh, useWithUndo } from "./useChange";
 
 export function useBill(id: string) {
   const repositories = useRepositories();
@@ -60,7 +45,7 @@ export function useBillDetail(id: string, today: LocalDate) {
 
 export function useSaveBill(today: LocalDate) {
   const { bills, billPeriods } = useRepositories();
-  const refresh = useRefreshBills();
+  const refresh = useRefresh(queryKeys.bills.all);
   return useMutation({
     mutationFn: async ({ input, firstAmountCentavos }: BillToSave) => {
       const bill = unwrap(await bills.save(input));
@@ -75,33 +60,13 @@ export function useSaveBill(today: LocalDate) {
   });
 }
 
-/** Does it at once and offers Undo. A failure says why, in the same place. */
-function useWithUndo() {
-  const { t } = useTranslation(["common", "errors"]);
-  const refresh = useRefreshBills();
-  const attempt = async (work: () => Promise<Result<unknown>>): Promise<boolean> => {
-    const result = await work();
-    if (result.ok) await refresh();
-    else toast.error(t(result.error.messageKey));
-    return result.ok;
-  };
-  const offerUndo = (message: string, undo: () => Promise<Result<unknown>>) =>
-    toast(message, { action: { label: t("action.undo"), onClick: () => void attempt(undo) } });
-  return {
-    offerUndo,
-    run: async (message: string, work: () => Promise<Result<unknown>>, undo: () => Promise<Result<unknown>>) => {
-      if (await attempt(work)) offerUndo(message, undo);
-    },
-  };
-}
-
 type AmountChange = { amountCentavos: number; usage: Usage | null };
 
 /** What the menus of a bill and of a payment do. Everything here can be undone, so nothing asks first. */
 export function useBillActions(today: LocalDate) {
   const { t } = useTranslation("bills");
   const { bills, billPeriods, payments } = useRepositories();
-  const { run } = useWithUndo();
+  const { run } = useWithUndo(queryKeys.bills.all);
   const restore = (bill: Bill) => () => bills.save(bill);
   return {
     end: (bill: Bill, lastDueOn: LocalDate, date: string) =>
@@ -135,8 +100,8 @@ export function useBillActions(today: LocalDate) {
 export function useRecordPayment(period: BillPeriod) {
   const { t } = useTranslation("bills");
   const { payments, billPeriods } = useRepositories();
-  const refresh = useRefreshBills();
-  const { offerUndo } = useWithUndo();
+  const refresh = useRefresh(queryKeys.bills.all);
+  const { offerUndo } = useWithUndo(queryKeys.bills.all);
   return useMutation({
     mutationFn: async (input: PaymentInput) => unwrap(await payments.record(input)),
     onSuccess: async (payment) => {

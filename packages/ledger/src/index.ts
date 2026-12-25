@@ -4,6 +4,15 @@ export { type BillSummary, billSummaries, currentSummary, NEXT_DUE_DAYS, type Ne
 export { type CategoryDefinition, type CategoryIconName, categoryIconNames } from "./categories/contract";
 export { builtInCategories } from "./categories/registry";
 export { DEFAULT_REMINDER_DAYS, PERIODS_AHEAD_DAYS } from "./constants";
+export { type ExpenseDay, expenseDays } from "./expenseDays";
 export { type LedgerEntry, ledgerEntries } from "./ledgerEntries";
-export { firstDayOf, type MonthTotal, monthOf, monthsUpTo, monthTotals, sameDaysLastMonth } from "./monthTotals";
+export {
+  firstDayOf,
+  lastDayOf,
+  type MonthTotal,
+  monthOf,
+  monthsUpTo,
+  monthTotals,
+  sameDaysLastMonth,
+} from "./monthTotals";
 export { billPeriodId, dueDatesUntil } from "./recurrence";

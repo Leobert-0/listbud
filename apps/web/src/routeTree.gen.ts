@@ -32,6 +32,7 @@ import { Route as BillsBillIdEditRouteImport } from './routes/bills/$billId.edit
 import { Route as BillsBillIdPayRouteImport } from './routes/bills/$billId.pay'
 import { Route as DevShellKindRouteImport } from './routes/dev/shell.$kind'
 import { Route as ExpensesExpenseIdIndexRouteImport } from './routes/expenses/$expenseId.index'
+import { Route as ExpensesExpenseIdEditRouteImport } from './routes/expenses/$expenseId.edit'
 
 const TabsRoute = TabsRouteImport.update({
   id: '/_tabs',
@@ -147,6 +148,11 @@ const ExpensesExpenseIdIndexRoute = ExpensesExpenseIdIndexRouteImport.update({
   path: '/expenses/$expenseId/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExpensesExpenseIdEditRoute = ExpensesExpenseIdEditRouteImport.update({
+  id: '/expenses/$expenseId/edit',
+  path: '/expenses/$expenseId/edit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof TabsIndexRoute
@@ -165,6 +171,7 @@ export interface FileRoutesByFullPath {
   '/bills/$billId/edit': typeof BillsBillIdEditRoute
   '/bills/$billId/pay': typeof BillsBillIdPayRoute
   '/dev/shell/$kind': typeof DevShellKindRoute
+  '/expenses/$expenseId/edit': typeof ExpensesExpenseIdEditRoute
   '/bills/': typeof TabsBillsIndexRoute
   '/expenses/': typeof TabsExpensesIndexRoute
   '/receipts/': typeof TabsReceiptsIndexRoute
@@ -189,6 +196,7 @@ export interface FileRoutesByTo {
   '/bills/$billId/edit': typeof BillsBillIdEditRoute
   '/bills/$billId/pay': typeof BillsBillIdPayRoute
   '/dev/shell/$kind': typeof DevShellKindRoute
+  '/expenses/$expenseId/edit': typeof ExpensesExpenseIdEditRoute
   '/bills': typeof TabsBillsIndexRoute
   '/expenses': typeof TabsExpensesIndexRoute
   '/receipts': typeof TabsReceiptsIndexRoute
@@ -215,6 +223,7 @@ export interface FileRoutesById {
   '/bills/$billId/edit': typeof BillsBillIdEditRoute
   '/bills/$billId/pay': typeof BillsBillIdPayRoute
   '/dev/shell/$kind': typeof DevShellKindRoute
+  '/expenses/$expenseId/edit': typeof ExpensesExpenseIdEditRoute
   '/_tabs/bills/': typeof TabsBillsIndexRoute
   '/_tabs/expenses/': typeof TabsExpensesIndexRoute
   '/_tabs/receipts/': typeof TabsReceiptsIndexRoute
@@ -241,6 +250,7 @@ export interface FileRouteTypes {
     | '/bills/$billId/edit'
     | '/bills/$billId/pay'
     | '/dev/shell/$kind'
+    | '/expenses/$expenseId/edit'
     | '/bills/'
     | '/expenses/'
     | '/receipts/'
@@ -265,6 +275,7 @@ export interface FileRouteTypes {
     | '/bills/$billId/edit'
     | '/bills/$billId/pay'
     | '/dev/shell/$kind'
+    | '/expenses/$expenseId/edit'
     | '/bills'
     | '/expenses'
     | '/receipts'
@@ -290,6 +301,7 @@ export interface FileRouteTypes {
     | '/bills/$billId/edit'
     | '/bills/$billId/pay'
     | '/dev/shell/$kind'
+    | '/expenses/$expenseId/edit'
     | '/_tabs/bills/'
     | '/_tabs/expenses/'
     | '/_tabs/receipts/'
@@ -315,6 +327,7 @@ export interface RootRouteChildren {
   BillsBillIdEditRoute: typeof BillsBillIdEditRoute
   BillsBillIdPayRoute: typeof BillsBillIdPayRoute
   DevShellKindRoute: typeof DevShellKindRoute
+  ExpensesExpenseIdEditRoute: typeof ExpensesExpenseIdEditRoute
   BillsBillIdIndexRoute: typeof BillsBillIdIndexRoute
   ExpensesExpenseIdIndexRoute: typeof ExpensesExpenseIdIndexRoute
 }
@@ -482,6 +495,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExpensesExpenseIdIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/expenses/$expenseId/edit': {
+      id: '/expenses/$expenseId/edit'
+      path: '/expenses/$expenseId/edit'
+      fullPath: '/expenses/$expenseId/edit'
+      preLoaderRoute: typeof ExpensesExpenseIdEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -520,6 +540,7 @@ const rootRouteChildren: RootRouteChildren = {
   BillsBillIdEditRoute: BillsBillIdEditRoute,
   BillsBillIdPayRoute: BillsBillIdPayRoute,
   DevShellKindRoute: DevShellKindRoute,
+  ExpensesExpenseIdEditRoute: ExpensesExpenseIdEditRoute,
   BillsBillIdIndexRoute: BillsBillIdIndexRoute,
   ExpensesExpenseIdIndexRoute: ExpensesExpenseIdIndexRoute,
 }

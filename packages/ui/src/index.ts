@@ -8,10 +8,11 @@ export { CategoryPicker, type PickerCategory } from "./components/category-picke
 export { type CategoryIcon, CategoryTile } from "./components/category-tile/CategoryTile";
 export { StepChart, type StepMonth } from "./components/charts/StepChart";
 export { TrendChart, type TrendPoint } from "./components/charts/TrendChart";
-export { ChipGroup, type Choice } from "./components/chip-group/ChipGroup";
+export { ChipButton, ChipGroup, type Choice } from "./components/chip-group/ChipGroup";
 export { type Column, DataTable } from "./components/data-table/DataTable";
 export { DateField } from "./components/date-field/DateField";
 export { DateText } from "./components/date-text/DateText";
+export { DayGroup } from "./components/day-group/DayGroup";
 export { DetailRow } from "./components/detail-row/DetailRow";
 export { EmptyState } from "./components/empty-state/EmptyState";
 export { ErrorNote } from "./components/error-note/ErrorNote";

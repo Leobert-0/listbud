@@ -69,8 +69,7 @@ export function HomeScreen() {
                 key={id}
                 merchant={merchant}
                 category={categoryOf(categoryId)}
-                spentOn={spentOn}
-                today={today}
+                date={{ spentOn, today }}
                 amount={amountCentavos}
                 onPress={() => void navigate({ to: "/expenses/$expenseId", params: { expenseId: id } })}
               />

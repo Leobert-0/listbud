@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { type ReactNode, useEffect, useId, useRef } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useId, useRef } from "react";
 import { cn } from "../../lib/cn";
 
 /** The space beside the first and the last chip. */
@@ -36,7 +36,7 @@ export function ChipGroup<Value extends string>(props: Shared<Value> & (Single<V
   // A chosen filter must be readable, also when the screen opens with one that is past the edge.
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs again for each choice
   useEffect(() => {
-    const chip = layout === "scroll" ? row.current?.querySelector("input:checked")?.closest("label") : null;
+    const chip = layout === "scroll" ? row.current?.querySelector("label:has(input:checked)") : null;
     if (!row.current || !chip) return;
     const edge = row.current.getBoundingClientRect();
     const { left, right } = chip.getBoundingClientRect();
@@ -73,6 +73,33 @@ export function ChipGroup<Value extends string>(props: Shared<Value> & (Single<V
   );
 }
 
+const chipClasses = (chosen: boolean) =>
+  cn(
+    "inline-flex min-h-12 shrink-0 select-none items-center gap-2 rounded-full border px-4 text-body transition-colors duration-fast",
+    chosen ? "border-navy bg-navy text-surface" : "border-slate-edge bg-surface text-ink",
+  );
+
+type ChipButtonProps = Omit<ComponentProps<"button">, "type" | "ref"> & {
+  /** Its label is the choice then, such as "Groceries" in place of "Category". */
+  chosen: boolean;
+};
+
+/** A chip that opens a sheet with more choices. Goes at the end of a ChipGroup. */
+export function ChipButton({ chosen, className, children, ...props }: ChipButtonProps) {
+  const button = useRef<HTMLButtonElement>(null);
+  // The new choice must be readable when the sheet has closed. jsdom cannot scroll.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs again for each choice
+  useEffect(() => {
+    if (chosen) button.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [chosen, children]);
+  return (
+    <button {...props} ref={button} type="button" className={cn(chipClasses(chosen), "scroll-mx-4", className)}>
+      {chosen ? <Check aria-hidden className="size-5 shrink-0" /> : null}
+      {children}
+    </button>
+  );
+}
+
 type ChipProps = {
   type: "checkbox" | "radio";
   name: string;
@@ -85,8 +112,8 @@ function ChoiceChip({ type, name, checked, onChange, children }: ChipProps) {
   return (
     <label
       className={cn(
-        "relative inline-flex min-h-12 shrink-0 cursor-pointer select-none items-center gap-2 rounded-full border px-4 text-body transition-colors duration-fast has-focus-visible:outline-2 has-focus-visible:outline-ink has-focus-visible:outline-offset-2",
-        checked ? "border-navy bg-navy text-surface" : "border-slate-edge bg-surface text-ink",
+        "relative cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-ink has-focus-visible:outline-offset-2",
+        chipClasses(checked),
       )}
     >
       <input type={type} name={name} checked={checked} onChange={onChange} className="sr-only" />

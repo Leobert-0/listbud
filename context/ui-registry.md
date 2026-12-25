@@ -95,9 +95,10 @@ Status `built`, in the gallery sections Money and dates, Badges, List, Category 
 | DetailRow | `label` | Inside a `<dl>` |
 | CategoryTile | `category`, `size`: 40, 48 | Takes a category, not an icon name |
 | ChipGroup | `label`, `options`, `value`, `onChange`, `multiple`, `layout`: `wrap`, `scroll`, `describedBy` | Real radio buttons or checkboxes. `ChoiceChip` is inside it |
+| ChipButton | `chosen` | A chip that opens a sheet with more choices. At the end of a ChipGroup |
 | SegmentedControl | `label`, `options`, `value`, `onChange` | Two or three options |
 | SearchField | `label`, `value`, `onChange` | With a clear button |
-| GroupedList / ListGroup | none; `title` | One card for a list in parts, such as bills by month. Each part has a real h2 |
+| GroupedList / ListGroup | none; `title`, `total` | One card for a list in parts, such as bills by month. Each part has a real h2 |
 | EmptyState | `message`, `action` | No picture |
 | ErrorNote | `message`, `onRetry` | Takes the place of the content |
 | OptionSheet | `label`, `placeholder`, `options`, `value`, `onChange` | In place of a dropdown on phones |
@@ -122,8 +123,9 @@ Status `built`.
 | Component | Path | Notes |
 |---|---|---|
 | BillRow | `packages/ui/src/components/bill-row/BillRow.tsx` | `name`, `category`, `dueOn`, `today`, `amount` (null: "Not set yet"), `paid`, `status`, `onPress`. A part-paid bill shows what is left; an overdue one shows the days |
-| ExpenseRow | `packages/ui/src/components/expense-row/ExpenseRow.tsx` | `merchant` (the category is the title when it is empty), `category` with its name, `spentOn`, `today`, `amount`, `onPress`. The thumbnail comes with the receipt screens |
+| ExpenseRow | `packages/ui/src/components/expense-row/ExpenseRow.tsx` | `merchant` (the category is the title when it is empty), `category` with its name, `date` (left out in a list by day), `amount`, `onPress`. The thumbnail comes with the receipt screens |
 | NextDueCard | `packages/ui/src/components/next-due-card/NextDueCard.tsx` | `kind`: `bill`, `later` (nothing in 30 days), `none` (`hasBills`). Leave `onPay` and `onAdd` out for a viewer |
+| DayGroup | `packages/ui/src/components/day-group/DayGroup.tsx` | `date`, `today`, `total`. One day inside a GroupedList: Today, Yesterday, then "Wed, Dec 23" |
 | StepChart | `packages/ui/src/components/charts/StepChart.tsx` | `months` (oldest first), `currentMonth`, `onSelect`. An amount of 0 says "No records" |
 | TrendChart | `packages/ui/src/components/charts/TrendChart.tsx` | `label`, `points` (oldest first: `id`, `label`, `value`), `unit` (`peso`, `kWh`, `m³`). Recharts loads with the first chart. The numbers are also a table for screen readers |
 | AskField | `packages/ui/src/components/ask-field/AskField.tsx` | `example`, `onPress`. It is a button |
@@ -135,6 +137,9 @@ Status `built`.
 | AmountSheet | `apps/web/src/screens/bills/AmountSheet.tsx` | `period`, `usageUnit`, `open`, `onOpenChange`, `onSave`. The amount of one due date, and the usage for electricity and water |
 | useBillActions, useRecordPayment | `apps/web/src/lib/billQueries.ts` | Every change to a bill or a payment, with Undo in the toast |
 | useShortDate | `apps/web/src/lib/useShortDate.ts` | A date inside a sentence. DateText is for a date by itself |
+| ExpenseFilters | `apps/web/src/screens/expenses/ExpenseFilters.tsx` | `search`, `today`, `onChange`. Dates and category. The address holds the choice |
+| ReceiptPhoto, useReceiptUrl | `apps/web/src/screens/receipts/ReceiptPhoto.tsx`, `apps/web/src/lib/useReceiptUrl.ts` | A receipt at full width. Keeps its place while loading, and says so when the photo is not on this device |
+| useRefresh, useWithUndo | `apps/web/src/lib/useChange.ts` | Refreshes what a change touches. `run(message, work, undo)` does it and offers Undo |
 | useCategoryLookup | `apps/web/src/lib/queries.ts` | Name and icon for a category ID, for the rows |
 | useAppForm | `apps/web/src/lib/useAppForm.ts` | Every form. `text(name)` for an Input, `set(name, value)` for other controls inside an element with `data-field={name}`, `errorOf(name)` for the Field. After a failed save the first wrong field gets the focus |
 | BillFields | `apps/web/src/screens/bills/BillFields.tsx` | The fields of M-06. Ask uses them again for a draft (item 42) |
@@ -200,7 +205,6 @@ Status `built`, in the gallery section Motion. Sheets are under Drawer; press fe
 | Component | Notes | Used by |
 |---|---|---|
 | PaymentRow | Date, method, payer, amount, proof thumbnail | M-07 |
-| DayGroup | Day heading with total, then rows | M-09 |
 | BalanceLine | "₱1,950.75 paid, ₱500.00 left" | M-07, M-08 |
 
 ### Receipts

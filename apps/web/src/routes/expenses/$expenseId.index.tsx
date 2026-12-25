@@ -1,11 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useTranslation } from "react-i18next";
+import { ExpenseDetailScreen } from "@/screens/expenses/ExpenseDetailScreen";
 
-import { NotBuiltScreen } from "@/screens/not-built/NotBuilt";
+export const Route = createFileRoute("/expenses/$expenseId/")({ component: ExpenseRoute });
 
-export const Route = createFileRoute("/expenses/$expenseId/")({ component: Screen });
-
-function Screen() {
-  const { t } = useTranslation("expenses");
-  return <NotBuiltScreen title={t("detail.title")} />;
+function ExpenseRoute() {
+  const { expenseId } = Route.useParams();
+  return <ExpenseDetailScreen expenseId={expenseId} />;
 }
