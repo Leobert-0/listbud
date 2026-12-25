@@ -462,10 +462,11 @@ export function billPeriodId(billId: string, dueOn: LocalDate): string {
 }
 ```
 
-- **Periods are created ahead of time.** `ensureBillPeriods(today)` runs at app start, when the app returns to the front, and after a bill is saved. It creates every missing period up to 60 days ahead.
+- **Periods are created ahead of time.** `bills.ensurePeriods(today)` runs at app start and when a new day begins, through `useBillCycle()`. `bills.save(input, today)` does the same for its own bill, in one transaction. `ensureBillPeriods()` in the ledger decides which periods are missing, up to 60 days ahead, and never makes one before the latest that exists. A viewer's phone creates nothing.
 - **Period IDs are derived, never random.** Two offline phones both create December's Meralco period. Both write the same ID, so sync sees one row, not two.
 - **Month ends are clamped.** A bill due on the 31st falls on the 30th or 28th in shorter months and returns to the 31st afterwards.
-- **Editing a bill changes the future only.** Unpaid periods after today are removed and created again. Paid, part-paid and past periods keep their dates and amounts. When a new date matches a removed period, that period is brought back (`deletedAt` is cleared), because both have the same ID.
+- **Editing a bill changes the future only.** `replanBillPeriods()` decides. Unpaid periods after today are removed and created again. Paid, part-paid and past periods keep their dates and amounts. When a new date matches a removed period, that period is brought back (`deletedAt` is cleared), because both have the same ID. An edit never adds a due date in the past, unless the bill has no past or paid period at all: then it starts again as a new bill.
+- **A typed amount is kept.** An unpaid period follows a new default amount only if nobody typed an amount for it. A removed period keeps a typed amount for when its date comes back; otherwise its amount is stored as null.
 - **Ending a bill** sets `lastDueOn`. History stays.
 - **Amounts.** A new period copies the bill's `defaultAmount` if it has one. Electricity and water usually do not, so the amount stays empty until the bill arrives.
 
@@ -1076,7 +1077,7 @@ Every synced entity also has `householdId`, `rev`, `updatedAt` and `deletedAt`.
 export type Repositories = {
   households: HouseholdRepository;
   members: MemberRepository;
-  bills: BillRepository;            // list, get, save, end, ensurePeriods(today)
+  bills: BillRepository;            // list, get, save(input, today), end, ensurePeriods(today)
   billPeriods: BillPeriodRepository; // listByDueDate, get, setAmount
   payments: PaymentRepository;      // listByPeriod, record, remove
   expenses: ExpenseRepository;      // list({ from, to, categoryId, search }), get, save, remove

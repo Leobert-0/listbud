@@ -6,6 +6,8 @@ import { notFound, validate } from "../validate";
 /** One kind of record, in memory, with the same rules as the database: checked, filtered and never really deleted. */
 export type SampleTable<T extends SyncedRecord> = {
   list(): T[];
+  /** Every record, deleted ones included. */
+  all(): T[];
   find(id: string): Result<T>;
   save(fields: Omit<T, SyncedKeys> & { id?: string | undefined }): Result<T>;
   remove(id: string): Result<void>;
@@ -34,6 +36,7 @@ export function createSampleTable<T extends SyncedRecord>(options: {
 
   return {
     list: () => [...rows.values()].filter(isVisible),
+    all: () => [...rows.values()],
     find,
     save(fields) {
       const id = fields.id ?? newId();

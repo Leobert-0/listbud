@@ -1,4 +1,12 @@
-import { addDays, type ExpenseInput, newId, type PaymentInput, type ReceiptInput, type Result } from "@listbud/domain";
+import {
+  addDays,
+  type BillInput,
+  type ExpenseInput,
+  newId,
+  type PaymentInput,
+  type ReceiptInput,
+  type Result,
+} from "@listbud/domain";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Repositories } from "./repositories";
 
@@ -100,29 +108,70 @@ export function describeRepositories(name: string, create: () => Promise<Reposit
     });
 
     describe("bills", () => {
-      it("creates missing periods 60 days ahead, once", async () => {
-        const bill = await data(
-          repositories.bills.save({
-            name: "Condo dues",
-            provider: null,
-            categoryId: "rent",
-            defaultAmountCentavos: 1500_00,
-            recurrence: { frequency: "monthly", firstDueOn: "2026-12-31", lastDueOn: null },
-            reminderDays: [1],
-            accountLabel: null,
-            notes: "",
-          }),
-        );
-        await data(repositories.bills.ensurePeriods(CONTRACT_TODAY));
-        const periods = await data(repositories.billPeriods.listByDueDate({ billId: bill.id }));
-        expect(periods.map(({ id, amountCentavos }) => [id, amountCentavos])).toEqual([
-          [`${bill.id}_2026-12-31`, 1500_00],
-          [`${bill.id}_2027-01-31`, 1500_00],
+      const condoDues: BillInput = {
+        name: "Condo dues",
+        provider: null,
+        categoryId: "rent",
+        defaultAmountCentavos: 1500_00,
+        recurrence: { frequency: "monthly", firstDueOn: "2026-12-31", lastDueOn: null },
+        reminderDays: [1],
+        accountLabel: null,
+        notes: "",
+      };
+      const periodsOf = async (billId: string) =>
+        (await data(repositories.billPeriods.listByDueDate({ billId }))).map(({ id, amountCentavos }) => [
+          id.slice(-"2026-12-31".length),
+          amountCentavos,
         ]);
 
-        const all = await data(repositories.billPeriods.listByDueDate());
+      it("creates the periods of a new bill 60 days ahead, once", async () => {
+        const bill = await data(repositories.bills.save(condoDues, CONTRACT_TODAY));
+        expect(await periodsOf(bill.id)).toEqual([
+          ["2026-12-31", 1500_00],
+          ["2027-01-31", 1500_00],
+        ]);
+        // The sample bills are not planned that far ahead yet.
         await data(repositories.bills.ensurePeriods(CONTRACT_TODAY));
+        const all = await data(repositories.billPeriods.listByDueDate());
+        expect(await data(repositories.bills.ensurePeriods(CONTRACT_TODAY))).toBe(0);
         expect(await data(repositories.billPeriods.listByDueDate())).toEqual(all);
+      });
+
+      it("creates the next periods as time passes", async () => {
+        const bill = await data(repositories.bills.save(condoDues, CONTRACT_TODAY));
+        expect(await data(repositories.bills.ensurePeriods("2026-12-30"))).toBeGreaterThan(0);
+        expect(await periodsOf(bill.id)).toEqual([
+          ["2026-12-31", 1500_00],
+          ["2027-01-31", 1500_00],
+          ["2027-02-28", 1500_00],
+        ]);
+      });
+
+      it("moves unpaid periods when a bill is edited, keeps a part-paid one, and can go back", async () => {
+        const bill = await data(repositories.bills.save(condoDues, CONTRACT_TODAY));
+        await data(repositories.payments.record(payment(`${bill.id}_2026-12-31`, 500_00)));
+        await data(
+          repositories.billPeriods.setAmount(`${bill.id}_2027-01-31`, { amountCentavos: 1612_35, usage: null }),
+        );
+        const original = await periodsOf(bill.id);
+
+        const recurrence = { ...bill.recurrence, firstDueOn: "2026-12-28" };
+        await data(repositories.bills.save({ ...bill, recurrence, defaultAmountCentavos: 1600_00 }, CONTRACT_TODAY));
+        expect(await periodsOf(bill.id)).toEqual([
+          ["2026-12-28", 1600_00],
+          ["2026-12-31", 1500_00],
+          ["2027-01-28", 1600_00],
+        ]);
+
+        await data(repositories.bills.save(bill, CONTRACT_TODAY));
+        expect(await periodsOf(bill.id)).toEqual(original);
+      });
+
+      it("changes no period when only the name is new", async () => {
+        const bill = await data(repositories.bills.save(condoDues, CONTRACT_TODAY));
+        const before = await data(repositories.billPeriods.listByDueDate({ billId: bill.id }));
+        await data(repositories.bills.save({ ...bill, name: "Village dues" }, CONTRACT_TODAY));
+        expect(await data(repositories.billPeriods.listByDueDate({ billId: bill.id }))).toEqual(before);
       });
 
       it("creates no more periods after a bill has ended, and keeps its history", async () => {

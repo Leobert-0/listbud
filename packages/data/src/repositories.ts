@@ -44,12 +44,13 @@ export type BillRepository = {
   /** By name. */
   list(): Promise<Result<Bill[]>>;
   get(id: string): Promise<Result<Bill>>;
-  save(input: BillInput): Promise<Result<Bill>>;
+  /** Also makes the periods of a new bill, and moves the coming ones of an edited bill. */
+  save(input: BillInput, today: LocalDate): Promise<Result<Bill>>;
   /** Stops new periods after this date. History stays. */
   end(id: string, lastDueOn: LocalDate): Promise<Result<Bill>>;
   remove(id: string): Promise<Result<void>>;
-  /** Creates every missing period up to 60 days ahead. Running it twice changes nothing. */
-  ensurePeriods(today: LocalDate): Promise<Result<void>>;
+  /** Creates every missing period up to 60 days ahead, and says how many. Running it twice changes nothing. */
+  ensurePeriods(today: LocalDate): Promise<Result<number>>;
 };
 
 export type BillPeriodRepository = {

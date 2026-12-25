@@ -1,6 +1,7 @@
 import type { Result } from "@listbud/domain";
 import { toast } from "@listbud/ui";
 import { type QueryKey, useQueryClient } from "@tanstack/react-query";
+import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { queryKeys } from "./queries";
 
@@ -13,12 +14,16 @@ export function useRefresh(changed: QueryKey) {
    * With `whenShown`, the screen that comes next opens with the old numbers and then changes.
    * That is what lets the badge and the total move after a payment.
    */
-  return ({ whenShown = false } = {}) =>
-    Promise.all(
-      [changed, queryKeys.ledger.all].map((queryKey) =>
-        queryClient.invalidateQueries({ queryKey, refetchType: whenShown ? "none" : "active" }),
-      ),
-    );
+  return useCallback(
+    async ({ whenShown = false } = {}) => {
+      const keys = [changed, queryKeys.ledger.all];
+      // A screen that is still loading for the first time may have read the old records, and is not asked twice.
+      if (!whenShown) await Promise.all(keys.map((queryKey) => queryClient.cancelQueries({ queryKey })));
+      const refetchType = whenShown ? "none" : "active";
+      await Promise.all(keys.map((queryKey) => queryClient.invalidateQueries({ queryKey, refetchType })));
+    },
+    [changed, queryClient],
+  );
 }
 
 /** Does it at once and offers Undo. A failure says why, in the same place. */

@@ -29,10 +29,12 @@ describe("Bills with the sample household", () => {
 
   it("groups by month, finished months last, with the overdue bill on top", async () => {
     openApp("/bills");
-    await screen.findByRole("heading", { level: 2, name: "December" });
+    // Planned when the app starts.
+    await screen.findByRole("heading", { level: 2, name: "February 2027" });
     expect(screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)).toEqual([
       "December",
       "January 2027",
+      "February 2027",
       "November",
       "October",
     ]);
