@@ -43,6 +43,31 @@ export function useBillDetail(id: string, today: LocalDate) {
   });
 }
 
+const LATEST_PAYMENTS = 30;
+
+/** The newest payments of all bills. An older one is found on its bill. */
+export function useLatestPayments() {
+  const repositories = useRepositories();
+  return useQuery({
+    queryKey: queryKeys.ledger.payments,
+    queryFn: async () => {
+      const [bills, periods, payments] = await Promise.all([
+        repositories.bills.list(),
+        repositories.billPeriods.listByDueDate(),
+        repositories.payments.list(),
+      ]);
+      const billOf = new Map(unwrap(bills).map((bill) => [bill.id, bill]));
+      const billIdOf = new Map(unwrap(periods).map(({ id, billId }) => [id, billId]));
+      return unwrap(payments)
+        .flatMap((payment) => {
+          const bill = billOf.get(billIdOf.get(payment.billPeriodId) ?? "");
+          return bill ? [{ payment, bill }] : [];
+        })
+        .slice(0, LATEST_PAYMENTS);
+    },
+  });
+}
+
 export function useSaveBill(today: LocalDate) {
   const { bills, billPeriods } = useRepositories();
   const refresh = useRefresh(queryKeys.bills.all);

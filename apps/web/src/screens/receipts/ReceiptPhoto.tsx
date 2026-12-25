@@ -1,5 +1,5 @@
 import type { Receipt } from "@listbud/domain";
-import { ImageOff } from "lucide-react";
+import { FileText, ImageOff } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useReceiptUrl } from "@/lib/useReceiptUrl";
 
@@ -10,6 +10,14 @@ const PAPER = { width: 3, height: 4 };
 export function ReceiptPhoto({ receipt, alt }: { receipt: Receipt; alt: string }) {
   const { t } = useTranslation("errors");
   const url = useReceiptUrl(receipt.id);
+  if (receipt.mimeType === "application/pdf") {
+    return (
+      <p className="flex items-center gap-3 rounded-lg border border-hairline bg-surface p-4 text-body">
+        <FileText aria-hidden className="size-6 shrink-0" />
+        PDF
+      </p>
+    );
+  }
   if (url === null) {
     return (
       <p className="flex items-center gap-3 rounded-lg bg-surface p-4 text-body text-mute">

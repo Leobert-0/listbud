@@ -27,3 +27,8 @@ export const receiptSchema = receiptInputSchema.extend({
 
 export type ReceiptInput = z.infer<typeof receiptInputSchema>;
 export type Receipt = z.infer<typeof receiptSchema>;
+
+const KINDS = { billPeriod: "bill", payment: "payment", expense: "purchase" } as const;
+
+/** What the photo is of. One that is saved for later counts as a purchase, which most receipts are. */
+export const receiptKindOf = (link: ReceiptLink | null): Receipt["kind"] => (link ? KINDS[link.entity] : "purchase");

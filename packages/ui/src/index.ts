@@ -33,6 +33,8 @@ export { MoreDetails } from "./components/more-details/MoreDetails";
 export { NextDueCard } from "./components/next-due-card/NextDueCard";
 export { OptionSheet } from "./components/option-sheet/OptionSheet";
 export { PhotoField } from "./components/photo-field/PhotoField";
+export { PhotoControl } from "./components/photo-viewer/PhotoControl";
+export { PHOTO_ZOOM, PhotoViewer } from "./components/photo-viewer/PhotoViewer";
 export { ReminderPicker } from "./components/reminder-picker/ReminderPicker";
 export { RepeatPicker } from "./components/repeat-picker/RepeatPicker";
 export { SearchField } from "./components/search-field/SearchField";

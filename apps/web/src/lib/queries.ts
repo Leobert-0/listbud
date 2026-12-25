@@ -44,12 +44,14 @@ export const queryKeys = {
     one: (id: string) => ["expenses", "one", id],
     habits: (today: LocalDate) => ["expenses", "habits", today],
   },
+  receipts: { all: ["receipts"], one: (id: string) => ["receipts", id] },
   /** Everything that is worked out from several kinds of records. */
   ledger: {
     all: ["ledger"],
     bills: (today: LocalDate) => ["ledger", "bills", today],
     bill: (id: string, today: LocalDate) => ["ledger", "bill", id, today],
     home: (today: LocalDate) => ["ledger", "home", today],
+    payments: ["ledger", "payments"],
   },
 } as const;
 

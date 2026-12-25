@@ -215,7 +215,8 @@ export function describeRepositories(name: string, create: () => Promise<Reposit
         expect(others).toEqual([]);
         const { id } = await data(repositories.expenses.save(expense));
         const linkedTo = { entity: "expense", id } as const;
-        await data(repositories.receipts.link(loose.id, linkedTo));
+        const linked = await data(repositories.receipts.link(loose.id, linkedTo));
+        expect(linked).toMatchObject({ linkedTo, kind: "purchase" });
         expect((await data(repositories.receipts.list({ linkedTo }))).map((row) => row.id)).toEqual([loose.id]);
         expect(await data(repositories.receipts.list({ linkedTo: null }))).toEqual([]);
       });

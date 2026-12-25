@@ -3,15 +3,22 @@ import { type ActorRefFrom, assign, fromPromise, setup } from "xstate";
 import type { RotateDeg } from "./prepareImage";
 
 export type PhotoSource = "camera" | "gallery";
-export type SaveRequest = Pick<Receipt, "kind" | "linkedTo"> & { rotateDeg: RotateDeg };
+export type SaveRequest = Pick<Receipt, "linkedTo"> & { rotateDeg: RotateDeg };
 
 /** The image itself is with whoever provides the actors, under the ID of the draft. */
-type CaptureContext = { draftId: string | null; source: PhotoSource; error: AppError | null };
+type CaptureContext = {
+  draftId: string | null;
+  /** Where the photo came from, and where another one comes from. */
+  source: PhotoSource;
+  error: AppError | null;
+  /** The receipt that was just saved. */
+  saved: Receipt | null;
+};
 type CaptureEvent =
   | { type: "START" }
   | { type: "PICK"; source: PhotoSource }
   /** A photo that came by itself: dropped on the window, or given back by Android after a restart. */
-  | { type: "RECEIVED"; draftId: string }
+  | { type: "RECEIVED"; draftId: string; source: PhotoSource }
   | { type: "FAILED"; error: AppError }
   | { type: "RETAKE" }
   | { type: "SAVE"; request: SaveRequest }
@@ -57,7 +64,7 @@ const captureMachine = setup({
 }).createMachine({
   id: "receiptCapture",
   initial: "choosing",
-  context: { draftId: null, source: "camera", error: null },
+  context: { draftId: null, source: "camera", error: null, saved: null },
   states: {
     choosing: {},
     picking: {
@@ -98,7 +105,11 @@ const captureMachine = setup({
         },
         onDone: {
           target: "saved",
-          actions: [{ type: "releaseDraft", params: ({ context }) => ({ draftId: context.draftId }) }, "clearDraft"],
+          actions: [
+            { type: "releaseDraft", params: ({ context }) => ({ draftId: context.draftId }) },
+            "clearDraft",
+            assign({ saved: ({ event }) => event.output }),
+          ],
         },
         onError: {
           target: "reviewing",
@@ -125,6 +136,7 @@ const captureMachine = setup({
       actions: [
         { type: "releaseDraft", params: ({ context }) => ({ draftId: context.draftId }) },
         { type: "keepDraft", params: ({ event }) => ({ draftId: event.draftId }) },
+        assign({ source: ({ event }) => event.source }),
         "clearError",
       ],
     },

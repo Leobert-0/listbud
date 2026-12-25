@@ -1,4 +1,4 @@
-import { ok } from "@listbud/domain";
+import { ok, receiptKindOf } from "@listbud/domain";
 import { newestFirst } from "../dateRange";
 import type { ReceiptRepository } from "../repositories";
 import type { SampleStore } from "../sample/sampleStore";
@@ -31,7 +31,8 @@ export function createSampleReceipts({ receipts }: SampleStore): ReceiptReposito
       const found = receipts.find(id);
       if (!found.ok) return found;
       const room = checkRoom(receipts.list(), id, linkedTo);
-      return room.ok ? receipts.save({ ...found.data, linkedTo }) : room;
+      if (!room.ok) return room;
+      return receipts.save({ ...found.data, linkedTo, kind: linkedTo ? receiptKindOf(linkedTo) : found.data.kind });
     },
     remove: async (id) => receipts.remove(id),
   };
