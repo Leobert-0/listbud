@@ -3,8 +3,10 @@ import { thumbnailId } from "@listbud/receipts";
 import { ReceiptTile } from "@listbud/ui";
 import { useReceiptUrl } from "@/lib/useReceiptUrl";
 
+type Props = { item: ReceiptItem; onPress: () => void };
+
 /** One receipt of the grid, with its small photo from the device. */
-export function ReceiptThumbnail({ item: { receipt, record, takenOn } }: { item: ReceiptItem }) {
+export function ReceiptThumbnail({ item: { receipt, record, takenOn }, onPress }: Props) {
   const url = useReceiptUrl(thumbnailId(receipt.id));
   return (
     <ReceiptTile
@@ -13,6 +15,7 @@ export function ReceiptThumbnail({ item: { receipt, record, takenOn } }: { item:
       takenOn={takenOn}
       url={url}
       isPdf={receipt.mimeType === "application/pdf"}
+      onPress={onPress}
     />
   );
 }

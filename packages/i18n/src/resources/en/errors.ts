@@ -58,6 +58,9 @@ export const errors = {
     pdfTooLarge: "This PDF is larger than 5 MB. Choose a smaller one, or take a photo of it.",
     notAPhoto: "This file could not be opened as a photo. Choose another one.",
   },
+  share: {
+    failed: "This could not be shared. Try again.",
+  },
   notifications: {
     failed: "Reminders could not be set. Try again.",
     browser: "Reminders appear inside the app when you use a browser",

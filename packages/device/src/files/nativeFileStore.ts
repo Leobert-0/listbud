@@ -2,6 +2,7 @@ import { Capacitor } from "@capacitor/core";
 import { Directory, Filesystem } from "@capacitor/filesystem";
 import { ok } from "@listbud/domain";
 import { fileError, fileMissing } from "./fileErrors";
+import { toBase64 } from "./toBase64";
 import type { FileStore } from "./types";
 
 const MISSING_FILE = "OS-PLUG-FILE-0008";
@@ -46,12 +47,3 @@ export const nativeFileStore: FileStore = {
     return ok(undefined);
   },
 };
-
-function toBase64(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(reader.error);
-    reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
-    reader.readAsDataURL(blob);
-  });
-}

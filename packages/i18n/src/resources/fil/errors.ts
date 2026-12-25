@@ -59,6 +59,9 @@ export const errors = {
     pdfTooLarge: "Mas malaki sa 5 MB ang PDF na ito. Pumili ng mas maliit, o kunan ito ng litrato.",
     notAPhoto: "Hindi mabuksan ang file na ito bilang litrato. Pumili ng iba.",
   },
+  share: {
+    failed: "Hindi ito naibahagi. Subukan ulit.",
+  },
   notifications: {
     failed: "Hindi na-set ang mga paalala. Subukan ulit.",
     browser: "Sa loob ng app lalabas ang mga paalala kapag browser ang gamit mo",

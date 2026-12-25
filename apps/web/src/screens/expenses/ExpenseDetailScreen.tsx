@@ -27,6 +27,7 @@ import { ReceiptPhoto } from "@/screens/receipts/ReceiptPhoto";
 /** M-11 */
 export function ExpenseDetailScreen({ expenseId }: { expenseId: string }) {
   const { t } = useTranslation(["expenses", "common", "errors"]);
+  const navigate = useNavigate();
   const today = useToday();
   const detail = useExpenseDetail(expenseId);
   const members = useMembers();
@@ -76,7 +77,12 @@ export function ExpenseDetailScreen({ expenseId }: { expenseId: string }) {
       {receipts.length > 0 ? (
         <div className="grid gap-4">
           {receipts.map((receipt, index) => (
-            <ReceiptPhoto key={receipt.id} receipt={receipt} alt={t("detail.photo", { number: index + 1 })} />
+            <ReceiptPhoto
+              key={receipt.id}
+              receipt={receipt}
+              alt={t("detail.photo", { number: index + 1 })}
+              onOpen={() => void navigate({ to: "/receipts/$receiptId", params: { receiptId: receipt.id } })}
+            />
           ))}
         </div>
       ) : null}

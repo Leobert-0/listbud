@@ -70,3 +70,74 @@ describe("the receipts", () => {
     await waitFor(() => expect(tiles()).toHaveLength(2));
   });
 });
+
+/** The messages of an earlier test can still be there, so this looks for its own. */
+const undo = async (message: string) => {
+  const toast = (await screen.findAllByText(message)).at(0)?.closest("li") as HTMLElement;
+  return within(toast).getByRole("button", { name: "Undo", hidden: true });
+};
+
+describe("one receipt", () => {
+  const openLoose = async () => {
+    const app = openApp("/receipts");
+    await app.user.click(await screen.findByRole("radio", { name: "Not linked yet" }));
+    await waitFor(() => expect(tiles()).toHaveLength(1));
+    await app.user.click(within(screen.getByRole("main")).getByRole("button", { name: /Not linked yet/ }));
+    await screen.findByRole("img", { name: "Photo of the receipt" });
+    return app;
+  };
+
+  it("shows the record it belongs to, and opens it", async () => {
+    const { user, path } = openApp("/receipts?show=payment");
+    await user.click((await screen.findAllByRole("button", { name: /School fees/ }))[0] as HTMLElement);
+    await screen.findByRole("img", { name: "Photo of the receipt" });
+    await user.click(await screen.findByRole("button", { name: /^School fees\s*Payment, Dec/ }));
+    await screen.findByRole("heading", { name: "School fees" });
+    expect(path()).toMatch(/^\/bills\//);
+  });
+
+  it("is linked to a bill, and Undo takes that back", async () => {
+    const { user } = await openLoose();
+    await user.click(screen.getByRole("button", { name: "Link to a record" }));
+    const sheet = within(await screen.findByRole("dialog"));
+    expect(sheet.queryByText("Save for later")).toBeNull();
+    await user.click(sheet.getByRole("button", { name: "A bill" }));
+    await user.click(await sheet.findByRole("button", { name: /^Internet/ }));
+    await screen.findByText(/^Bill due Dec/);
+    await user.click(await undo("Photo added to Internet"));
+    await waitFor(() => expect(screen.queryByText(/^Bill due Dec/)).toBeNull());
+  });
+
+  it("goes along to a new expense", async () => {
+    const { user, path } = await openLoose();
+    await user.click(screen.getByRole("button", { name: "Link to a record" }));
+    await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "New expense" }));
+    await waitFor(() => expect(path()).toBe("/expenses/new"));
+  });
+
+  it("is deleted from the menu, and comes back with Undo", async () => {
+    const { user, path } = await openLoose();
+    await user.click(screen.getByRole("button", { name: "More for this receipt" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Delete receipt" }));
+    await waitFor(() => expect(path()).toBe("/receipts"));
+    await screen.findByText("Every receipt is linked to a record.");
+    await user.click(await undo("Receipt deleted"));
+    await waitFor(() => expect(tiles()).toHaveLength(1));
+  });
+
+  it("is shared as a file whose name says only the day", async () => {
+    const { user, share } = await openLoose();
+    await user.click(screen.getByRole("button", { name: "Share" }));
+    await waitFor(() => expect(share.shared().map(({ name }) => name)).toEqual(["receipt-2026-12-25.svg"]));
+  });
+
+  it("gives a viewer no menu and no link, and says when it is gone", async () => {
+    useSession.setState({ sampleRole: "viewer" });
+    const { unmount } = await openLoose();
+    expect(screen.queryByRole("button", { name: "More for this receipt" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Link to a record" })).toBeNull();
+    unmount();
+    openApp("/receipts/missing");
+    await screen.findByText("This is no longer here. Someone may have deleted it.");
+  });
+});

@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 3 (Local data and bill engine), in progress
-**Last completed:** Item 30 Receipts (M-14) (2026-12-25)
+**Last completed:** Item 31 Receipt viewer (M-15) (2026-12-25)
 **In progress:** None
-**Next:** Item 31 Receipt viewer (M-15)
+**Next:** Photos in the forms (see Notes), then item 32 Reports (M-16)
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -102,7 +102,7 @@ Fill this in as items install packages. The planning references are in `library-
 - [x] 28 Capture receipt (M-12) (2026-12-25, feat/28-capture-receipt)
 - [x] 29 Review receipt (M-13) (2026-12-25, feat/29-review-receipt)
 - [x] 30 Receipts (M-14) (2026-12-25, feat/30-receipts)
-- [ ] 31 Receipt viewer (M-15)
+- [x] 31 Receipt viewer (M-15) (2026-12-25, feat/31-receipt-viewer)
 
 ### Phase 5: Reports, Budgets and Export
 
@@ -308,6 +308,9 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | A receipt whose record is gone counts as "Not linked yet", in the filter and on its tile | Otherwise no filter but "All" would show the photo, and it could not be linked again | packages/ledger/src/receiptList.ts |
 | 2026-12-25 | The search of receipts also finds the company of a bill, and reads an amount from its first digit | People look for "Meralco" and not for "Electricity". With "284" in the middle of an amount, short numbers would match nearly everything | packages/ledger/src/receiptList.ts |
 | 2026-12-25 | The tiles are on the canvas, not in a white card | The photos are white already, and a card around them would be a card in a card | packages/ui/src/components/receipt-tile/ |
+| 2026-12-25 | Deleting a receipt leaves its photo on the device, and `receipts.restore()` brings the record back | Undo has to bring back the photo too. The photos of deleted receipts are not cleaned up yet | packages/data/src/repositories.ts |
+| 2026-12-25 | A shared photo is copied to `shared/` in the cache first, and the copy is deleted at the next share | Android may share only from the cache, and the other app can still be reading the copy when the share sheet closes | packages/device/src/share/adapters.ts |
+| 2026-12-25 | The name of a shared receipt has only its day: `receipt-2026-12-25.jpg` | The person who gets the file does not have to know the name of the bill or the shop | apps/web/src/lib/useShareReceipt.ts |
 
 ---
 
@@ -337,6 +340,7 @@ These were made while writing the context files. Each can still change cheaply b
 
 _List i18n keys whose Filipino value is missing or machine-drafted. Remove them once reviewed._
 
+- `receipts:viewer`, `receipts:done.deleted`, `errors:share` (item 31)
 - `receipts:empty.noneFiltered`, `receipts:empty.allLinked`, `receipts:search`, `receipts:filter`, `receipts:tile` (item 30)
 - Category names in `project-overview.md` (table of built-in categories)
 - Bill statuses: Bayad na, Paparating, Malapit na, Lagpas na
@@ -358,6 +362,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 
 | Date | Phone model | Android | Item | Camera and picker | Notifications | Notes |
 |---|---|---|---|---|---|---|
+| 2026-12-25 | Emulator, 720 x 1560, 2 GB | 17 | 30, 31 | A photo from before | Not tried | Grid, viewer, share sheet with the photo. Back closes the share sheet, then the viewer |
 | 2026-12-25 | Emulator, 720 x 1560, 2 GB | 17 | 11 to 15 | Not tried | Not tried | WebView 149. Back closes the keyboard, a sheet, then the screen, asks before leaving a changed form, and leaves the app from Welcome. App icon, light status bar icons on navy, gallery in both languages and text sizes. Longest frame gap 33 ms in two runs |
 | 2026-12-25 | Emulator at 720 x 1280 (360 x 640 px) | 17 | 20 | Not tried | Not tried | Add an expense from Home with real taps: 4 taps and an amount. With the keyboard open, 341 px are left: amount, the first row of categories and Save are visible. With a slow keyboard Android scrolled the amount under the title bar; fixed and tried 10 times |
 | 2026-12-25 | Emulator, 720 x 1560, 2 GB | 17 | 16 to 21 | Not tried | Not tried | Airplane mode, Filipino, larger text. Larger text survives a restart. Back closes the keyboard, the sheet, then the screen |
@@ -449,3 +454,6 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: Item 30 was checked in Chrome at 360, 390 and 430 px in both languages, with normal and larger text. The detector had only its known hint about heading sizes. The waiting-to-upload and downloading tiles are in the gallery; the app shows them once photos are uploaded (item 52).
 - 2026-12-25: At 360 px with larger text, a word such as "Supermarket" can break before its last letter on a tile. It is still readable.
 - 2026-12-25: From item 30 on, every branch starts from the one before it, because the items need each other. Merge them into `dev` in the order of their numbers.
+- 2026-12-25: Item 31 was checked in Chrome at 360, 390 and 430 px in both languages, with normal and larger text, and the detector found nothing. Items 30 and 31 were also checked on the emulator with a saved camera photo: the small photo in the grid, the viewer, the share sheet, and closing that sheet. **Not checked:** a pinch with two real fingers, sending the photo to another app, and a PDF.
+- 2026-12-25: M-15 has no way to move a receipt from a wrong record to another one, because `ui-rules.md` has only "Delete" in its menu. The way out is to delete the photo and add it again. Worth a decision.
+- 2026-12-25: The emulator can stop at its start with a question about sending a crash report. `emulator -avd listbud -no-window -no-metrics -crash-report-mode never` starts without it, and sends nothing.

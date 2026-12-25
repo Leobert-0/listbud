@@ -9,6 +9,8 @@ type Props = {
   title: string;
   /** With this there is a cross in place of the arrow: a photo that is given up, not a screen to go back to. */
   onClose?: () => void;
+  /** One, such as a menu. */
+  action?: ReactNode;
   /** Takes all the space above the controls. Nothing covers it. */
   photo: ReactNode;
   /** One row of buttons with their names below them. */
@@ -18,7 +20,7 @@ type Props = {
 };
 
 /** Navy, so that a paper receipt is the brightest thing on the screen. */
-export function PhotoShell({ title, onClose, photo, controls, footer }: Props) {
+export function PhotoShell({ title, onClose, action, photo, controls, footer }: Props) {
   const { t } = useTranslation("common");
   const { system } = useDevice();
   const goBack = useGoBack();
@@ -39,6 +41,7 @@ export function PhotoShell({ title, onClose, photo, controls, footer }: Props) {
           {onClose ? <X aria-hidden /> : <ArrowLeft aria-hidden />}
         </Button>
         <h1 className="min-w-0 flex-1 text-body-strong text-on-dark">{title}</h1>
+        {action}
       </header>
       <main className="flex min-h-0 flex-1 flex-col gap-4 px-4">
         {/* One row of a fixed height. Without it, a long receipt makes the row grow and runs off the screen. */}

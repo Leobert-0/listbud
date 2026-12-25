@@ -33,11 +33,17 @@ const choices = [
   { name: "later", icon: Clock },
 ] as const;
 
-type Props = { open: boolean; onOpenChange: (open: boolean) => void; onChoose: (destination: Destination) => void };
+type Props = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** The photo is saved already, so there is nothing to save for later. */
+  isSaved?: boolean;
+  onChoose: (destination: Destination) => void;
+};
 type Step = "choices" | "bill" | "payment";
 
 /** What the photo is for. */
-export function LinkSheet({ open, onOpenChange, onChoose }: Props) {
+export function LinkSheet({ open, onOpenChange, isSaved = false, onChoose }: Props) {
   const { t } = useTranslation(["receipts", "common"]);
   const [step, setStep] = useState<Step>("choices");
   const [wasOpen, setWasOpen] = useState(open);
@@ -66,18 +72,20 @@ export function LinkSheet({ open, onOpenChange, onChoose }: Props) {
         <DrawerBody>
           {step === "choices" ? (
             <ul className="divide-y divide-hairline">
-              {choices.map(({ name, icon: Icon }) => (
-                <li key={name}>
-                  <button
-                    type="button"
-                    onClick={() => (name === "bill" || name === "payment" ? setStep(name) : onChoose({ type: name }))}
-                    className="flex min-h-16 w-full items-center gap-3 text-left text-body text-ink focus-visible:-outline-offset-2"
-                  >
-                    <Icon aria-hidden className="size-6 text-ink-muted" />
-                    {t(`link.${name}`)}
-                  </button>
-                </li>
-              ))}
+              {choices
+                .filter(({ name }) => !(isSaved && name === "later"))
+                .map(({ name, icon: Icon }) => (
+                  <li key={name}>
+                    <button
+                      type="button"
+                      onClick={() => (name === "bill" || name === "payment" ? setStep(name) : onChoose({ type: name }))}
+                      className="flex min-h-16 w-full items-center gap-3 text-left text-body text-ink focus-visible:-outline-offset-2"
+                    >
+                      <Icon aria-hidden className="size-6 text-ink-muted" />
+                      {t(`link.${name}`)}
+                    </button>
+                  </li>
+                ))}
             </ul>
           ) : step === "bill" ? (
             <Bills onChoose={onChoose} />

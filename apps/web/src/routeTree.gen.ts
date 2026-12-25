@@ -23,6 +23,7 @@ import { Route as DevGalleryRouteImport } from './routes/dev/gallery'
 import { Route as DevLanguageRouteImport } from './routes/dev/language'
 import { Route as DevTokensRouteImport } from './routes/dev/tokens'
 import { Route as ExpensesNewRouteImport } from './routes/expenses/new'
+import { Route as ReceiptsReceiptIdRouteImport } from './routes/receipts/$receiptId'
 import { Route as WelcomeIndexRouteImport } from './routes/welcome/index'
 import { Route as WelcomeHouseholdRouteImport } from './routes/welcome/household'
 import { Route as TabsBillsIndexRouteImport } from './routes/_tabs/bills.index'
@@ -105,6 +106,11 @@ const ExpensesNewRoute = ExpensesNewRouteImport.update({
   path: '/expenses/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReceiptsReceiptIdRoute = ReceiptsReceiptIdRouteImport.update({
+  id: '/receipts/$receiptId',
+  path: '/receipts/$receiptId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WelcomeIndexRoute = WelcomeIndexRouteImport.update({
   id: '/welcome/',
   path: '/welcome/',
@@ -179,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/dev/language': typeof DevLanguageRoute
   '/dev/tokens': typeof DevTokensRoute
   '/expenses/new': typeof ExpensesNewRoute
+  '/receipts/$receiptId': typeof ReceiptsReceiptIdRoute
   '/welcome/household': typeof WelcomeHouseholdRoute
   '/capture/': typeof CaptureIndexRoute
   '/welcome/': typeof WelcomeIndexRoute
@@ -205,6 +212,7 @@ export interface FileRoutesByTo {
   '/dev/language': typeof DevLanguageRoute
   '/dev/tokens': typeof DevTokensRoute
   '/expenses/new': typeof ExpensesNewRoute
+  '/receipts/$receiptId': typeof ReceiptsReceiptIdRoute
   '/welcome/household': typeof WelcomeHouseholdRoute
   '/': typeof TabsIndexRoute
   '/capture': typeof CaptureIndexRoute
@@ -234,6 +242,7 @@ export interface FileRoutesById {
   '/dev/language': typeof DevLanguageRoute
   '/dev/tokens': typeof DevTokensRoute
   '/expenses/new': typeof ExpensesNewRoute
+  '/receipts/$receiptId': typeof ReceiptsReceiptIdRoute
   '/welcome/household': typeof WelcomeHouseholdRoute
   '/_tabs/': typeof TabsIndexRoute
   '/capture/': typeof CaptureIndexRoute
@@ -264,6 +273,7 @@ export interface FileRouteTypes {
     | '/dev/language'
     | '/dev/tokens'
     | '/expenses/new'
+    | '/receipts/$receiptId'
     | '/welcome/household'
     | '/capture/'
     | '/welcome/'
@@ -290,6 +300,7 @@ export interface FileRouteTypes {
     | '/dev/language'
     | '/dev/tokens'
     | '/expenses/new'
+    | '/receipts/$receiptId'
     | '/welcome/household'
     | '/'
     | '/capture'
@@ -318,6 +329,7 @@ export interface FileRouteTypes {
     | '/dev/language'
     | '/dev/tokens'
     | '/expenses/new'
+    | '/receipts/$receiptId'
     | '/welcome/household'
     | '/_tabs/'
     | '/capture/'
@@ -347,6 +359,7 @@ export interface RootRouteChildren {
   DevLanguageRoute: typeof DevLanguageRoute
   DevTokensRoute: typeof DevTokensRoute
   ExpensesNewRoute: typeof ExpensesNewRoute
+  ReceiptsReceiptIdRoute: typeof ReceiptsReceiptIdRoute
   WelcomeHouseholdRoute: typeof WelcomeHouseholdRoute
   CaptureIndexRoute: typeof CaptureIndexRoute
   WelcomeIndexRoute: typeof WelcomeIndexRoute
@@ -456,6 +469,13 @@ declare module '@tanstack/react-router' {
       path: '/expenses/new'
       fullPath: '/expenses/new'
       preLoaderRoute: typeof ExpensesNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/receipts/$receiptId': {
+      id: '/receipts/$receiptId'
+      path: '/receipts/$receiptId'
+      fullPath: '/receipts/$receiptId'
+      preLoaderRoute: typeof ReceiptsReceiptIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/welcome/': {
@@ -576,6 +596,7 @@ const rootRouteChildren: RootRouteChildren = {
   DevLanguageRoute: DevLanguageRoute,
   DevTokensRoute: DevTokensRoute,
   ExpensesNewRoute: ExpensesNewRoute,
+  ReceiptsReceiptIdRoute: ReceiptsReceiptIdRoute,
   WelcomeHouseholdRoute: WelcomeHouseholdRoute,
   CaptureIndexRoute: CaptureIndexRoute,
   WelcomeIndexRoute: WelcomeIndexRoute,

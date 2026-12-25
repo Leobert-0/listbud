@@ -54,6 +54,18 @@ export const receipts = {
     noBills: "There are no bills yet.",
     noPayments: "There are no payments yet.",
   },
+  viewer: {
+    title: "Receipt",
+    photo: "Photo of the receipt",
+    menu: "More for this receipt",
+    delete: "Delete receipt",
+    rotate: "Rotate view",
+    share: "Share",
+    link: "Link to a record",
+    bill: "Bill due {{date}}",
+    payment: "Payment, {{date}}",
+    expense: "Purchase, {{date}}",
+  },
   leave: {
     title: "Leave without this photo?",
     message: "The photo is not saved yet.",
@@ -62,6 +74,7 @@ export const receipts = {
   },
   done: {
     linked: "Photo added to {{name}}",
+    deleted: "Receipt deleted",
     later: "Photo saved. Find it in Receipts, under Not linked yet.",
   },
 } as const;

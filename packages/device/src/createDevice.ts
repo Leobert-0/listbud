@@ -8,6 +8,7 @@ import { nativeNotifications } from "./notifications/nativeNotifications";
 import { createMockNotifications, webNotifications } from "./notifications/otherNotifications";
 import type { NotificationAdapter } from "./notifications/types";
 import { detectRuntime, type Runtime } from "./runtime";
+import { createMockShare, nativeShare, type ShareAdapter, webShare } from "./share/adapters";
 import { createMockSystem, nativeSystem, type SystemAdapter, webSystem } from "./system/adapters";
 
 export type Device = {
@@ -16,6 +17,7 @@ export type Device = {
   files: FileStore;
   notifications: NotificationAdapter;
   network: NetworkAdapter;
+  share: ShareAdapter;
   system: SystemAdapter;
 };
 
@@ -31,6 +33,7 @@ export function createDevice(
       files: createBlobFileStore(browserStorage),
       notifications: createMockNotifications(),
       network: createMockNetwork(),
+      share: createMockShare(),
       system: createMockSystem(),
     };
   }
@@ -41,6 +44,7 @@ export function createDevice(
     files: native ? nativeFileStore : createBlobFileStore(browserStorage),
     notifications: native ? nativeNotifications : webNotifications,
     network: deviceNetwork,
+    share: native ? nativeShare : webShare,
     system: native ? nativeSystem : webSystem,
   };
 }

@@ -29,3 +29,6 @@ playwright-report/
 .claude/
 .impeccable/*
 !.impeccable/config.json
+
+# The route generator writes here first
+.tanstack/

@@ -54,6 +54,18 @@ export const receipts = {
     noBills: "Wala pang bill.",
     noPayments: "Wala pang bayad.",
   },
+  viewer: {
+    title: "Resibo",
+    photo: "Litrato ng resibo",
+    menu: "Iba pa para sa resibong ito",
+    delete: "Burahin ang resibo",
+    rotate: "I-rotate",
+    share: "Ibahagi",
+    link: "I-link sa isang tala",
+    bill: "Bill na bayaran sa {{date}}",
+    payment: "Bayad, {{date}}",
+    expense: "Binili, {{date}}",
+  },
   leave: {
     title: "Aalis nang hindi sine-save ang litrato?",
     message: "Hindi pa naka-save ang litrato.",
@@ -62,6 +74,7 @@ export const receipts = {
   },
   done: {
     linked: "Naidagdag ang litrato sa {{name}}",
+    deleted: "Nabura ang resibo",
     later: "Na-save ang litrato. Nasa Resibo ito, sa ilalim ng Hindi pa naka-link.",
   },
 } as const;
