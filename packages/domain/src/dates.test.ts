@@ -48,5 +48,8 @@ describe("formatLocalDate", () => {
     expect(formatLocalDate("2026-12-28", "en")).toBe("Dec 28, 2026");
     expect(formatLocalDate("2026-12-28", "fil")).toBe("Dis 28, 2026");
     expect(formatLocalDate("2027-01-01", "en")).toBe("Jan 1, 2027");
+    expect(formatLocalDate("2026-12-28", "en", "short")).toBe("Dec 28");
+    expect(formatLocalDate("2026-12-28", "fil", "short")).toBe("Dis 28");
+    expect(formatLocalDate("2026-12-28", "en", "weekday")).toBe("Mon, Dec 28");
   });
 });

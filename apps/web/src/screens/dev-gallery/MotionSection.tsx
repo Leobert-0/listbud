@@ -1,8 +1,5 @@
-import { type BillStatus, formatPesos } from "@listbud/domain";
-import { Button, cn, SlidePanel, Swap, statusTokens, useCountingAmount } from "@listbud/ui";
-import { CircleCheck, TriangleAlert } from "lucide-react";
+import { Button, Money, SlidePanel, StatusBadge, Swap } from "@listbud/ui";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
 
 const BEFORE = 1_842_000;
 const AFTER = 2_087_075;
@@ -11,17 +8,13 @@ const AFTER = 2_087_075;
 export function MotionSection() {
   const [paid, setPaid] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
-  const total = useCountingAmount(paid ? AFTER : BEFORE);
 
   return (
     <>
       <div className="hl-card grid justify-items-start gap-3">
-        <p aria-hidden className="font-display text-stat-phone text-ink tabular">
-          {formatPesos(total)}
-        </p>
-        <p className="sr-only">{formatPesos(paid ? AFTER : BEFORE)}</p>
+        <Money size="stat" amount={paid ? AFTER : BEFORE} />
         <Swap id={paid ? "paid" : "overdue"}>
-          <SampleBadge status={paid ? "paid" : "overdue"} />
+          <StatusBadge status={paid ? "paid" : "overdue"} />
         </Swap>
         <Button variant="slate" onClick={() => setPaid((value) => !value)}>
           {paid ? "Take the payment back" : "Pay this bill"}
@@ -38,22 +31,5 @@ export function MotionSection() {
         </div>
       </div>
     </>
-  );
-}
-
-/** Until StatusBadge arrives with item 10. */
-function SampleBadge({ status }: { status: Extract<BillStatus, "paid" | "overdue"> }) {
-  const { t } = useTranslation("bills");
-  const Icon = status === "paid" ? CircleCheck : TriangleAlert;
-  return (
-    <span
-      className={cn(
-        "inline-flex min-h-6 items-center gap-1 whitespace-nowrap rounded-full border px-2 text-status",
-        statusTokens[status].badge,
-      )}
-    >
-      <Icon aria-hidden className="size-3.5" />
-      {t(`status.${status}`)}
-    </span>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { centavosSchema, formatPesos, parsePesos, sumCentavos } from "./money";
+import { centavosSchema, formatPesos, formatPesosShort, parsePesos, splitPesos, sumCentavos } from "./money";
 
 describe("parsePesos", () => {
   it.each([
@@ -33,5 +33,19 @@ describe("centavos", () => {
   it("add without losing a centavo", () => {
     expect(sumCentavos([10, 20])).toBe(30);
     expect(sumCentavos([])).toBe(0);
+  });
+});
+
+describe("display helpers", () => {
+  it("shortens an amount for a chart label", () => {
+    expect(formatPesosShort(18_420_00)).toBe("₱18.4k");
+    expect(formatPesosShort(950_00)).toBe("₱950");
+    expect(formatPesosShort(20_000_00)).toBe("₱20k");
+    expect(formatPesosShort(0)).toBe("₱0");
+  });
+
+  it("splits an amount into the two parts that are read aloud", () => {
+    expect(splitPesos(245075)).toEqual({ pesos: 2450, centavos: 75 });
+    expect(splitPesos(5)).toEqual({ pesos: 0, centavos: 5 });
   });
 });

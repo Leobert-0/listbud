@@ -36,12 +36,19 @@ export const localDateSchema = z.iso.date(message("errors:date.invalid"));
 export const monthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, message("errors:month.invalid"));
 export type Month = z.infer<typeof monthSchema>;
 
-const dateFormats = {
-  en: new Intl.DateTimeFormat("en-PH", { dateStyle: "medium", timeZone: "UTC" }),
-  fil: new Intl.DateTimeFormat("fil-PH", { dateStyle: "medium", timeZone: "UTC" }),
-};
+const dateStyles = {
+  /** Dec 28, 2026 */
+  long: { year: "numeric", month: "short", day: "numeric" },
+  /** Dec 28 */
+  short: { month: "short", day: "numeric" },
+  /** Mon, Dec 28 */
+  weekday: { weekday: "short", month: "short", day: "numeric" },
+} as const satisfies Record<string, Intl.DateTimeFormatOptions>;
 
-/** "Dec 28, 2026" or "Dis 28, 2026". UTC on both sides, so the day never moves. */
-export function formatLocalDate(date: LocalDate, language: keyof typeof dateFormats): string {
-  return dateFormats[language].format(toUtc(date));
+export type DateStyle = keyof typeof dateStyles;
+const locales = { en: "en-PH", fil: "fil-PH" } as const;
+
+/** UTC on both sides, so the day never moves. */
+export function formatLocalDate(date: LocalDate, language: keyof typeof locales, style: DateStyle = "long"): string {
+  return new Intl.DateTimeFormat(locales[language], { ...dateStyles[style], timeZone: "UTC" }).format(toUtc(date));
 }

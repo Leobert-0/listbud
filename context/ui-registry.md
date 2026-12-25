@@ -95,6 +95,41 @@ Every entry below has status `planned`.
 - Used by: M-04, M-16, W-02
 - Notes: hidden from screen readers; the month is already in the heading. Filipino uses `ene`, `peb`, `mar`, `abr`, `may`, `hun`, `hul`, `ago`, `set`, `okt`, `nob`, `dis`.
 
+### Content components and forms (`packages/ui/src/components/`, item 10)
+
+Status `built`, in the gallery sections Money and dates, Badges, List, Category tile, Choices, Empty and error, Data table, and Forms. The folder is the name in kebab case; `ListCard` and `ListRow` share `list/`. The classes follow the recipes in `ui-tokens.md`.
+
+| Component | Props | Notes |
+|---|---|---|
+| Card | `as`, `className` | Cannot be tapped. A group that can is a ListRow |
+| ListCard / ListRow | `label`; `leading`, `title`, `subtitle`, `trailing`, `onPress`, `disabled` | One card per list. The whole row is the target |
+| SectionHeading | `title`, `action` | A real `h2`, with no label above it |
+| StatusBadge | `status` | The only way to show a bill status. Wrap it in `Swap` where it can change |
+| LabelBadge | text | 10 px, for "Sample data" |
+| Money | `amount`, `size`: `row`, `body`, `stat`; `short` | The only component that prints an amount. `stat` counts to a new value |
+| DateText | `date`, `today`, `style`: `relative`, `short`, `long` | Words up to 6 days ahead. For late bills use `common:day.overdue` |
+| DetailRow | `label` | Inside a `<dl>` |
+| CategoryTile | `category`, `size`: 40, 48 | Takes a category, not an icon name |
+| ChipGroup | `label`, `options`, `value`, `onChange`, `multiple`, `layout`: `wrap`, `scroll`, `describedBy` | Real radio buttons or checkboxes. `ChoiceChip` is inside it |
+| SegmentedControl | `label`, `options`, `value`, `onChange` | Two or three options |
+| SearchField | `label`, `value`, `onChange` | With a clear button |
+| EmptyState | `message`, `action` | No picture |
+| ErrorNote | `message`, `onRetry` | Takes the place of the content |
+| OptionSheet | `label`, `placeholder`, `options`, `value`, `onChange` | In place of a dropdown on phones |
+| InitialsAvatar | `name` | 36 px |
+| DataTable | `label`, `columns`, `rows`, `rowId`, `selectedId`, `onSelect`, `initialSort` | Wide screens: W-02, W-03, W-04. Arrow keys and Enter. A column can have a `total` |
+| Field | `label`, `optional`, `helper`, `error` | The child is a function that gets the `id` and `aria-` props |
+| AmountField | `label`, `value`, `onChange`, `error`, `autoFocus` | Centavos or null. Tidies its text on blur |
+| DateField | `label`, `value`, `today`, `onChange`, `quickDays`, `min`, `max`, `error` | `quickDays={false}` for a first due date |
+| CategoryPicker | `label`, `categories`, `value`, `onChange`, `error` | Pass the most used first. The chosen one is always a chip |
+| MethodPicker | `label`, `value`, `onChange` | |
+| RepeatPicker | `label`, `value`, `onChange`, `nextDates` | The form gets the dates from `dueDatesUntil()` |
+| ReminderPicker | `label`, `value`, `onChange` | Days before: 3, 1, 0 |
+| PhotoField | `label`, `photos`, `max`, `onAdd`, `onOpen`, `onRemove` | `max` is `MAX_RECEIPTS_PER_RECORD` |
+| MoreDetails | `open`, `onOpenChange` | The form keeps `open` in preferences |
+
+`@listbud/ui` may not import code from `domain`, so the app passes `formatPesos()` and the date helpers in with `DomainHelpersProvider`. Inside the package, read them with `useDomainHelpers()`. The behaviour of these components is tested in `apps/web/src/test/components.test.tsx`, where the real helpers and texts are available.
+
 ### Motion (item 09)
 
 Status `built`, in the gallery section Motion. Sheets are under Drawer; press feedback is on every button.
@@ -121,82 +156,6 @@ Status `built`, in the gallery section Motion. Sheets are under Drawer; press fe
 | AddSheet | `apps/web/src/layout/AddSheet.tsx` | Photo of a receipt, Expense, Bill |
 | ActionBand | `apps/web/src/layout/ActionBand.tsx` | One main button, one optional text button |
 | SidePanel | `apps/web/src/layout/SidePanel.tsx` | 400 px; record details or Ask |
-
-### Content components (`@listbud/ui`, item 10)
-
-**Card**
-- Variants: `default`
-- Props: `as`
-- Notes: no `onPress`. A tappable group is a list row.
-
-**ListCard / ListRow**
-- ListRow props: `leading` (icon tile or thumbnail), `title`, `subtitle`, `trailing`, `onPress?`
-- States: default, pressed, focus, disabled
-
-**SectionHeading**
-- Props: `title`, `action?`
-- Notes: a real `h2`. There is no eyebrow prop.
-
-**StatusBadge**
-- Props: `status: BillStatus`
-- Classes: Status recipe plus `statusTokens[status].badge`
-- Notes: the only way to show a bill status. Icon and word are always there.
-
-**LabelBadge**
-- 10 px decorative label for "Sample data"
-
-**Money**
-- Props: `amount: Centavos`, `size: "row" | "body" | "stat"`, `short?`
-- Notes: the only component that prints an amount. It applies `tabular`, `formatPesos()` and a spoken form for screen readers.
-
-**DateText**
-- Props: `date: LocalDate`, `today: LocalDate`, `style: "relative" | "short" | "long"`
-
-**DetailRow**
-- Label on the left, value on the right
-
-**CategoryTile**
-- Icon in a canvas tile. Sizes 40 and 48. Takes a category, not an icon name
-
-**ChoiceChip / ChipGroup**
-- Single and multi-select; wrap or scroll; selected state has a check icon
-
-**SegmentedControl**
-- Two or three options, slate track, white segment. Built on radio inputs
-
-**SearchField**
-- Pill input with a search icon and a clear button
-
-**EmptyState**
-- Props: `message`, `action?`
-- Notes: text and one action. No picture
-
-**ErrorNote**
-- Props: `message`, `onRetry?`
-
-**OptionSheet**
-- Bottom sheet with a list of choices and a check on the current one; replaces a dropdown on phones
-
-**InitialsAvatar**
-- 36 px, slate, initials. Takes a person's name
-
-**DataTable**
-- Wide screens: sortable headings, keyboard movement, selected row, optional total row
-- Used by: W-02, W-03, W-04
-
-### Forms (item 10)
-
-| Component | Notes | Used by |
-|---|---|---|
-| Field | Label, control, helper, error; links them for screen readers | All forms |
-| AmountField | Large Space Grotesk input, number keypad, formats on blur, returns centavos or null | M-06, M-08, M-10 |
-| DateField | Today and Yesterday chips plus the phone's date picker; returns `LocalDate` | M-06, M-08, M-10 |
-| CategoryPicker | Six most used, then all, with search | M-06, M-10 |
-| MethodPicker | Payment method chips | M-08, M-10 |
-| RepeatPicker | Five choices plus the line with the next three dates | M-06 |
-| ReminderPicker | Chips: 3 days before, 1 day before, on the day | M-06, M-20 |
-| PhotoField | Thumbnail row and "Add a photo"; up to 5 | M-06, M-08, M-10 |
-| MoreDetails | Closed section that remembers its state | All forms |
 
 ### Bills and expenses
 
