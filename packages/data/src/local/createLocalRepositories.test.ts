@@ -122,8 +122,7 @@ describe("the local database", () => {
 
     it("hears about every synced kind of record", async () => {
       const { id: householdId } = await start();
-      await repositories.bills.save(bill);
-      await repositories.bills.ensurePeriods("2026-12-25");
+      await repositories.bills.save(bill, CONTRACT_TODAY);
       const [period] = await db.billPeriods.toArray();
       if (!period) throw new Error("No period");
       await repositories.payments.record({
@@ -158,8 +157,7 @@ describe("the local database", () => {
 
     it("takes the payment back when the amount of its period cannot be saved", async () => {
       await start();
-      await repositories.bills.save(bill);
-      await repositories.bills.ensurePeriods("2026-12-25");
+      await repositories.bills.save(bill, CONTRACT_TODAY);
       const [period] = await db.billPeriods.toArray();
       if (!period) throw new Error("No period");
       vi.spyOn(db.billPeriods, "put").mockImplementation(() => Dexie.Promise.reject(new Error("no")));
@@ -180,10 +178,16 @@ describe("the local database", () => {
     });
   });
 
+  it("saves no bill when its periods cannot be made", async () => {
+    await start();
+    vi.spyOn(db.billPeriods, "put").mockImplementation(() => Dexie.Promise.reject(new Error("no")));
+    expect((await repositories.bills.save(bill, CONTRACT_TODAY)).ok).toBe(false);
+    expect(await db.bills.count()).toBe(0);
+  });
+
   it("does not bring back a period that was deleted", async () => {
     await start();
-    await repositories.bills.save(bill);
-    await repositories.bills.ensurePeriods("2026-12-25");
+    await repositories.bills.save(bill, CONTRACT_TODAY);
     await db.billPeriods.toCollection().modify({ deletedAt: "2026-12-25T01:00:00.000Z" });
     await repositories.bills.ensurePeriods("2026-12-25");
     expect(await repositories.billPeriods.listByDueDate()).toEqual({ ok: true, data: [] });

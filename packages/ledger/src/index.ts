@@ -1,4 +1,5 @@
 export { type BillMonth, billMonths, type StillToPay, stillToPay } from "./billList";
+export { type EditPlan, ensureBillPeriods, type PlannedPeriod, replanBillPeriods } from "./billPeriods";
 export { type BillStatusInput, billStatus, DUE_SOON_DAYS } from "./billStatus";
 export { type BillSummary, billSummaries, currentSummary, NEXT_DUE_DAYS, type NextDue, nextDue } from "./billSummary";
 export { type CategoryDefinition, type CategoryIconName, categoryIconNames } from "./categories/contract";

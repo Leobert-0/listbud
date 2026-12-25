@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 3 (Local data and bill engine), in progress
-**Last completed:** Item 22 Local database and repositories (2026-12-25)
+**Last completed:** Item 23 Bill cycle engine (2026-12-25)
 **In progress:** None
-**Next:** Item 23 Bill cycle engine
+**Next:** Item 24 Ledger and totals
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -90,7 +90,7 @@ Fill this in as items install packages. The planning references are in `library-
 ### Phase 3: Local Data and Bill Engine
 
 - [x] 22 Local database and repositories (2026-12-25, feat/22-local-database)
-- [ ] 23 Bill cycle engine
+- [x] 23 Bill cycle engine (2026-12-25, feat/23-bill-cycle)
 - [ ] 24 Ledger and totals
 - [ ] 25 Screens on local data
 - [ ] 26 Offline dry run
@@ -288,6 +288,9 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | The database also has tables for households, members, custom categories, category preferences, budgets and conversations, and indexes only what is queried | The first draft in `architecture.md` left these records out | packages/data/src/db.ts, architecture.md |
 | 2026-12-25 | Which household is open is kept in the `syncState` table, in the same transaction that creates it | In Preferences the two could disagree after a crash | packages/data/src/local/currentHousehold.ts |
 | 2026-12-25 | A new household makes no outbox entry | `create_household` tells the server about it at the first sign-in | packages/data/src/households/repository.ts |
+| 2026-12-25 | `bills.save()` takes today's date and saves the bill with its periods in one transaction | A bill without its periods would be invisible in every list | packages/data/src/repositories.ts |
+| 2026-12-25 | An amount that somebody typed for a coming bill survives every edit of the bill | "Never lose what someone typed" is stronger than "removed and created again" | packages/ledger/src/billPeriods.ts |
+| 2026-12-25 | After a change, a screen that is still loading for the first time is loaded again | TanStack Query would keep the old answer. New bills stayed invisible after the app started | apps/web/src/lib/useChange.ts |
 
 ---
 
@@ -308,6 +311,7 @@ These were made while writing the context files. Each can still change cheaply b
 | 11 | Check the two survey figures in `project-overview.md` against the PSA release | Team | Before any paper or pitch |
 | 12 | May `@listbud/ui` import functions from `@listbud/domain`, not only types? `architecture.md` says types only, but `ui-registry.md` gives `Money` and `AmountField` jobs that need `formatPesos()` and `parsePesos()`. For now the app passes the functions in with `DomainHelpersProvider`. Allowing the import would remove that provider | Team | Any time; it works as it is |
 | 13 | Must an expense show who added it? `ui-rules.md` (M-11) lists "added by", but the record only has "paid by". Adding it changes the data model, so decide before item 22 if possible | Team | Item 22 |
+| 14 | Two cases of editing a bill where the rules may surprise someone. (a) An overdue, unpaid due date that was simply entered wrong stays after the date is corrected, because past periods are kept; today the way out is to delete the bill. (b) An amount typed for 28 December does not move along when the due date becomes 30 December. Should an edit replace a past period that is unpaid, and carry a typed amount to the new date of the same month? | Team | Before the family trial (Phase 12) |
 
 ---
 
@@ -389,7 +393,6 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: Item 16 was checked in Chrome at 360, 390, 430 and 768 px in both languages, with normal and larger text. The "No bills match" state cannot be reached with the sample household yet; test it in item 18, by paying the overdue bill.
 - 2026-12-25: A tap on an older bill opens the bill, not that month. Item 18 decides how an older period opens.
 - 2026-12-25: Item 17 was checked in Chrome at 360, 390, 430 and 768 px in both languages, with normal and larger text. The photo of M-06 is not there yet, because a photo cannot be kept safely before the image pipeline (item 27). Add it with item 28.
-- 2026-12-25: Until item 23, editing a bill changes the bill but not the unpaid bills that were already made from it.
 - 2026-12-25: A bill can be edited at `/bills/$billId/edit`. The menu that opens it comes with item 18.
 - 2026-12-25: Item 18 was checked in Chrome at 360, 390, 430 and 768 px in both languages, with normal and larger text. The "No bills match" state is now tested, by paying the overdue bill.
 - 2026-12-25: The photos of M-07 and M-08 (receipts of a bill, proof of a payment) come with items 27 and 28.
@@ -409,3 +412,4 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: Item 22 was also tried in Chrome with `VITE_DATA_MODE=local`: household, expense, reload, all there. With 4,001 expenses Home opens in 0.2 s; the list of all dates takes 2.3 s, because it draws every row. Item 25 has to load it in parts.
 - 2026-12-25: **For item 25:** on Android the `started` preference survives when Android clears the web storage, but the database does not. The app must then not open Home without a household. Decide from the database, not from the preference.
 - 2026-12-25: Chrome said no to `navigator.storage.persist()` on a new profile, which is normal. Check the answer of the Android WebView in item 25.
+- 2026-12-25: Item 23 was checked in Chrome in both languages: bill list, bill detail and Home. In sample mode the engine now adds 8 bills for January and February at the start.

@@ -140,6 +140,7 @@ Status `built`.
 | ExpenseFilters | `apps/web/src/screens/expenses/ExpenseFilters.tsx` | `search`, `today`, `onChange`. Dates and category. The address holds the choice |
 | ExpenseFields, useExpenseHabits | `apps/web/src/screens/expenses/ExpenseFields.tsx`, `apps/web/src/lib/expenseQueries.ts` | The fields of M-10. The habits are the categories, most used first in 90 days, and the last method |
 | useFieldAboveKeyboard | `apps/web/src/lib/useFieldAboveKeyboard.ts` | In StackShell. Brings the focused field back when a slow keyboard makes Android scroll it under the title bar |
+| useBillCycle | `apps/web/src/lib/useBillCycle.ts` | In RootLayout. Makes the coming bills at app start and when a new day begins |
 | ReceiptPhoto, useReceiptUrl | `apps/web/src/screens/receipts/ReceiptPhoto.tsx`, `apps/web/src/lib/useReceiptUrl.ts` | A receipt at full width. Keeps its place while loading, and says so when the photo is not on this device |
 | useRefresh, useWithUndo | `apps/web/src/lib/useChange.ts` | Refreshes what a change touches. `run(message, work, undo)` does it and offers Undo |
 | useCategoryLookup | `apps/web/src/lib/queries.ts` | Name and icon for a category ID, for the rows |

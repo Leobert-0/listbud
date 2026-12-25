@@ -2,6 +2,7 @@ import { Toaster } from "@listbud/ui";
 import { Outlet, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useAndroidBack } from "@/lib/useAndroidBack";
+import { useBillCycle } from "@/lib/useBillCycle";
 import { useDisplaySettings } from "@/lib/useDisplaySettings";
 import { findTab } from "./tabs";
 
@@ -11,6 +12,7 @@ export function RootLayout() {
   const onTab = useRouterState({ select: (state) => findTab(state.location.pathname) !== undefined });
   useAndroidBack();
   useDisplaySettings();
+  useBillCycle();
   return (
     <>
       <Outlet />

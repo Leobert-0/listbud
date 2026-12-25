@@ -48,8 +48,7 @@ export function useSaveBill(today: LocalDate) {
   const refresh = useRefresh(queryKeys.bills.all);
   return useMutation({
     mutationFn: async ({ input, firstAmountCentavos }: BillToSave) => {
-      const bill = unwrap(await bills.save(input));
-      unwrap(await bills.ensurePeriods(today));
+      const bill = unwrap(await bills.save(input, today));
       if (firstAmountCentavos !== null) {
         const first = billPeriodId(bill.id, bill.recurrence.firstDueOn);
         unwrap(await billPeriods.setAmount(first, { amountCentavos: firstAmountCentavos, usage: null }));
@@ -67,17 +66,14 @@ export function useBillActions(today: LocalDate) {
   const { t } = useTranslation("bills");
   const { bills, billPeriods, payments } = useRepositories();
   const { run } = useWithUndo(queryKeys.bills.all);
-  const restore = (bill: Bill) => () => bills.save(bill);
+  const restore = (bill: Bill) => () => bills.save(bill, today);
   return {
     end: (bill: Bill, lastDueOn: LocalDate, date: string) =>
       run(t("done.ended", { date }), () => bills.end(bill.id, lastDueOn), restore(bill)),
     restart: (bill: Bill) =>
       run(
         t("done.restarted"),
-        async () => {
-          const saved = await bills.save({ ...bill, recurrence: { ...bill.recurrence, lastDueOn: null } });
-          return saved.ok ? bills.ensurePeriods(today) : saved;
-        },
+        () => bills.save({ ...bill, recurrence: { ...bill.recurrence, lastDueOn: null } }, today),
         restore(bill),
       ),
     remove: (bill: Bill) => run(t("done.deleted"), () => bills.remove(bill.id), restore(bill)),
