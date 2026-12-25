@@ -1,0 +1,5 @@
+[install]
+# Pin exact versions, so every machine and every build uses the same ones.
+exact = true
+# The Android project refers to files in the root node_modules, which the isolated layout would move.
+linker = "hoisted"

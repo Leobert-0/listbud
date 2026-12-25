@@ -6,10 +6,10 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 
 ## Current Status
 
-**Phase:** 0 (Workspace foundation), not started
-**Last completed:** Context files written for HomeLedger (2026-12-25). No code exists yet.
+**Phase:** 0 (Workspace foundation), in progress
+**Last completed:** Item 01 Monorepo scaffold (2026-12-25)
 **In progress:** None
-**Next:** Item 01 Monorepo scaffold
+**Next:** Item 02 Tooling
 **Blocked:** None. Open questions 1 to 3 should be answered before item 04.
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -34,8 +34,8 @@ Fill this in as items install packages. The planning references are in `library-
 
 | Package | Pinned | Notes |
 |---|---|---|
-| node | _pending_ | 24 or newer |
-| bun | _pending_ | Item 01 |
+| node | 24.11.1 | 24 or newer |
+| bun | 1.4.5 | Item 01 |
 | turbo, @biomejs/biome, typescript, vitest | _pending_ | Items 01 and 02 |
 | react, react-dom, vite, tailwindcss, vite-plugin-pwa | _pending_ | Item 03 |
 | @tanstack/react-router, @tanstack/react-query | _pending_ | Item 03 |
@@ -58,7 +58,7 @@ Fill this in as items install packages. The planning references are in `library-
 
 ### Phase 0: Workspace Foundation
 
-- [ ] 01 Monorepo scaffold
+- [x] 01 Monorepo scaffold (2026-12-25, feat/01-monorepo-scaffold)
 - [ ] 02 Tooling
 - [ ] 03 Web app shell (browser)
 - [ ] 04 Capacitor Android shell and device check screen
@@ -228,7 +228,9 @@ These were made while writing the context files. Each can still change cheaply b
 
 ## Decisions Made During Build
 
-_Add decisions here as they are made during implementation._
+| Date | Decision | Reason | Files |
+|---|---|---|---|
+| 2026-12-25 | Bun uses the `hoisted` layout and exact versions (`bunfig.toml`) | New Bun workspaces default to `isolated`. The Android project that Capacitor generates points into `node_modules` | bunfig.toml |
 
 ---
 
@@ -276,3 +278,4 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 
 - 2026-12-25: What was checked while writing the context files, in a scratch project outside this repository. Money, date, repeat, status, outbox, mapper, capture machine and amount check samples were type-checked with TypeScript 7.1.2 and tested. Date tests passed in Manila, Los Angeles and Auckland time. The SQL for households, expenses, invites, receipt storage and the Ask limit ran in PGlite with stand-ins for Supabase's own schemas, with an owner, a member, a viewer and a stranger. `prepareImage()` ran in Chrome on a 12-megapixel photo: the GPS data was gone, the rotation was right, and the file was about 630 KB. The tokens and class recipes compile with Tailwind 4.3.5, and the ₱ sign was checked in the font files. A throwaway Home screen at 360 px had no findings in Impeccable's detector.
 - 2026-12-25: What was **not** checked: anything on a physical phone, a real Supabase project, and the Edge Function outline. The push, pull, upload, camera, file store and notification samples were type-checked against the real packages but not run. Items 04, 28, 37, 43 to 51 and 54 do that.
+- 2026-12-25: The repository has no remote yet, so each item is a branch merged into `dev` locally instead of a pull request. `tooling/typescript/base.json` was written in item 01, because the empty packages cannot be typechecked without it.

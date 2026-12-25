@@ -1,0 +1,6 @@
+{
+  "extends": "@homeledger/tsconfig/base.json",
+  "include": [
+    "src"
+  ]
+}

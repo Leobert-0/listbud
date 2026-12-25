@@ -1,0 +1,5 @@
+{
+  "name": "@homeledger/vitest-config",
+  "private": true,
+  "type": "module"
+}
