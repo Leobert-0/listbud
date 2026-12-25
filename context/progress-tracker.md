@@ -1,0 +1,278 @@
+# Progress Tracker
+
+Update this file after every completed build-plan item. Any AI agent or team member reading it should immediately know what is done, what is in progress, what is next, which decisions were made, and which questions are still open.
+
+---
+
+## Current Status
+
+**Phase:** 0 (Workspace foundation), not started
+**Last completed:** Context files written for HomeLedger (2026-12-25). No code exists yet.
+**In progress:** None
+**Next:** Item 01 Monorepo scaffold
+**Blocked:** None. Open questions 1 to 3 should be answered before item 04.
+**Build target:** Version 1 (Phases 0 to 12)
+
+---
+
+## How to Update
+
+After finishing an item:
+
+1. Tick the item below and add the date and the pull request or commit reference: `- [x] 05 Tokens, fonts and base styles (2027-01-14, #12)`.
+2. Update Current Status.
+3. Add any decision to Decisions Made During Build, with date, reason, and the context files you changed.
+4. Add workarounds, surprises and deviations to Notes.
+5. Add new Filipino strings that need native review to the review list.
+6. If the item touched device features, add a row to the Device QA Log.
+
+---
+
+## Pinned Versions
+
+Fill this in as items install packages. The planning references are in `library-docs.md`; they are the newest versions on npm on 25 December 2026, not installed versions.
+
+| Package | Pinned | Notes |
+|---|---|---|
+| node | _pending_ | 24 or newer |
+| bun | _pending_ | Item 01 |
+| turbo, @biomejs/biome, typescript, vitest | _pending_ | Items 01 and 02 |
+| react, react-dom, vite, tailwindcss, vite-plugin-pwa | _pending_ | Item 03 |
+| @tanstack/react-router, @tanstack/react-query | _pending_ | Item 03 |
+| @capacitor/* | _pending_ | Item 04 |
+| Fontsource packages | _pending_ | Item 05 |
+| zod, ulid | _pending_ | Item 06 |
+| i18next, react-i18next, zustand | _pending_ | Item 07 |
+| shadcn primitives and peers | _pending_ | Item 08 |
+| motion | _pending_ | Item 09 |
+| react-hook-form, @hookform/resolvers | _pending_ | Item 17 |
+| dexie, fake-indexeddb | _pending_ | Item 22 |
+| xstate, @xstate/react | _pending_ | Item 28 |
+| recharts | _pending_ | Item 33 |
+| supabase (CLI), @electric-sql/pglite | _pending_ | Items 43 to 45 |
+| @supabase/supabase-js | _pending_ | Item 47 |
+
+---
+
+## Progress
+
+### Phase 0: Workspace Foundation
+
+- [ ] 01 Monorepo scaffold
+- [ ] 02 Tooling
+- [ ] 03 Web app shell (browser)
+- [ ] 04 Capacitor Android shell and device check screen
+- [ ] 05 Tokens, fonts and base styles
+- [ ] 06 Domain schemas and sample data
+- [ ] 07 Internationalisation
+
+### Phase 1: Design System
+
+- [ ] 08 Primitives
+- [ ] 09 Motion
+- [ ] 10 Core components
+- [ ] 11 Brand, icons and empty states
+- [ ] 12 Shells and navigation
+- [ ] 13 Component gallery
+
+### Phase 2: Core Screens
+
+- [ ] 14 Welcome, sign-in and household setup (M-01 to M-03)
+- [ ] 15 Home (M-04)
+- [ ] 16 Bills (M-05)
+- [ ] 17 Add or edit bill (M-06)
+- [ ] 18 Bill detail and record payment (M-07, M-08)
+- [ ] 19 Expenses and expense detail (M-09, M-11)
+- [ ] 20 Add or edit expense (M-10)
+- [ ] 21 Settings and categories (M-23, M-19)
+
+### Phase 3: Local Data and Bill Engine
+
+- [ ] 22 Local database and repositories
+- [ ] 23 Bill cycle engine
+- [ ] 24 Ledger and totals
+- [ ] 25 Screens on local data
+- [ ] 26 Offline dry run
+
+### Phase 4: Receipts
+
+- [ ] 27 Image pipeline and file store
+- [ ] 28 Capture receipt (M-12)
+- [ ] 29 Review receipt (M-13)
+- [ ] 30 Receipts (M-14)
+- [ ] 31 Receipt viewer (M-15)
+
+### Phase 5: Reports, Budgets and Export
+
+- [ ] 32 Reports (M-16)
+- [ ] 33 Category trend (M-17)
+- [ ] 34 Budgets (M-18)
+- [ ] 35 Export (M-25)
+
+### Phase 6: Reminders
+
+- [ ] 36 Reminder planner
+- [ ] 37 Android notifications
+- [ ] 38 Reminders screen (M-20)
+
+### Phase 7: Ask on the Device
+
+- [ ] 39 Ask lookups and answer rules
+- [ ] 40 Local brain
+- [ ] 41 Ask sheet and screen (M-21)
+- [ ] 42 Drafts from chat
+
+### Phase 8: Supabase Foundation
+
+- [ ] 43 Supabase project and CLI
+- [ ] 44 Database schema
+- [ ] 45 Access rules and tests
+- [ ] 46 Receipt storage bucket
+- [ ] 47 Accounts (M-02, M-03)
+
+### Phase 9: Sync and Sharing
+
+- [ ] 48 Outbox runner
+- [ ] 49 Push
+- [ ] 50 Pull
+- [ ] 51 Receipt upload and download
+- [ ] 52 Conflicts and sync screen (M-24)
+- [ ] 53 Household sharing (M-22)
+
+### Phase 10: Ask Online
+
+- [ ] 54 Ask Edge Function
+- [ ] 55 Remote brain and lookup loop
+- [ ] 56 Ask safety and quality pass
+
+### Phase 11: Wide Layout
+
+- [ ] 57 Sidebar shell and dashboard (W-01, W-02)
+- [ ] 58 Bills and expenses tables (W-03, W-04)
+- [ ] 59 Receipts and reports (W-05, W-06)
+- [ ] 60 Household and settings (W-07)
+
+### Phase 12: Release
+
+- [ ] 61 Sample household
+- [ ] 62 Screenshot pass
+- [ ] 63 Accessibility and Impeccable pass
+- [ ] 64 Device QA
+- [ ] 65 Release build
+
+### After Version 1 (Phases 13 to 16)
+
+- [ ] Phase 13: Receipt reading (66 to 67)
+- [ ] Phase 14: More places (68 to 70)
+- [ ] Phase 15: Stronger protection (71 to 73, release gates)
+- [ ] Phase 16: Household extras (74 to 75)
+
+---
+
+## Feature Status
+
+One row per feature from the project brief. Status values: `planned`, `ui`, `local`, `synced`, `done`.
+
+| Feature | Items | Status | Works offline | Notes |
+|---|---|---|---|---|
+| Record household expenses | 19, 20, 25 | planned | Yes | |
+| Track monthly bills with due dates | 16 to 18, 23 | planned | Yes | |
+| Categories | 06, 21 | planned | Yes | 16 built in |
+| Capture or upload receipt photos | 27 to 31 | planned | Yes | |
+| Dashboard | 15, 57 | planned | Yes | Home on phones, Dashboard on wide screens |
+| Expense summaries and trends | 24, 32, 33 | planned | Yes | |
+| Budgets | 34 | planned | Yes | Added to the brief; confirm (question 9) |
+| Payment reminders | 36 to 38 | planned | Yes | Android notifications; inside the app in a browser |
+| Android APK | 04, 65 | planned | | |
+| Offline-first storage | 22, 26 | planned | Yes | |
+| Automatic sync with Supabase | 43 to 52 | planned | Catches up later | |
+| Several devices and family sharing | 47, 53 | planned | Catches up later | |
+| Ask (AI chat) | 39 to 42, 54 to 56 | planned | Common questions | |
+
+---
+
+## Decisions Made
+
+Decisions from the project brief. Changing one needs the team's agreement.
+
+- React, Vite and TypeScript for the app; Capacitor for the Android APK.
+- Offline first: a local database and local file storage are the first place anything is saved.
+- Supabase for the cloud: PostgreSQL for records, Supabase Storage for images. Sync is automatic.
+- The CircleCI analysis in `DESIGN.md` is the visual reference.
+- An AI chat that answers questions about the household's records.
+- English first, Filipino second.
+
+## Decisions Made During Planning
+
+These were made while writing the context files. Each can still change cheaply before the item in the last column.
+
+| Date | Decision | Reason | Files | Cheap to change before |
+|---|---|---|---|---|
+| 2026-12-25 | "HomeLedger" and `com.homeledger.app` as working names | The brief has no name | All | Item 01 (name), 65 (app ID) |
+| 2026-12-25 | One app for browser and Android, with a second layout from 1024 px | One codebase to build and test | architecture.md | Item 12 |
+| 2026-12-25 | Monorepo with Bun and Turborepo | Kept from the template these files follow | architecture.md | Item 01 |
+| 2026-12-25 | Dexie over IndexedDB as the local database, instead of SQLite | One implementation for the browser and the APK. SQLite would need a native plugin and a second path for the browser. Android may clear web storage when space is low, so the app asks for persistent storage | architecture.md | Item 22 |
+| 2026-12-25 | Receipt images as files on Android, not in the database | Large images stay out of web storage | architecture.md | Item 27 |
+| 2026-12-25 | The app works without an account | Offline first should include the first launch | project-overview.md | Item 14 |
+| 2026-12-25 | A bill and its monthly periods are separate records, and period IDs are derived | Amounts change every month; two offline phones must not create duplicates | architecture.md | Item 06 |
+| 2026-12-25 | Four bill statuses, worked out from dates and payments | They cannot go out of date, and they match the four badge colours in `DESIGN.md` | project-overview.md | Item 06 |
+| 2026-12-25 | Amounts as whole centavos | Decimals lose centavos | architecture.md | Item 06 |
+| 2026-12-25 | When two people edit the same record, keep the server's version and show the other | Overwriting an amount silently is worse than asking | architecture.md | Item 49 |
+| 2026-12-25 | The app talks to Supabase directly, protected by Row Level Security | No server of our own to run. Only the AI call needs one, so it is an Edge Function | architecture.md | Item 43 |
+| 2026-12-25 | Three roles: owner, member, viewer | Covers a grandparent who should see but not change | project-overview.md | Item 45 |
+| 2026-12-25 | Ask answers common questions on the device first and uses the AI model for the rest | Works offline, costs nothing for common questions, and sends less data away | architecture.md | Item 39 |
+| 2026-12-25 | Ask drafts bills and expenses but never saves them | A misheard amount must not enter the records | architecture.md | Item 42 |
+| 2026-12-25 | Reminders are scheduled on the device, without exact alarms | No server needed and no special permission | architecture.md | Item 37 |
+| 2026-12-25 | Status badges at 12 px with a thin border, and a 40 px figure size for phones | `DESIGN.md` describes a desktop site. Its 10 px badge and 57 px figure do not work at 360 px | ui-tokens.md | Item 05 |
+| 2026-12-25 | No pie charts, no colour per category | Sixteen colours cannot be told apart | ui-rules.md | Item 32 |
+
+## Decisions Made During Build
+
+_Add decisions here as they are made during implementation._
+
+---
+
+## Open Questions
+
+| # | Question | Owner | Needed by |
+|---|---|---|---|
+| 1 | Final app name, app ID and logo | Team | Item 01 for the name; item 65 at the latest for the app ID |
+| 2 | Team members and adviser for `project-overview.md` | Team | Before any submission |
+| 3 | Which Android phones will be used for testing? At least one should be low-end | Team | Item 04 |
+| 4 | Is Dexie accepted as the local database, or does the project require SQLite? | Team, adviser | Item 22 |
+| 5 | AI provider and monthly budget for Ask. It must support tool calls and not train on the data | Team | Item 54 |
+| 6 | SMTP provider for account emails | Team | Item 47 |
+| 7 | Where the browser version is hosted, and its address | Team | Item 65 |
+| 8 | Sign in with Google as well as email? It needs a deep link back into the APK | Team | Item 47 |
+| 9 | Budgets, export and the viewer role are additions to the brief. Keep them in version 1? | Team | Items 34, 35, 53 |
+| 10 | Which families will try the app, and how is their consent recorded? | Team | Phase 12 |
+| 11 | Check the two survey figures in `project-overview.md` against the PSA release | Team | Before any paper or pitch |
+
+---
+
+## Filipino Strings Needing Native Review
+
+_List i18n keys whose Filipino value is missing or machine-drafted. Remove them once reviewed._
+
+- Category names in `project-overview.md` (table of built-in categories)
+- Bill statuses: Bayad na, Paparating, Malapit na, Lagpas na
+- Tab labels: Home, Bills, Gastos, Resibo, Ulat
+- Example strings in `code-standards.md` (`bills.ts`)
+- Example questions for Ask in `architecture.md`
+
+---
+
+## Device QA Log
+
+| Date | Phone model | Android | Item | Camera and picker | Notifications | Notes |
+|---|---|---|---|---|---|---|
+| | | | | | | |
+
+---
+
+## Notes
+
+_Add notes here as the build progresses: workarounds, patterns, anything that differs from the context files._
+
+- 2026-12-25: What was checked while writing the context files, in a scratch project outside this repository. Money, date, repeat, status, outbox, mapper, capture machine and amount check samples were type-checked with TypeScript 7.1.2 and tested. Date tests passed in Manila, Los Angeles and Auckland time. The SQL for households, expenses, invites, receipt storage and the Ask limit ran in PGlite with stand-ins for Supabase's own schemas, with an owner, a member, a viewer and a stranger. `prepareImage()` ran in Chrome on a 12-megapixel photo: the GPS data was gone, the rotation was right, and the file was about 630 KB. The tokens and class recipes compile with Tailwind 4.3.5, and the ₱ sign was checked in the font files. A throwaway Home screen at 360 px had no findings in Impeccable's detector.
+- 2026-12-25: What was **not** checked: anything on a physical phone, a real Supabase project, and the Edge Function outline. The push, pull, upload, camera, file store and notification samples were type-checked against the real packages but not run. Items 04, 28, 37, 43 to 51 and 54 do that.
