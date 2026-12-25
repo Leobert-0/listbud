@@ -25,17 +25,20 @@ export function TrendChart({ label, points, unit }: Props) {
       <Suspense fallback={<Skeleton shape="chart" />}>
         <TrendLine title={label} points={points} exact={exact} short={short} />
       </Suspense>
-      <table className="sr-only">
-        <caption>{label}</caption>
-        <tbody>
-          {points.map(({ id, label: when, value }) => (
-            <tr key={id}>
-              <th scope="row">{when}</th>
-              <td>{exact(value)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {/* A table does not shrink to one pixel, so the box around it hides it. */}
+      <div className="sr-only">
+        <table>
+          <caption>{label}</caption>
+          <tbody>
+            {points.map(({ id, label: when, value }) => (
+              <tr key={id}>
+                <th scope="row">{when}</th>
+                <td>{exact(value)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

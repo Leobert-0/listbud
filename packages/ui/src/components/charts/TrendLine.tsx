@@ -12,6 +12,13 @@ type Props = {
   short: (value: number) => string;
 };
 
+/** More names than this do not fit beside each other on a small phone. */
+const MANY_POINTS = 7;
+
+/** With many points every second one has its name, and always the last. */
+const ticksOf = (points: readonly TrendPoint[]) =>
+  points.filter((_, index) => points.length <= MANY_POINTS || (points.length - index) % 2 === 1).map(({ id }) => id);
+
 /** The only file that draws with Recharts. TrendChart loads it. */
 export default function TrendLine({ title, points, exact, short }: Props) {
   const line = readToken(chartTokens.current);
@@ -28,7 +35,8 @@ export default function TrendLine({ title, points, exact, short }: Props) {
         <CartesianGrid vertical={false} stroke={grid} />
         <XAxis
           dataKey="id"
-          tickFormatter={(_id, index) => points[index]?.label ?? ""}
+          tickFormatter={(id) => points.find((point) => point.id === id)?.label ?? ""}
+          ticks={ticksOf(points)}
           tick={tick}
           tickLine={false}
           axisLine={false}

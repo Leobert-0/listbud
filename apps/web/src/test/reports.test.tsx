@@ -76,3 +76,58 @@ describe("reports", () => {
     await fact(/spent so far in December$/);
   });
 });
+
+describe("one category", () => {
+  const rows = (name: string) =>
+    within(screen.getByRole("list", { name }))
+      .getAllByRole("button")
+      .map((row) => row as HTMLElement);
+
+  it("opens from the reports of a month, with the same total and the records that make it", async () => {
+    const { user, path } = openApp("/reports?month=2026-11");
+    await fact(/ spent in November$/);
+    const bar = rows("By category").find((row) => row.textContent?.includes("Groceries")) as HTMLElement;
+    const total = spokenIn(bar);
+    await user.click(bar);
+    await screen.findByText("spent in November");
+    expect(path()).toBe("/reports/groceries");
+    expect(spokenIn(screen.getByText("spent in November").parentElement as HTMLElement)).toBe(total);
+    const records = rows("Records in November");
+    expect(records.map(spokenIn).reduce((sum, amount) => sum + amount, 0)).toBe(total);
+    await user.click(records[0] as HTMLElement);
+    await waitFor(() => expect(path()).toMatch(/^\/expenses\//));
+  });
+
+  it("shows six or twelve months that end with the chosen one", async () => {
+    const { user } = openApp("/reports/groceries?month=2026-11");
+    const table = within(await screen.findByRole("table", { name: "6 months up to November" }));
+    expect(table.getAllByRole("row")).toHaveLength(6);
+    await user.click(screen.getByRole("radio", { name: "12 months" }));
+    const long = within(await screen.findByRole("table", { name: "12 months up to November" }));
+    expect(long.getAllByRole("rowheader").at(-1)?.textContent).toBe("Nov");
+    expect(long.getAllByRole("row")).toHaveLength(12);
+  });
+
+  it("shows the usage and the price per unit of electricity, and opens its bill", async () => {
+    const { user, path } = openApp("/reports/electricity?month=2026-11");
+    await fact(/^\d+ kWh on the November bill$/);
+    screen.getByRole("table", { name: "Usage in kWh" });
+    screen.getByRole("table", { name: "Price per kWh" });
+    const [first] = rows("Records in November");
+    expect(first?.textContent).toMatch(/Paid Nov/);
+    await user.click(first as HTMLElement);
+    await waitFor(() => expect(path()).toMatch(/^\/bills\//));
+  });
+
+  it("has no usage for other categories, and says when a month is empty", async () => {
+    openApp("/reports/groceries?month=2026-08");
+    await screen.findByText("No payments or expenses in August.");
+    expect(screen.queryByText(/kWh/)).toBeNull();
+  });
+
+  it("shows Other for a category that is gone", async () => {
+    openApp("/reports/not-there");
+    await screen.findByRole("heading", { level: 1, name: "Other" });
+    await screen.findByText("spent so far in December");
+  });
+});

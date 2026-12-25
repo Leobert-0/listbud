@@ -19,12 +19,15 @@ export type CategoryTotals = {
 };
 
 /** The records of a category that was deleted count under "other". They keep their own ID. */
+export const knownCategory = (id: string, existingIds: ReadonlySet<string>): string =>
+  existingIds.has(id) ? id : "other";
+
 export function categoryTotals(entries: readonly LedgerEntry[], existingIds: ReadonlySet<string>): CategoryTotals {
   const total = sumCentavos(entries.map(({ amount }) => amount));
   const shareOf = (amount: Centavos) => (total === 0 ? 0 : amount / total);
   const amounts = new Map<string, Centavos>();
   for (const { categoryId, amount } of entries) {
-    const id = existingIds.has(categoryId) ? categoryId : "other";
+    const id = knownCategory(categoryId, existingIds);
     amounts.set(id, (amounts.get(id) ?? 0) + amount);
   }
   const all = [...amounts]

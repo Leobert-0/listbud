@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 3 (Local data and bill engine), in progress
-**Last completed:** Item 32 Reports (M-16) (2026-12-25)
+**Last completed:** Item 33 Category trend (M-17) (2026-12-25)
 **In progress:** None
-**Next:** Item 33 Category trend (M-17)
+**Next:** Item 34 Budgets (M-18)
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -107,7 +107,7 @@ Fill this in as items install packages. The planning references are in `library-
 ### Phase 5: Reports, Budgets and Export
 
 - [x] 32 Reports (M-16) (2026-12-25, feat/32-reports)
-- [ ] 33 Category trend (M-17)
+- [x] 33 Category trend (M-17) (2026-12-25, feat/33-category-trend)
 - [ ] 34 Budgets (M-18)
 - [ ] 35 Export (M-25)
 
@@ -320,6 +320,10 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | The chart keeps the latest six months while one of them is chosen, and its blue column is the chosen month | The columns would move away under the finger that tapped them | packages/ledger/src/monthReport.ts |
 | 2026-12-25 | A category bar is measured against the largest category, and the words say the share of the total | With many categories, bars measured against the total are too short to compare | packages/ui/src/components/charts/CategoryBars.tsx |
 | 2026-12-25 | Choosing a month works like a filter: back leaves Reports, and the month stays while another tab is open | The other tabs do the same with their filters | apps/web/src/screens/reports/ReportsScreen.tsx |
+| 2026-12-25 | A ledger entry has the ID of its payment or expense | The list under a total is made from the same entries as the total, so the two cannot disagree | packages/ledger/src/ledgerEntries.ts |
+| 2026-12-25 | The trend of a category ends at the chosen month | The last point is the large amount at the top. The chart of Reports is different, because there a column is tapped | packages/ledger/src/categoryReport.ts |
+| 2026-12-25 | Usage counts in the month the bill is due, and spending in the month it was paid | A bill of December that is not paid yet has a usage, but nothing was spent. The title says "on the December bill" | packages/ledger/src/categoryReport.ts |
+| 2026-12-25 | The trend chart has no second, dashed line yet | The rules name a style for it, but no screen says what it compares with. A year before is a possible use | packages/ui/src/components/charts/TrendChart.tsx |
 
 ---
 
@@ -349,6 +353,7 @@ These were made while writing the context files. Each can still change cheaply b
 
 _List i18n keys whose Filipino value is missing or machine-drafted. Remove them once reviewed._
 
+- `reports:category`, `reports:trend`, `reports:usage` (item 33)
 - `home:spending.*Over`, `home:spending.chart`, `common:month`, `reports:byCategory`, `reports:smaller`, `reports:share`, `reports:empty.month` (item 32)
 - `receipts:form` (photos in the forms)
 - `receipts:viewer`, `receipts:done.deleted`, `errors:share` (item 31)
@@ -471,3 +476,5 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: The emulator can stop at its start with a question about sending a crash report. `emulator -avd listbud -no-window -no-metrics -crash-report-mode never` starts without it, and sends nothing.
 - 2026-12-25: Item 32 was checked in Chrome at 360, 390 and 430 px in both languages and with larger text, and the detector found nothing. A month tapped on Home opens in Reports. **Left for their own items:** opening a category (33) and the "Budgets" part of M-16 (34). **Not checked:** on the emulator, because nothing in it is native.
 - 2026-12-25: Tests of whole screens wait up to 3 seconds for something to appear, and may take 15 seconds. Loading the charts for one screen held up the next test for just over the usual second.
+- 2026-12-25: Item 33 was checked in Chrome at 360, 390 and 430 px in both languages and with larger text. With 12 months, every second month has its name under the chart, so that the names fit. **Not checked:** on the emulator, because nothing in it is native.
+- 2026-12-25: The dev server does not always see a route file in a new folder. If a new route is "not found", restart it: that writes `routeTree.gen.ts` again.

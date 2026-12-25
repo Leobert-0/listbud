@@ -53,8 +53,8 @@ describe("ledgerEntries", () => {
       expenses: [expense(120_50, "2026-12-01")],
     });
     expect(entries).toEqual([
-      { date: "2026-12-20", categoryId: "electricity", amount: 500_25, source: "payment" },
-      { date: "2026-12-01", categoryId: "groceries", amount: 120_50, source: "expense" },
+      { id: "p1", date: "2026-12-20", categoryId: "electricity", amount: 500_25, source: "payment" },
+      { id: "e2", date: "2026-12-01", categoryId: "groceries", amount: 120_50, source: "expense" },
     ]);
   });
 

@@ -134,6 +134,8 @@ Status `built`.
 | CategoryBars | `packages/ui/src/components/charts/CategoryBars.tsx` | `label`, `rows` (largest first: `id`, `category`, `amount`, `share`), `smaller`, `onSelect`. Bars compare with the largest one |
 | MonthPicker | `packages/ui/src/components/month-picker/MonthPicker.tsx` | `month`, `months` (latest first), `titleOf`, `onChange`. Arrows, and a sheet with every month |
 | OptionList | `packages/ui/src/components/option-sheet/OptionList.tsx` | `title`, `options`, `value`, `onChoose`. The sheet of `OptionSheet` and `MonthPicker` |
+| CategoryUsage | `apps/web/src/screens/reports/CategoryUsage.tsx` | `usage`, `unit`. What was used and the price of one unit. Hidden without a usage |
+| CategoryRecords | `apps/web/src/screens/reports/CategoryRecords.tsx` | `entries`, `records`. The payments and expenses of a total. A tap opens one |
 | SpendingSection | `apps/web/src/screens/reports/SpendingSection.tsx` | The fact as a title, the comparison and the `StepChart`. Home and Reports |
 | TrendChart | `packages/ui/src/components/charts/TrendChart.tsx` | `label`, `points` (oldest first: `id`, `label`, `value`), `unit` (`peso`, `kWh`, `m³`). Recharts loads with the first chart. The numbers are also a table for screen readers |
 | AskField | `packages/ui/src/components/ask-field/AskField.tsx` | `example`, `onPress`. It is a button |

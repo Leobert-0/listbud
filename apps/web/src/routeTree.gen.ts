@@ -24,6 +24,7 @@ import { Route as DevLanguageRouteImport } from './routes/dev/language'
 import { Route as DevTokensRouteImport } from './routes/dev/tokens'
 import { Route as ExpensesNewRouteImport } from './routes/expenses/new'
 import { Route as ReceiptsReceiptIdRouteImport } from './routes/receipts/$receiptId'
+import { Route as ReportsCategoryIdRouteImport } from './routes/reports/$categoryId'
 import { Route as WelcomeIndexRouteImport } from './routes/welcome/index'
 import { Route as WelcomeHouseholdRouteImport } from './routes/welcome/household'
 import { Route as TabsBillsIndexRouteImport } from './routes/_tabs/bills.index'
@@ -111,6 +112,11 @@ const ReceiptsReceiptIdRoute = ReceiptsReceiptIdRouteImport.update({
   path: '/receipts/$receiptId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReportsCategoryIdRoute = ReportsCategoryIdRouteImport.update({
+  id: '/reports/$categoryId',
+  path: '/reports/$categoryId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WelcomeIndexRoute = WelcomeIndexRouteImport.update({
   id: '/welcome/',
   path: '/welcome/',
@@ -186,6 +192,7 @@ export interface FileRoutesByFullPath {
   '/dev/tokens': typeof DevTokensRoute
   '/expenses/new': typeof ExpensesNewRoute
   '/receipts/$receiptId': typeof ReceiptsReceiptIdRoute
+  '/reports/$categoryId': typeof ReportsCategoryIdRoute
   '/welcome/household': typeof WelcomeHouseholdRoute
   '/capture/': typeof CaptureIndexRoute
   '/welcome/': typeof WelcomeIndexRoute
@@ -213,6 +220,7 @@ export interface FileRoutesByTo {
   '/dev/tokens': typeof DevTokensRoute
   '/expenses/new': typeof ExpensesNewRoute
   '/receipts/$receiptId': typeof ReceiptsReceiptIdRoute
+  '/reports/$categoryId': typeof ReportsCategoryIdRoute
   '/welcome/household': typeof WelcomeHouseholdRoute
   '/': typeof TabsIndexRoute
   '/capture': typeof CaptureIndexRoute
@@ -243,6 +251,7 @@ export interface FileRoutesById {
   '/dev/tokens': typeof DevTokensRoute
   '/expenses/new': typeof ExpensesNewRoute
   '/receipts/$receiptId': typeof ReceiptsReceiptIdRoute
+  '/reports/$categoryId': typeof ReportsCategoryIdRoute
   '/welcome/household': typeof WelcomeHouseholdRoute
   '/_tabs/': typeof TabsIndexRoute
   '/capture/': typeof CaptureIndexRoute
@@ -274,6 +283,7 @@ export interface FileRouteTypes {
     | '/dev/tokens'
     | '/expenses/new'
     | '/receipts/$receiptId'
+    | '/reports/$categoryId'
     | '/welcome/household'
     | '/capture/'
     | '/welcome/'
@@ -301,6 +311,7 @@ export interface FileRouteTypes {
     | '/dev/tokens'
     | '/expenses/new'
     | '/receipts/$receiptId'
+    | '/reports/$categoryId'
     | '/welcome/household'
     | '/'
     | '/capture'
@@ -330,6 +341,7 @@ export interface FileRouteTypes {
     | '/dev/tokens'
     | '/expenses/new'
     | '/receipts/$receiptId'
+    | '/reports/$categoryId'
     | '/welcome/household'
     | '/_tabs/'
     | '/capture/'
@@ -360,6 +372,7 @@ export interface RootRouteChildren {
   DevTokensRoute: typeof DevTokensRoute
   ExpensesNewRoute: typeof ExpensesNewRoute
   ReceiptsReceiptIdRoute: typeof ReceiptsReceiptIdRoute
+  ReportsCategoryIdRoute: typeof ReportsCategoryIdRoute
   WelcomeHouseholdRoute: typeof WelcomeHouseholdRoute
   CaptureIndexRoute: typeof CaptureIndexRoute
   WelcomeIndexRoute: typeof WelcomeIndexRoute
@@ -476,6 +489,13 @@ declare module '@tanstack/react-router' {
       path: '/receipts/$receiptId'
       fullPath: '/receipts/$receiptId'
       preLoaderRoute: typeof ReceiptsReceiptIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reports/$categoryId': {
+      id: '/reports/$categoryId'
+      path: '/reports/$categoryId'
+      fullPath: '/reports/$categoryId'
+      preLoaderRoute: typeof ReportsCategoryIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/welcome/': {
@@ -597,6 +617,7 @@ const rootRouteChildren: RootRouteChildren = {
   DevTokensRoute: DevTokensRoute,
   ExpensesNewRoute: ExpensesNewRoute,
   ReceiptsReceiptIdRoute: ReceiptsReceiptIdRoute,
+  ReportsCategoryIdRoute: ReportsCategoryIdRoute,
   WelcomeHouseholdRoute: WelcomeHouseholdRoute,
   CaptureIndexRoute: CaptureIndexRoute,
   WelcomeIndexRoute: WelcomeIndexRoute,
