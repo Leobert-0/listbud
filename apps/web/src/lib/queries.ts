@@ -1,7 +1,14 @@
 import type { Repositories } from "@listbud/data";
-import { type AppError, type LocalDate, type Member, type Result, sumCentavos } from "@listbud/domain";
+import {
+  type AppError,
+  type HouseholdInput,
+  type LocalDate,
+  type Member,
+  type Result,
+  sumCentavos,
+} from "@listbud/domain";
 import { billStatus } from "@listbud/ledger";
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRepositories } from "@/providers/DataProvider";
 import { useSession } from "@/stores/session";
 
@@ -48,6 +55,17 @@ export function useCurrentMember(): Member | undefined {
   const role = useSession((state) => state.sampleRole);
   const members = useQuery(membersQuery(useRepositories()));
   return members.data && findCurrentMember(members.data, role);
+}
+
+export function useCreateHousehold() {
+  const repositories = useRepositories();
+  const queryClient = useQueryClient();
+  return useMutation({
+    networkMode: "always",
+    mutationFn: async (input: HouseholdInput) => unwrap(await repositories.households.create(input)),
+    // Everything in the cache belongs to the household before.
+    onSuccess: () => queryClient.clear(),
+  });
 }
 
 export function useOverdueCount(today: LocalDate): number {

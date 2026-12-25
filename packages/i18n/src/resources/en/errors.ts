@@ -3,6 +3,16 @@ export const errors = {
     required: "Enter a name",
     tooLong: "Use a shorter name",
   },
+  email: {
+    invalid: "Enter an email address, such as name@example.com",
+  },
+  password: {
+    required: "Enter your password",
+    tooShort: "Use at least 8 characters",
+  },
+  inviteCode: {
+    invalid: "Enter the 10 letters and numbers of the code",
+  },
   category: {
     required: "Choose a category",
   },

@@ -6,6 +6,9 @@ import { createJSONStorage, persist } from "zustand/middleware";
 type Preferences = {
   language: Language;
   setLanguage: (language: Language) => void;
+  /** False until someone has a household on this device. Until then the app opens at /welcome. */
+  started: boolean;
+  setStarted: () => void;
 };
 
 // Native storage on Android, localStorage in a browser. Android never clears it to free space.
@@ -20,6 +23,8 @@ export const usePreferences = create<Preferences>()(
     (set) => ({
       language: "en",
       setLanguage: (language) => set({ language }),
+      started: false,
+      setStarted: () => set({ started: true }),
     }),
     { name: "listbud-preferences", storage: createJSONStorage(() => storage), skipHydration: true },
   ),

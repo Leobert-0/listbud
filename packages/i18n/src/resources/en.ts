@@ -13,9 +13,11 @@ import { reminders } from "./en/reminders";
 import { reports } from "./en/reports";
 import { settings } from "./en/settings";
 import { sync } from "./en/sync";
+import { welcome } from "./en/welcome";
 
 export const en = {
   common,
+  welcome,
   nav,
   home,
   bills,
