@@ -27,7 +27,7 @@ export function SearchField({ label, value, onChange }: Props) {
         placeholder={label}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="min-h-12 w-full rounded-full border border-slate-edge bg-surface pr-12 pl-11 text-body text-ink placeholder:text-mute"
+        className="min-h-12 w-full rounded-full border border-slate-edge bg-surface text-ellipsis pr-12 pl-11 text-body text-ink placeholder:text-mute"
       />
       {value ? (
         <Button variant="icon" aria-label={t("search.clear")} onClick={clear} className="absolute top-0 right-0">

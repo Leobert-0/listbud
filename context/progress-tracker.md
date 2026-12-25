@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 3 (Local data and bill engine), in progress
-**Last completed:** Item 29 Review receipt (M-13) (2026-12-25)
+**Last completed:** Item 30 Receipts (M-14) (2026-12-25)
 **In progress:** None
-**Next:** Item 30 Receipts (M-14). First read the note of item 29 about photos in the forms
+**Next:** Item 31 Receipt viewer (M-15)
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -101,7 +101,7 @@ Fill this in as items install packages. The planning references are in `library-
 - [x] 27 Image pipeline and file store (2026-12-25, feat/27-image-pipeline)
 - [x] 28 Capture receipt (M-12) (2026-12-25, feat/28-capture-receipt)
 - [x] 29 Review receipt (M-13) (2026-12-25, feat/29-review-receipt)
-- [ ] 30 Receipts (M-14)
+- [x] 30 Receipts (M-14) (2026-12-25, feat/30-receipts)
 - [ ] 31 Receipt viewer (M-15)
 
 ### Phase 5: Reports, Budgets and Export
@@ -305,6 +305,9 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | "New expense" saves the photo first, as not linked, and the expense takes it when it is saved | Somebody who leaves the expense form still has the photo | apps/web/src/screens/capture/ReviewScreen.tsx |
 | 2026-12-25 | A photo counts as small below 500 px across and as dark below 50 of 255. It is only a hint | The rules ask for the hint and give no numbers. These are first guesses, to be checked with real receipts | packages/receipts/src/photoProblem.ts |
 | 2026-12-25 | The code is on GitHub, and commits use GitHub's no-reply address | The repository is public, so a private address in the commits would be public too | `git config user.email` in this folder |
+| 2026-12-25 | A receipt whose record is gone counts as "Not linked yet", in the filter and on its tile | Otherwise no filter but "All" would show the photo, and it could not be linked again | packages/ledger/src/receiptList.ts |
+| 2026-12-25 | The search of receipts also finds the company of a bill, and reads an amount from its first digit | People look for "Meralco" and not for "Electricity". With "284" in the middle of an amount, short numbers would match nearly everything | packages/ledger/src/receiptList.ts |
+| 2026-12-25 | The tiles are on the canvas, not in a white card | The photos are white already, and a card around them would be a card in a card | packages/ui/src/components/receipt-tile/ |
 
 ---
 
@@ -334,6 +337,7 @@ These were made while writing the context files. Each can still change cheaply b
 
 _List i18n keys whose Filipino value is missing or machine-drafted. Remove them once reviewed._
 
+- `receipts:empty.noneFiltered`, `receipts:empty.allLinked`, `receipts:search`, `receipts:filter`, `receipts:tile` (item 30)
 - Category names in `project-overview.md` (table of built-in categories)
 - Bill statuses: Bayad na, Paparating, Malapit na, Lagpas na
 - Tab labels: Home, Bills, Gastos, Resibo, Ulat
@@ -442,3 +446,6 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: **Still to do, photos in the forms:** "Add a photo" in M-06, M-07 and M-08, and in M-10 except for a photo that came from the capture. Until then a photo that was linked to a bill or a payment is saved but not shown there. The capture has to open on top of the form, or what was typed is lost. `PhotoField` is ready for it.
 - 2026-12-25: For item 30: a receipt can be linked to a record that is gone, after a deleted expense or a changed due date. Show it under "Not linked yet". Thumbnails of the sample household need their `.thumb` names in `withSampleImages()`.
 - 2026-12-25: The repository now has a remote, https://github.com/Leobert-0/listbud, with `dev` and `main`. From here on an item can be a pull request. `dev` is the default branch. **Still to do on GitHub:** the description.
+- 2026-12-25: Item 30 was checked in Chrome at 360, 390 and 430 px in both languages, with normal and larger text. The detector had only its known hint about heading sizes. The waiting-to-upload and downloading tiles are in the gallery; the app shows them once photos are uploaded (item 52).
+- 2026-12-25: At 360 px with larger text, a word such as "Supermarket" can break before its last letter on a tile. It is still readable.
+- 2026-12-25: From item 30 on, every branch starts from the one before it, because the items need each other. Merge them into `dev` in the order of their numbers.

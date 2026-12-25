@@ -7,6 +7,7 @@ import { FormSection } from "./FormSection";
 import { GalleryControls } from "./GalleryControls";
 import { MotionSection } from "./MotionSection";
 import { OverlaySection } from "./OverlaySection";
+import { ReceiptSection } from "./ReceiptSection";
 import { RecordSection } from "./RecordSection";
 import { Section } from "./Section";
 import { SettingSection } from "./SettingSection";
@@ -41,6 +42,9 @@ export function GalleryScreen() {
       </Group>
       <Group title="Bills and expenses">
         <RecordSection />
+      </Group>
+      <Group title="Receipts">
+        <ReceiptSection />
       </Group>
       <Group title="Form fields">
         <FormSection />

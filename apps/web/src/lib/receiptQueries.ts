@@ -1,3 +1,4 @@
+import { receiptItems } from "@listbud/ledger";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRepositories } from "@/providers/DataProvider";
 import { queryKeys, unwrap } from "./queries";
@@ -9,6 +10,29 @@ export function useReceipt(id: string | undefined) {
     queryKey: queryKeys.receipts.one(id ?? ""),
     queryFn: async () => unwrap(await receipts.get(id ?? "")),
     enabled: id !== undefined,
+  });
+}
+
+/** Every receipt with the record it belongs to, newest first. */
+export function useReceiptItems() {
+  const { receipts, bills, billPeriods, payments, expenses } = useRepositories();
+  return useQuery({
+    queryKey: queryKeys.ledger.receipts,
+    queryFn: async () => {
+      const [photos, billList, periods, paymentList, expenseList] = await Promise.all([
+        receipts.list(),
+        bills.list(),
+        billPeriods.listByDueDate(),
+        payments.list(),
+        expenses.list(),
+      ]);
+      return receiptItems(unwrap(photos), {
+        bills: unwrap(billList),
+        periods: unwrap(periods),
+        payments: unwrap(paymentList),
+        expenses: unwrap(expenseList),
+      });
+    },
   });
 }
 
