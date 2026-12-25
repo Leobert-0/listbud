@@ -659,6 +659,7 @@ Everything in `@listbud/ledger` that adds, compares or limits money.
 - **One conversion point each way.** `parsePesos()` turns typed text into centavos. `formatPesos()` turns centavos into text. Nothing else divides or multiplies by 100.
 - **Ledger entries.** `ledgerEntries({ payments, expenses, from, to })` returns one list of `{ date, categoryId, amount, source }`. Every total in the app is a sum over this list, so Home, Reports, Budgets and Ask can never disagree.
 - **Deleted records** are filtered out before anything is added.
+- **Balance.** `balance(amount, paid)` is what is still to pay: null while the amount is not known, and never below zero.
 
 ```ts
 // packages/domain/src/money.ts
@@ -698,7 +699,8 @@ export function sumCentavos(amounts: readonly Centavos[]): Centavos {
 - **Six-month steps.** The current month and the five before it. Months with no records are shown as zero with the label "No records", not left out.
 - **By category.** Sorted from largest to smallest. Categories under 1 percent are grouped into "Smaller categories" only when more than eight are shown.
 - **Budgets.** A budget row holds a category (or overall), a first month and an amount. It applies until a later row replaces it. Use is worked out from ledger entries.
-- **Budget states.** Under 80 percent: normal. From 80 percent: "₱640.00 left". Over 100 percent: "₱320.00 over". The words carry the meaning; colour supports them.
+- **Functions.** `categoryTotals()`, `budgetsOf()` and `budgetUse()` in the ledger do the three points above. Two or more small categories are needed before they are grouped.
+- **Budget states.** Under 80 percent: normal. From 80 percent: "₱640.00 left". At exactly 100 percent: "₱0.00 left". Over 100 percent: "₱320.00 over". The words carry the meaning; colour supports them.
 
 ---
 

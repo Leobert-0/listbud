@@ -1,4 +1,5 @@
 import { type Centavos, type LocalDate, type Month, sumCentavos } from "@listbud/domain";
+import { balance } from "./balance";
 import type { BillSummary } from "./billSummary";
 import { monthOf } from "./monthTotals";
 
@@ -33,9 +34,7 @@ export type StillToPay = {
 export function stillToPay(summaries: readonly BillSummary[], today: LocalDate): StillToPay {
   const unpaid = summaries.filter(({ period, status }) => status !== "paid" && monthOf(period.dueOn) <= monthOf(today));
   return {
-    amount: sumCentavos(
-      unpaid.map(({ period, paidCentavos }) => Math.max(0, (period.amountCentavos ?? 0) - paidCentavos)),
-    ),
+    amount: sumCentavos(unpaid.map(({ period, paidCentavos }) => balance(period.amountCentavos, paidCentavos) ?? 0)),
     withoutAmount: unpaid.filter(({ period }) => period.amountCentavos === null).length,
   };
 }

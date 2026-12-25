@@ -1,5 +1,5 @@
 import { daysBetween, formatPesos, type LocalDate } from "@listbud/domain";
-import type { BillSummary } from "@listbud/ledger";
+import { type BillSummary, balance } from "@listbud/ledger";
 import { Money, StatusBadge, Swap } from "@listbud/ui";
 import { useTranslation } from "react-i18next";
 import { useShortDate } from "@/lib/useShortDate";
@@ -31,7 +31,7 @@ export function PeriodSummary({ summary, today }: { summary: BillSummary; today:
       </p>
       {amount !== null && paidCentavos > 0 && paidCentavos < amount ? (
         <p className="text-body text-ink">
-          {t("detail.partPaid", { paid: formatPesos(paidCentavos), left: formatPesos(amount - paidCentavos) })}
+          {t("detail.partPaid", { paid: formatPesos(paidCentavos), left: formatPesos(balance(amount, paidCentavos)) })}
         </p>
       ) : null}
       {lastDueOn ? <p className="text-body">{t("detail.ended", { date: dateOf(lastDueOn) })}</p> : null}

@@ -11,7 +11,7 @@ import {
   paymentInputSchema,
   REFERENCE_MAX,
 } from "@listbud/domain";
-import { type BillSummary, currentSummary } from "@listbud/ledger";
+import { type BillSummary, balance, currentSummary } from "@listbud/ledger";
 import {
   AmountField,
   Button,
@@ -104,7 +104,7 @@ type FormProps = {
 function PaymentForm({ summary, members, payer, lastMethod, today }: FormProps) {
   const { t } = useTranslation("bills");
   const { bill, period, paidCentavos } = summary;
-  const left = period.amountCentavos === null ? null : Math.max(0, period.amountCentavos - paidCentavos);
+  const left = balance(period.amountCentavos, paidCentavos);
   const formId = useId();
   // Made once, so that a second try after a failure does not record the payment twice.
   const [id] = useState(newId);
