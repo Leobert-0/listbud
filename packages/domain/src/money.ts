@@ -21,14 +21,12 @@ export function formatPesos(amount: Centavos): string {
 }
 
 const shortFormat = new Intl.NumberFormat("en-PH", {
-  style: "currency",
-  currency: "PHP",
   notation: "compact",
   minimumFractionDigits: 0,
   maximumFractionDigits: 1,
 });
 
-/** "₱18.4k", for chart labels only. */
+/** "18.4k", for chart labels only. Six of them have to fit side by side. */
 export function formatPesosShort(amount: Centavos): string {
   return shortFormat.format(amount / 100).replace("K", "k");
 }

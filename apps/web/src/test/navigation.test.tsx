@@ -49,7 +49,7 @@ describe("a form with unsaved changes", () => {
 
   /** The history in memory never asks a blocker on the way back, so these use the browser's, as the app does. */
   async function openForm() {
-    window.history.replaceState(null, "", "/");
+    window.history.replaceState(null, "", "/settings");
     history = createBrowserHistory();
     const app = openAppWith(history);
     await app.user.click(await screen.findByRole("link", { name: "Shells" }));
@@ -68,7 +68,7 @@ describe("a form with unsaved changes", () => {
 
     await pressBack();
     await user.click(await screen.findByRole("button", { name: "Leave" }));
-    await waitFor(() => expect(path()).toBe("/"));
+    await waitFor(() => expect(path()).toBe("/settings"));
   });
 
   it("treats back on the question as keep editing", async () => {

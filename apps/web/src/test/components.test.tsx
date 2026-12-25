@@ -41,7 +41,7 @@ describe("Money", () => {
   it("reads the whole amount when it shows a short one, in Filipino too", async () => {
     renderWithApp(<Money amount={1842050} short />);
     await act(() => changeLanguage("fil"));
-    expect(screen.getByText("₱18.4k")).toBeTruthy();
+    expect(screen.getByText("18.4k")).toBeTruthy();
     expect(screen.getByText("18420 piso at 50 sentimo")).toBeTruthy();
   });
 });

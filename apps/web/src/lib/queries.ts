@@ -1,16 +1,26 @@
 import type { Repositories } from "@listbud/data";
+import type { AppError, HouseholdInput, LocalDate, Member, Result } from "@listbud/domain";
 import {
-  type AppError,
-  type HouseholdInput,
-  type LocalDate,
-  type Member,
-  type Result,
-  sumCentavos,
-} from "@listbud/domain";
-import { billStatus } from "@listbud/ledger";
+  billSummaries,
+  categoryIconNames,
+  firstDayOf,
+  ledgerEntries,
+  monthOf,
+  monthsUpTo,
+  monthTotals,
+  nextDue,
+  sameDaysLastMonth,
+} from "@listbud/ledger";
+import type { CategoryIcon } from "@listbud/ui";
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { useRepositories } from "@/providers/DataProvider";
 import { useSession } from "@/stores/session";
+
+const MONTHS_ON_HOME = 6;
+const LATEST_EXPENSES = 3;
+
+export type CategoryLookup = (id: string) => { name: string; icon: CategoryIcon };
 
 declare module "@tanstack/react-query" {
   interface Register {
@@ -22,8 +32,13 @@ declare module "@tanstack/react-query" {
 export const queryKeys = {
   household: { all: ["household"] },
   members: { all: ["members"] },
+  categories: { all: ["categories"] },
   /** Everything that is worked out from several kinds of records. */
-  ledger: { all: ["ledger"], overdueCount: (today: LocalDate) => ["ledger", "overdue-count", today] },
+  ledger: {
+    all: ["ledger"],
+    overdueCount: (today: LocalDate) => ["ledger", "overdue-count", today],
+    home: (today: LocalDate) => ["ledger", "home", today],
+  },
 } as const;
 
 /** A query fails by throwing. The error is an AppError, so a screen can show t(error.messageKey). */
@@ -68,21 +83,74 @@ export function useCreateHousehold() {
   });
 }
 
+/** The built-in categories, and the household's own. Hidden ones are included, because old records still use them. */
+export function useCategoryLookup(): CategoryLookup {
+  const repositories = useRepositories();
+  const { t } = useTranslation(["common", "categories"]);
+  const categories = useQuery({
+    queryKey: queryKeys.categories.all,
+    queryFn: async () => unwrap(await repositories.categories.list()),
+  });
+  return (id) => {
+    const category = categories.data?.find((candidate) => candidate.id === id);
+    // A deleted category shows as Other.
+    if (!category) return { name: t("categories:other.name"), icon: "package" };
+    const icon = categoryIconNames.find((name) => name === category.icon) ?? "package";
+    return { name: category.nameKey ? t(category.nameKey) : (category.customName ?? ""), icon };
+  };
+}
+
+/** Everything on Home, worked out from one reading of the records. */
+export function useHome(today: LocalDate) {
+  const repositories = useRepositories();
+  return useQuery({
+    queryKey: queryKeys.ledger.home(today),
+    queryFn: async () => {
+      const months = monthsUpTo(today, MONTHS_ON_HOME);
+      const from = firstDayOf(months[0] ?? monthOf(today));
+      const [billList, periodList, paymentList, expenseList] = await Promise.all([
+        repositories.bills.list(),
+        repositories.billPeriods.listByDueDate(),
+        repositories.payments.list(),
+        repositories.expenses.list({ from, to: today }),
+      ]);
+      const bills = unwrap(billList);
+      const payments = unwrap(paymentList);
+      const expenses = unwrap(expenseList);
+      const summaries = billSummaries({ bills, periods: unwrap(periodList), payments, today });
+      const entries = ledgerEntries({ bills, payments, expenses, from, to: today });
+      return {
+        hasBills: bills.length > 0,
+        next: nextDue(summaries, today),
+        /** Bills of this month, and older ones that are still overdue. */
+        monthBills: summaries.filter(
+          ({ period, status }) => monthOf(period.dueOn) === monthOf(today) || status === "overdue",
+        ),
+        months: monthTotals(entries, months),
+        sameDaysLastMonth: sameDaysLastMonth(entries, today),
+        latestExpenses: expenses.slice(0, LATEST_EXPENSES),
+      };
+    },
+  });
+}
+
 export function useOverdueCount(today: LocalDate): number {
   const repositories = useRepositories();
   const count = useQuery({
     queryKey: queryKeys.ledger.overdueCount(today),
     queryFn: async () => {
-      const [periods, payments] = await Promise.all([
+      const [bills, periods, payments] = await Promise.all([
+        repositories.bills.list(),
         repositories.billPeriods.listByDueDate({ to: today }),
         repositories.payments.list(),
       ]);
-      const allPayments = unwrap(payments);
-      return unwrap(periods).filter((period) => {
-        const paid = allPayments.filter((payment) => payment.billPeriodId === period.id);
-        const paidCentavos = sumCentavos(paid.map((payment) => payment.amountCentavos));
-        return billStatus({ ...period, paidCentavos, today }) === "overdue";
-      }).length;
+      const summaries = billSummaries({
+        bills: unwrap(bills),
+        periods: unwrap(periods),
+        payments: unwrap(payments),
+        today,
+      });
+      return summaries.filter(({ status }) => status === "overdue").length;
     },
   });
   return count.data ?? 0;

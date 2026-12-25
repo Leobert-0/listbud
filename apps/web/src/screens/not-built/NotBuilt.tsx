@@ -1,4 +1,5 @@
 import { EmptyState } from "@listbud/ui";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { StackShell } from "@/layout/StackShell";
 
@@ -8,10 +9,11 @@ export function NotBuiltNote() {
   return <EmptyState message={t("notBuilt")} />;
 }
 
-export function NotBuiltScreen({ title }: { title: string }) {
+export function NotBuiltScreen({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <StackShell title={title}>
       <NotBuiltNote />
+      {children}
     </StackShell>
   );
 }

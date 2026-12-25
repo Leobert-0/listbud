@@ -1,5 +1,8 @@
 export { type BillStatusInput, billStatus, DUE_SOON_DAYS } from "./billStatus";
+export { type BillSummary, billSummaries, NEXT_DUE_DAYS, type NextDue, nextDue } from "./billSummary";
 export { type CategoryDefinition, type CategoryIconName, categoryIconNames } from "./categories/contract";
 export { builtInCategories } from "./categories/registry";
 export { DEFAULT_REMINDER_DAYS, PERIODS_AHEAD_DAYS } from "./constants";
+export { type LedgerEntry, ledgerEntries } from "./ledgerEntries";
+export { firstDayOf, type MonthTotal, monthOf, monthsUpTo, monthTotals, sameDaysLastMonth } from "./monthTotals";
 export { billPeriodId, dueDatesUntil } from "./recurrence";

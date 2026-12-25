@@ -28,4 +28,6 @@ export const bills = {
   overdueCount_one: "{{count}} overdue",
   overdueCount_other: "{{count}} overdue",
   form: { titleNew: "Add a bill" },
+  paidOn: "Paid {{date}}",
+  pay: { action: "Record payment" },
 } as const;

@@ -1,7 +1,7 @@
 import type { LocalDate } from "@listbud/domain";
 import { useTranslation } from "react-i18next";
-import { cn } from "../../lib/cn";
 import { useDomainHelpers } from "../../lib/domainHelpers";
+import { keepDateTogether } from "../../lib/keepDateTogether";
 import { useLanguage } from "../../lib/useLanguage";
 
 /** From this many days on, a date is clearer than a number of days. */
@@ -34,8 +34,8 @@ export function DateText({ date, today, style = "relative" }: Props) {
   const sameYear = date.slice(0, 4) === today.slice(0, 4);
 
   return (
-    <time dateTime={date} className={cn("tabular", !inWords && "whitespace-nowrap")}>
-      {inWords ?? formatLocalDate(date, language, style !== "long" && sameYear ? "short" : "long")}
+    <time dateTime={date} className="tabular">
+      {inWords ?? keepDateTogether(formatLocalDate(date, language, style !== "long" && sameYear ? "short" : "long"))}
     </time>
   );
 }

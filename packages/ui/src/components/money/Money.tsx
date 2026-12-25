@@ -10,12 +10,13 @@ const sizes = {
   body: "",
   /** One per screen. */
   stat: "font-display text-stat-phone text-ink",
+  "stat-on-dark": "font-display text-stat-phone text-on-dark",
 } as const;
 
 type Props = {
   amount: Centavos;
   size?: keyof typeof sizes;
-  /** "₱18.4k", for chart labels. Screen readers still get the whole amount. */
+  /** "18.4k", for chart labels. Screen readers still get the whole amount. */
   short?: boolean;
 };
 
@@ -24,7 +25,7 @@ export function Money({ amount, size = "body", short = false }: Props) {
   const { formatPesos, formatPesosShort } = useDomainHelpers();
   const spoken = useSpokenAmount();
   const counting = useCountingAmount(amount);
-  const shown = size === "stat" ? counting : amount;
+  const shown = size.startsWith("stat") ? counting : amount;
   return (
     // relative keeps the hidden text inside: in a table that scrolls sideways it would widen the page.
     <span className={cn("relative whitespace-nowrap tabular", sizes[size])}>

@@ -6,10 +6,10 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 
 ## Current Status
 
-**Phase:** 1 (Design system), in progress
-**Last completed:** Item 14 Welcome, sign-in and household setup (2026-12-25)
+**Phase:** 2 (Core screens), in progress
+**Last completed:** Item 15 Home (2026-12-25)
 **In progress:** None
-**Next:** Item 15 Home
+**Next:** Item 16 Bills
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -79,7 +79,7 @@ Fill this in as items install packages. The planning references are in `library-
 ### Phase 2: Core Screens
 
 - [x] 14 Welcome, sign-in and household setup (M-01 to M-03) (2026-12-25, feat/14-welcome)
-- [ ] 15 Home (M-04)
+- [x] 15 Home (M-04) (2026-12-25, feat/15-home)
 - [ ] 16 Bills (M-05)
 - [ ] 17 Add or edit bill (M-06)
 - [ ] 18 Bill detail and record payment (M-07, M-08)
@@ -261,6 +261,9 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | A field is checked after typing in it, not when it is only passed through | The error of an empty field moved the button away during the click, and the click was lost | lib/useAppForm.ts, primitives/button.tsx |
 | 2026-12-25 | New passwords need at least 8 characters | A common minimum. Set the same in Supabase in item 47 | packages/domain/src/account |
 | 2026-12-25 | Back from Home or Welcome always leaves the app | The set-up screens are not a way back | lib/useAndroidBack.ts |
+| 2026-12-25 | Home shows the skeleton until the household member is known | Otherwise Record payment appears a moment after the rest | screens/home |
+| 2026-12-25 | Chart labels leave out the peso sign: 18.4k | Six labels do not fit at 360 px with larger text. ui-rules.md already writes it this way | packages/domain/src/money.ts |
+| 2026-12-25 | Everyday phone checks run on an Android emulator | The owner asked not to use their own phone | Device QA Log |
 
 ---
 
@@ -270,7 +273,7 @@ These were made while writing the context files. Each can still change cheaply b
 |---|---|---|---|
 | 1 | Logo, and a last check of the app ID `com.listbud.app` (the name ListBud is decided) | Team | Item 65 at the latest for the app ID |
 | 2 | Team members and adviser for `project-overview.md` | Team | Before any submission |
-| 3 | Which other Android phones will be used for testing? A vivo V2038 (Android 13, 6 GB) is in use; a low-end one is still needed | Team | Item 04 |
+| 3 | Which other Android phones will be used for testing? Since 2026-12-25 the everyday checks use an emulator, at the owner's request. A real phone, best a low-end one, is still needed for speed, the real camera and overnight reminders | Team | Item 04 |
 | 4 | Is Dexie accepted as the local database, or does the project require SQLite? | Team, adviser | Item 22 |
 | 5 | AI provider and monthly budget for Ask. It must support tool calls and not train on the data | Team | Item 54 |
 | 6 | SMTP provider for account emails | Team | Item 47 |
@@ -293,6 +296,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 - Example strings in `code-standards.md` (`bills.ts`)
 - Example questions for Ask in `architecture.md`
 - `common:optional` (opsyonal), `common:notifications` (Mga abiso)
+- `home`, `bills:paidOn`, `bills:pay`, `ask:example`, `expenses:detail` (item 15)
 - Every `empty` key (item 11)
 - The whole `welcome` namespace, `errors:email`, `errors:password`, `errors:inviteCode` (item 14)
 - `common:leave`, `common:notBuilt`, `nav:add`, `nav:openSettings`, `bills:overdueCount` (item 12)
@@ -305,6 +309,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 
 | Date | Phone model | Android | Item | Camera and picker | Notifications | Notes |
 |---|---|---|---|---|---|---|
+| 2026-12-25 | Emulator, 720 x 1560, 2 GB | 17 | 11 to 15 | Not tried | Not tried | WebView 149. Back closes the keyboard, a sheet, then the screen, asks before leaving a changed form, and leaves the app from Welcome. App icon, light status bar icons on navy, gallery in both languages and text sizes. Longest frame gap 33 ms in two runs |
 | 2026-12-25 | vivo V2038 (6 GB) | 13 | 04 | Works: take, choose, cancel, and take or cancel after Android closed the app | Arrived within seconds of its time | WebView 159. File write, read and delete work. Network shows Wi-Fi; offline not tried on the phone |
 
 ---
@@ -349,3 +354,7 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: Phase 1 is complete in the browser. Still to be tried on the phone, with its screen on: motion frame rate, the gallery in both languages and sizes, Android back, the keyboard hiding the Add button, light status bar icons on navy, the app icon and the splash.
 - 2026-12-25: In sample mode a new household lasts until the app reloads; then the Reyes household is back. Item 25 saves it.
 - 2026-12-25: The detector's one finding on M-01 is the accepted 10 px "Sample data" badge.
+- 2026-12-25: Item 15 was checked in Chrome at 360, 390, 430 and 768 px in both languages, with normal and larger text, for the sample household and a new one.
+- 2026-12-25: Still open on Home: `BudgetBar` comes with budgets (item 34), and a month in `StepChart` opens Reports once it has a month picker (item 32).
+- 2026-12-25: The waiting Phase 1 phone checks were done on the emulator. It uses the computer's graphics card, so its smoothness says nothing about a cheap phone. The Phase 1 checkpoint on a real phone, and the demo to the team, are still open.
+- 2026-12-25: The emulator is called `listbud` and keeps its data in `D:\Android\avd`. Start it with `emulator -avd listbud`. Close it before running browser checks on a computer with 16 GB of memory.

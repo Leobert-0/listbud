@@ -121,6 +121,12 @@ Status `built`.
 | Component | Path | Notes |
 |---|---|---|
 | BillRow | `packages/ui/src/components/bill-row/BillRow.tsx` | `name`, `category`, `dueOn`, `today`, `amount` (null: "Not set yet"), `paid`, `status`, `onPress`. A part-paid bill shows what is left; an overdue one shows the days |
+| ExpenseRow | `packages/ui/src/components/expense-row/ExpenseRow.tsx` | `merchant` (the category is the title when it is empty), `category` with its name, `spentOn`, `today`, `amount`, `onPress`. The thumbnail comes with the receipt screens |
+| NextDueCard | `packages/ui/src/components/next-due-card/NextDueCard.tsx` | `kind`: `bill`, `later` (nothing in 30 days), `none` (`hasBills`). Leave `onPay` and `onAdd` out for a viewer |
+| StepChart | `packages/ui/src/components/charts/StepChart.tsx` | `months` (oldest first), `currentMonth`, `onSelect`. An amount of 0 says "No records" |
+| AskField | `packages/ui/src/components/ask-field/AskField.tsx` | `example`, `onPress`. It is a button |
+| Totals | `@listbud/ledger` | `ledgerEntries()`, `monthTotals()`, `sameDaysLastMonth()`, `billSummaries()`, `nextDue()`. Screens never add amounts themselves |
+| useCategoryLookup | `apps/web/src/lib/queries.ts` | Name and icon for a category ID, for the rows |
 | useAppForm | `apps/web/src/lib/useAppForm.ts` | Every form. `text(name)` for an Input, `errorOf(name)` for its Field |
 | FormError, PasswordInput | `apps/web/src/screens/welcome/` | Used by M-02 and M-03 |
 
@@ -181,8 +187,6 @@ Status `built`, in the gallery section Motion. Sheets are under Drawer; press fe
 
 | Component | Notes | Used by |
 |---|---|---|
-| NextDueCard | Navy card. States: overdue, due soon, upcoming, nothing due, no bills yet, viewer (no button) | M-04, W-02 |
-| ExpenseRow | Icon tile or thumbnail, shop, category and date, amount | M-04, M-09, M-17 |
 | PaymentRow | Date, method, payer, amount, proof thumbnail | M-07 |
 | DayGroup | Day heading with total, then rows | M-09 |
 | BalanceLine | "₱1,950.75 paid, ₱500.00 left" | M-07, M-08 |
@@ -200,7 +204,6 @@ Status `built`, in the gallery section Motion. Sheets are under Drawer; press fe
 
 | Component | Props | Used by |
 |---|---|---|
-| StepChart | `months: { month, amount }[]`, `currentMonth`, `onSelect?`. Plain elements, no Recharts. Heights in steps of 1/20 of the largest month | M-04, M-16, W-02, W-06 |
 | TrendChart | `points`, `compare?`, `unit` | M-07, M-17 |
 | CategoryBars | `rows: { category, amount, share }[]`, `onSelect?` | M-16, W-06 |
 | BudgetBar | `category`, `spent`, `limit`; states: normal, 80 percent or more, over | M-04, M-16, M-18 |
@@ -211,7 +214,6 @@ StepChart rounds column heights for the look. The exact amount is always written
 
 | Component | Notes | Used by |
 |---|---|---|
-| AskField | Looks like a field, is a button; example question changes with the data | M-04 |
 | AskButton | Header icon button, `message-square-text`, named "Ask about your records" | AppShell, SidebarShell |
 | AskSheet | Drawer with the conversation | Any screen |
 | AskConversation | Questions, answers, record rows, drafts, suggestions; announces new answers | M-21, AskSheet, SidePanel |
