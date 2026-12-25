@@ -1,1 +1,5 @@
-{ "extends": "@listbud/tsconfig/base.json", "compilerOptions": { "types": ["node"] }, "include": ["*.config.ts"] }
+{
+  "extends": "@listbud/tsconfig/base.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["*.config.ts", "tests"]
+}

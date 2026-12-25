@@ -1008,31 +1008,12 @@ It checks a field when the person leaves it after typing, and all of them on sav
 
 ## Playwright (flows and screenshots)
 
-```ts
-// apps/web/playwright.config.ts
-import { defineConfig } from "@playwright/test";
+The setup is in `apps/web/playwright.config.ts`. `bun run e2e` builds the app with the real records and the real browser adapters, serves it on port 4173 and uses the Chrome of the computer.
 
-export default defineConfig({
-  testDir: "tests",
-  use: {
-    baseURL: "http://localhost:5173",
-    viewport: { width: 390, height: 844 },
-    deviceScaleFactor: 3,
-    isMobile: true,
-    hasTouch: true,
-    locale: "en-PH",
-    timezoneId: "Asia/Manila",
-  },
-  webServer: {
-    command: "bun run dev",
-    env: { VITE_DEVICE_MODE: "mock", VITE_DATA_MODE: "sample" },
-    port: 5173,
-    reuseExistingServer: true,
-  },
-});
-```
-
-- Offline flows: `await context.setOffline(true)`.
+- The flows run on a build, because `vite dev` has no service worker and so cannot open without a connection.
+- With `VITE_DEVICE_MODE=mock` the app always believes that it has a connection. Do not use it for offline flows.
+- An amount is in the name of a button in words: "1699 pesos", not "₱1,699.00".
+- Offline flows: wait for `navigator.serviceWorker.ready`, then `await context.setOffline(true)`, and check with a `fetch` that the network is really gone.
 - Screenshots: reduced motion, `await page.evaluate(() => document.fonts.ready)`, fixed seed and date.
 - Camera steps use the mock device adapter. Real camera and notifications are checked by hand on a phone.
 

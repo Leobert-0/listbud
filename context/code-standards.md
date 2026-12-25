@@ -37,6 +37,7 @@ The agent works as a senior engineer on a product that holds a family's financia
 | `typecheck` | `turbo run typecheck` |
 | `test` | `turbo run test` |
 | `lint` | `biome check .` |
+| `e2e` | Playwright flows in `apps/web/tests/e2e`, on a build with the real records |
 | `format` | `biome check --write .` |
 | `check:deps` | Dependency-direction check (`infra/scripts/check-deps.ts`) |
 | `check:design` | Impeccable's detector on the running app |
@@ -518,7 +519,7 @@ The daily limit of 100 model calls lives in the database function `use_ask_quota
   - Every Ask intent, and the amount check.
   - Components with logic (`AmountField`, `DateField`, `RepeatPicker`, `Money`).
 - Property tests where they pay off: parse and format are opposites; two devices end up the same whatever the order.
-- Playwright flows run at 390 by 844 with sample data and mock devices.
+- Playwright flows run at 390 by 844 on a build with the real records. Screenshots use sample data and mock devices.
 - Screenshot specs are deterministic: fixed seed, fixed date (`2026-12-25T09:00:00+08:00`), reduced motion.
 - No snapshot tests of large component trees; assert roles, text and states.
 
