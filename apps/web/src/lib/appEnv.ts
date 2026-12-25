@@ -27,7 +27,7 @@ function pick<Mode extends string>(
 
 export function readAppEnv(env: RawEnv): AppEnv {
   return {
-    dataMode: pick("VITE_DATA_MODE", env.VITE_DATA_MODE, DATA_MODES, "sample"),
+    dataMode: pick("VITE_DATA_MODE", env.VITE_DATA_MODE, DATA_MODES, env.DEV ? "sample" : "local"),
     deviceMode: pick("VITE_DEVICE_MODE", env.VITE_DEVICE_MODE, DEVICE_MODES, env.DEV ? "mock" : "auto"),
     showDevScreens: env.DEV || env.VITE_ENABLE_GALLERY === "true",
   };

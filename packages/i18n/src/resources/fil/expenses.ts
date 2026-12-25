@@ -13,8 +13,6 @@ export const expenses = {
     date: "Petsa",
     merchant: "Tindahan",
     save: "I-save ang gastos",
-    draft: "Ito ang gastos na hindi mo natapos.",
-    startOver: "Magsimula ulit",
   },
   search: "Maghanap ng tindahan o tala",
   filter: {

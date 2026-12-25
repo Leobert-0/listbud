@@ -3,7 +3,7 @@ import { useBlocker } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
 /** Goes inside a form. Turn `when` off before leaving after a save. */
-export function UnsavedChangesGuard({ when }: { when: boolean }) {
+export function UnsavedChangesGuard({ when, onLeave }: { when: boolean; onLeave?: () => void }) {
   const { t } = useTranslation("common");
   const { status, proceed, reset } = useBlocker({
     shouldBlockFn: () => when,
@@ -19,7 +19,14 @@ export function UnsavedChangesGuard({ when }: { when: boolean }) {
           <Button variant="slate" onClick={reset}>
             {t("leave.keep")}
           </Button>
-          <Button variant="link" className="justify-self-center" onClick={proceed}>
+          <Button
+            variant="link"
+            className="justify-self-center"
+            onClick={() => {
+              onLeave?.();
+              proceed?.();
+            }}
+          >
             {t("leave.leave")}
           </Button>
         </DialogActions>

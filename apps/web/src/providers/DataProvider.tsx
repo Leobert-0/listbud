@@ -1,4 +1,10 @@
-import { createLocalRepositories, createSampleRepositories, type ListBudDb, type Repositories } from "@listbud/data";
+import {
+  createLocalRepositories,
+  createSampleRepositories,
+  type ListBudDb,
+  loadSampleHousehold,
+  type Repositories,
+} from "@listbud/data";
 import type { FileStore } from "@listbud/device";
 import { todayInManila } from "@listbud/domain";
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
@@ -12,6 +18,8 @@ type DataContextValue = {
   repositories: Repositories;
   /** The receipt photos, by the ID of their receipt. */
   files: FileStore;
+  /** For developers: puts the sample household in the real database. Null when all data is a sample already. */
+  fillWithSample: (() => Promise<void>) | null;
 };
 
 const DataContext = createContext<DataContextValue | null>(null);
@@ -38,10 +46,15 @@ function useData(): DataContextValue {
 }
 
 export const useRepositories = (): Repositories => useData().repositories;
+export const useFillWithSample = () => useData().fillWithSample;
+/** True when nothing is saved: every reload brings the invented household back. */
+export const useIsSample = (): boolean => useData().fillWithSample === null;
 export const useReceiptFiles = (): FileStore => useData().files;
 
 function createData(db: ListBudDb | undefined, files: FileStore): DataContextValue {
-  if (db) return { repositories: createLocalRepositories(db), files };
   const seed = { seed: SAMPLE_SEED, today: todayInManila(new Date()) };
-  return { repositories: createSampleRepositories(seed), files: withSampleImages(files, seed) };
+  if (db) {
+    return { repositories: createLocalRepositories(db), files, fillWithSample: () => loadSampleHousehold(db, seed) };
+  }
+  return { repositories: createSampleRepositories(seed), files: withSampleImages(files, seed), fillWithSample: null };
 }

@@ -6,7 +6,7 @@ import { type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormError } from "@/layout/FormError";
 import { PlainShell } from "@/layout/PlainShell";
-import { account } from "@/lib/account";
+import { useAccount } from "@/lib/account";
 import { useCreateHousehold } from "@/lib/queries";
 import { useAppForm } from "@/lib/useAppForm";
 import { useFinishSetup } from "@/lib/useFinishSetup";
@@ -141,6 +141,7 @@ function JoinForm() {
   const { t } = useTranslation("welcome");
   const formId = useId();
   const finishSetup = useFinishSetup();
+  const account = useAccount();
   const [failure, setFailure] = useState<AppError | null>(null);
   const { text, errorOf, handleSubmit, formState } = useAppForm({
     schema: joinInputSchema,

@@ -1,4 +1,5 @@
-import { type AccountInput, type JoinInput, ok, type Result } from "@listbud/domain";
+import { type AccountInput, err, type JoinInput, ok, type Result } from "@listbud/domain";
+import { useIsSample } from "@/providers/DataProvider";
 import { useSession } from "@/stores/session";
 
 /** Accounts live on the server, so every call needs a connection. */
@@ -27,4 +28,14 @@ function createSampleAccount(): AccountAdapter {
   };
 }
 
-export const account: AccountAdapter = createSampleAccount();
+/** With real records nobody may believe that they signed in or joined. Item 47 replaces this. */
+function createMissingAccount(): AccountAdapter {
+  const refuse = async () =>
+    err({ code: "not-signed-in", messageKey: "errors:account.notReady", context: "[web/account]" });
+  return { signIn: refuse, createAccount: refuse, sendResetLink: refuse, joinHousehold: refuse };
+}
+
+const sampleAccount = createSampleAccount();
+const missingAccount = createMissingAccount();
+
+export const useAccount = (): AccountAdapter => (useIsSample() ? sampleAccount : missingAccount);

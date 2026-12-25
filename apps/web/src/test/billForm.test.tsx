@@ -1,9 +1,11 @@
 import { initI18n } from "@listbud/i18n";
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { createBrowserHistory } from "@tanstack/react-router";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useDrafts } from "@/stores/drafts";
 import { usePreferences } from "@/stores/preferences";
 import { useSession } from "@/stores/session";
-import { openApp } from "./openApp";
+import { openApp, openAppWith } from "./openApp";
 
 const TODAY = new Date("2026-12-25T04:00:00Z");
 
@@ -89,6 +91,22 @@ describe("adding a bill", () => {
     await screen.findByRole("radio", { name: /^Rent/ });
     setDate("2026-10-24");
     screen.getByText("This adds 3 bills that are already overdue.");
+  });
+
+  it("forgets the draft when the person chose to leave without saving", async () => {
+    window.history.replaceState(null, "", "/bills");
+    // The history in memory never asks a blocker, so this uses the browser's, as the app does.
+    const history = createBrowserHistory();
+    const { user, pressBack, path } = openAppWith(history);
+    await screen.findByRole("list", { name: "December" });
+    await act(async () => history.push("/bills/new"));
+    await user.click(await screen.findByRole("radio", { name: /^Rent/ }));
+    expect(useDrafts.getState().drafts.bill).toBeDefined();
+    await pressBack();
+    await user.click(await screen.findByRole("button", { name: "Leave" }));
+    await waitFor(() => expect(path()).toBe("/bills"));
+    expect(useDrafts.getState().drafts.bill).toBeUndefined();
+    history.destroy();
   });
 
   it("sends a viewer home", async () => {

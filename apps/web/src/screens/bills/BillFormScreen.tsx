@@ -1,14 +1,16 @@
-import { type Bill, newId } from "@listbud/domain";
+import type { Bill } from "@listbud/domain";
 import { Button, ErrorNote, ListCard, Skeleton, toast } from "@listbud/ui";
-import { type ReactNode, useId, useState } from "react";
+import { type ReactNode, useId } from "react";
 import { useTranslation } from "react-i18next";
 import { ActionBand } from "@/layout/ActionBand";
+import { DraftLine } from "@/layout/DraftLine";
 import { FormError } from "@/layout/FormError";
 import { StackShell } from "@/layout/StackShell";
 import { UnsavedChangesGuard } from "@/layout/UnsavedChangesGuard";
 import { useBill, useSaveBill } from "@/lib/billQueries";
 import { type FormCategory, useFormCategories } from "@/lib/queries";
 import { useAppForm } from "@/lib/useAppForm";
+import { useFormDraft, useKeepDraft } from "@/lib/useFormDraft";
 import { useGoBack } from "@/lib/useGoBack";
 import { useToday } from "@/lib/useToday";
 import { BillFields } from "./BillFields";
@@ -58,17 +60,21 @@ function BillForm({ title, original, categories }: Props) {
   const today = useToday();
   const goBack = useGoBack();
   const formId = useId();
-  const [id] = useState(() => original?.id ?? newId());
+  const isNew = original === null;
+  const draft = useFormDraft("bill", { isNew, today });
+  const id = original?.id ?? draft.id;
   const save = useSaveBill(today);
   const form = useAppForm({
     schema: billFormSchema,
-    defaultValues: original ? billFormOf(original) : emptyBillForm(),
+    defaultValues: draft.values ?? (original ? billFormOf(original) : emptyBillForm()),
   });
+  useKeepDraft("bill", { id, isNew, today, subscribe: form.subscribe });
 
   const submit = form.handleSubmit((values) => {
     const providers = categories.find((category) => category.id === values.categoryId)?.bill?.providers ?? [];
     save.mutate(billToSave(values, { id, original, providers, today }), {
       onSuccess: () => {
+        draft.forget();
         toast(t("form.saved"));
         goBack({ saved: true });
       },
@@ -88,9 +94,17 @@ function BillForm({ title, original, categories }: Props) {
       }
     >
       <form id={formId} noValidate onSubmit={submit} className="grid gap-6">
-        <BillFields form={form} categories={categories} isNew={!original} today={today} />
+        {draft.values ? (
+          <DraftLine
+            onStartOver={() => {
+              draft.startOver();
+              form.reset(emptyBillForm());
+            }}
+          />
+        ) : null}
+        <BillFields form={form} categories={categories} isNew={isNew} today={today} />
       </form>
-      <UnsavedChangesGuard when={form.formState.isDirty && !save.isSuccess} />
+      <UnsavedChangesGuard when={form.formState.isDirty && !save.isSuccess} onLeave={draft.forget} />
     </StackShell>
   );
 }

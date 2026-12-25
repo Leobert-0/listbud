@@ -9,6 +9,7 @@ export const common = {
     delete: "Burahin",
     retry: "Subukan ulit",
     undo: "Ibalik",
+    showMore: "Magpakita pa",
   },
   saved: "Na-save na",
   sampleData: "Halimbawang data",
@@ -47,5 +48,7 @@ export const common = {
     keep: "Ituloy ang pag-edit",
     leave: "Umalis",
   },
+  draft: { kept: "Ito ang tina-type mo kanina.", startOver: "Magsimula ulit" },
+  failed: { title: "May nangyaring mali", home: "Pumunta sa Home" },
   notBuilt: "Hindi pa tapos ang screen na ito.",
 } as const;

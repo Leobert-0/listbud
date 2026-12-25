@@ -1,18 +1,19 @@
-import { type Expense, newId } from "@listbud/domain";
+import type { Expense } from "@listbud/domain";
 import { Button, ErrorNote, ListCard, Skeleton } from "@listbud/ui";
 import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useId, useState } from "react";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { ActionBand } from "@/layout/ActionBand";
+import { DraftLine } from "@/layout/DraftLine";
 import { FormError } from "@/layout/FormError";
 import { StackShell } from "@/layout/StackShell";
 import { UnsavedChangesGuard } from "@/layout/UnsavedChangesGuard";
 import { useExpenseDetail, useExpenseHabits, useSaveExpense } from "@/lib/expenseQueries";
 import { type FormCategory, useCurrentMember } from "@/lib/queries";
 import { useAppForm } from "@/lib/useAppForm";
+import { useFormDraft, useKeepDraft } from "@/lib/useFormDraft";
 import { useGoBack } from "@/lib/useGoBack";
 import { useToday } from "@/lib/useToday";
-import { useSession } from "@/stores/session";
 import { ExpenseFields } from "./ExpenseFields";
 import { type ExpenseFormInput, emptyExpenseForm, expenseFormOf, expenseFormSchema } from "./expenseForm";
 
@@ -72,28 +73,14 @@ function ExpenseForm({ title, original, start, categories }: Props) {
   const goBack = useGoBack();
   const navigate = useNavigate();
   const formId = useId();
-  // Made once, so that a second try after a failure does not add the expense twice.
-  const [id] = useState(() => original?.id ?? newId());
-  const [draft, setDraft] = useState(() => {
-    const kept = useSession.getState().expenseDraft;
-    return original === null && kept?.day === today ? kept.values : null;
-  });
-  const keepDraft = useSession((state) => state.setExpenseDraft);
+  const isNew = original === null;
+  const draft = useFormDraft("expense", { isNew, today });
+  const id = original?.id ?? draft.id;
   const save = useSaveExpense(original, () => void navigate({ to: "/expenses/new" }));
-  const form = useAppForm({ schema: expenseFormSchema(today), defaultValues: draft ?? start });
+  const form = useAppForm({ schema: expenseFormSchema(today), defaultValues: draft.values ?? start });
   const { isDirty } = form.formState;
-
-  // A new expense is kept while it is typed, so leaving by accident costs nothing and needs no question.
-  const { subscribe } = form;
-  useEffect(() => {
-    if (original) return;
-    return subscribe({
-      formState: { values: true, isDirty: true },
-      callback: ({ values, isDirty: changed }) => {
-        if (changed) keepDraft({ day: today, values });
-      },
-    });
-  }, [subscribe, original, today, keepDraft]);
+  // A new expense needs no question before leaving, because it is kept while it is typed.
+  useKeepDraft("expense", { id, isNew, today, subscribe: form.subscribe });
 
   const submit = form.handleSubmit(({ amountCentavos, ...values }) => {
     if (amountCentavos === null) return;
@@ -101,15 +88,14 @@ function ExpenseForm({ title, original, start, categories }: Props) {
       { ...values, id, amountCentavos },
       {
         onSuccess: () => {
-          if (!original) keepDraft(null);
+          draft.forget();
           goBack({ saved: true });
         },
       },
     );
   });
   const startOver = () => {
-    keepDraft(null);
-    setDraft(null);
+    draft.startOver();
     form.reset(start);
   };
 
@@ -126,17 +112,10 @@ function ExpenseForm({ title, original, start, categories }: Props) {
       }
     >
       <form id={formId} noValidate onSubmit={submit} className="grid gap-6">
-        {draft ? (
-          <div className="flex flex-wrap items-center justify-between gap-x-4">
-            <p className="text-body">{t("form.draft")}</p>
-            <Button variant="link" size="sm" onClick={startOver}>
-              {t("form.startOver")}
-            </Button>
-          </div>
-        ) : null}
-        <ExpenseFields form={form} categories={categories} today={today} autoFocus={original === null} />
+        {draft.values ? <DraftLine onStartOver={startOver} /> : null}
+        <ExpenseFields form={form} categories={categories} today={today} autoFocus={isNew} />
       </form>
-      <UnsavedChangesGuard when={original !== null && isDirty && !save.isSuccess} />
+      <UnsavedChangesGuard when={!isNew && isDirty && !save.isSuccess} />
     </StackShell>
   );
 }

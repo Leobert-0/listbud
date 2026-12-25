@@ -69,13 +69,13 @@ export const membersQuery = (repositories: Repositories) =>
 export const findCurrentMember = (members: readonly Member[], role: Member["role"]): Member | undefined =>
   members.find((member) => member.role === role);
 
-export function useHousehold() {
-  const repositories = useRepositories();
-  return useQuery({
+export const householdQuery = (repositories: Repositories) =>
+  queryOptions({
     queryKey: queryKeys.household.all,
     queryFn: async () => unwrap(await repositories.households.current()),
   });
-}
+
+export const useHousehold = () => useQuery(householdQuery(useRepositories()));
 
 export const useMembers = () => useQuery(membersQuery(useRepositories()));
 

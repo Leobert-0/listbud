@@ -1,9 +1,10 @@
-import { Button, DayGroup, EmptyState, ErrorNote, ExpenseRow, GroupedList, SearchField } from "@listbud/ui";
+import { Button, DayGroup, EmptyState, ErrorNote, ExpenseRow, GroupedList, SearchField, ShowMore } from "@listbud/ui";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useExpenseDays } from "@/lib/expenseQueries";
 import { useCategoryLookup, useCurrentMember } from "@/lib/queries";
+import { useListParts } from "@/lib/useListParts";
 import { useToday } from "@/lib/useToday";
 import { BillsSkeleton } from "@/screens/bills/BillsSkeleton";
 import { ExpenseFilters } from "./ExpenseFilters";
@@ -20,6 +21,11 @@ export function ExpensesScreen() {
   const days = useExpenseDays(filterOf(search, today));
   const categoryOf = useCategoryLookup();
   const member = useCurrentMember();
+  const { shown, showMore } = useListParts(days.data ?? [], {
+    list: "expenses",
+    of: JSON.stringify(search),
+    rowsIn: ({ expenses }) => expenses.length,
+  });
 
   if (days.isError) return <ErrorNote message={t(days.error.messageKey)} onRetry={() => void days.refetch()} />;
   if (days.isPending || !member) return <BillsSkeleton />;
@@ -69,7 +75,7 @@ export function ExpensesScreen() {
         />
       ) : (
         <GroupedList>
-          {days.data.map(({ date, total, expenses }) => (
+          {shown.map(({ date, total, expenses }) => (
             <DayGroup key={date} date={date} today={today} total={total}>
               {expenses.map(({ id, merchant, categoryId, amountCentavos }) => (
                 <ExpenseRow
@@ -84,6 +90,7 @@ export function ExpensesScreen() {
           ))}
         </GroupedList>
       )}
+      {showMore ? <ShowMore key={shown.length} onShow={showMore} /> : null}
     </div>
   );
 }

@@ -12,6 +12,7 @@ import { DeviceProvider } from "@/providers/DeviceProvider";
 import { I18nProvider } from "@/providers/I18nProvider";
 import { QueryProvider } from "@/providers/QueryProvider";
 import { SyncProvider } from "@/providers/SyncProvider";
+import { loadDrafts } from "@/stores/drafts";
 import { loadPreferences } from "@/stores/preferences";
 import { AppRouter } from "./AppRouter";
 import "./app.css";
@@ -25,7 +26,7 @@ if (!root) throw new Error("index.html has no #root element");
 const db = appEnv.dataMode === "local" ? openDb() : undefined;
 
 async function start(container: HTMLElement) {
-  const { language } = await loadPreferences();
+  const [{ language }] = await Promise.all([loadPreferences(), loadDrafts()]);
   await initI18n(language);
   createRoot(container).render(
     <StrictMode>

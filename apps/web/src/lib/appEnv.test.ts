@@ -5,8 +5,8 @@ describe("readAppEnv", () => {
   it("uses sample data and mock devices in development", () => {
     expect(readAppEnv({ DEV: true })).toMatchObject({ dataMode: "sample", deviceMode: "mock" });
   });
-  it("detects the device in a production build", () => {
-    expect(readAppEnv({ DEV: false }).deviceMode).toBe("auto");
+  it("uses the real records and the real device in a production build", () => {
+    expect(readAppEnv({ DEV: false })).toMatchObject({ dataMode: "local", deviceMode: "auto" });
   });
   it("follows the variables when they are set", () => {
     expect(readAppEnv({ DEV: true, VITE_DATA_MODE: "local", VITE_DEVICE_MODE: "real" })).toMatchObject({

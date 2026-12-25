@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 3 (Local data and bill engine), in progress
-**Last completed:** Item 24 Ledger and totals (2026-12-25)
+**Last completed:** Item 25 Screens on local data (2026-12-25)
 **In progress:** None
-**Next:** Item 25 Screens on local data
+**Next:** Item 26 Offline dry run
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -92,7 +92,7 @@ Fill this in as items install packages. The planning references are in `library-
 - [x] 22 Local database and repositories (2026-12-25, feat/22-local-database)
 - [x] 23 Bill cycle engine (2026-12-25, feat/23-bill-cycle)
 - [x] 24 Ledger and totals (2026-12-25, feat/24-ledger)
-- [ ] 25 Screens on local data
+- [x] 25 Screens on local data (2026-12-25, feat/25-local-screens)
 - [ ] 26 Offline dry run
 
 ### Phase 4: Receipts
@@ -292,6 +292,10 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | An amount that somebody typed for a coming bill survives every edit of the bill | "Never lose what someone typed" is stronger than "removed and created again" | packages/ledger/src/billPeriods.ts |
 | 2026-12-25 | After a change, a screen that is still loading for the first time is loaded again | TanStack Query would keep the old answer. New bills stayed invisible after the app started | apps/web/src/lib/useChange.ts |
 | 2026-12-25 | "Smaller categories" needs at least two small categories | One category alone under another name would only be hidden | packages/ledger/src/categoryTotals.ts |
+| 2026-12-25 | A build uses the real records unless `VITE_DATA_MODE=sample` is set. Development still starts with sample data | An APK with invented records by accident would be worse than a developer setting one variable | apps/web/src/lib/appEnv.ts |
+| 2026-12-25 | With real records, signing in, joining and resetting a password say "Accounts are not ready yet" until item 47 | The stand-in accepted any password, and nobody may believe that their records are on a server | apps/web/src/lib/account.ts |
+| 2026-12-25 | A new bill is a draft too, on the device and for the same day. Leaving the form on purpose forgets it; closing the app does not | Never lose what someone typed. The bill form still asks before leaving | apps/web/src/lib/useFormDraft.ts |
+| 2026-12-25 | A draft holds the ID of the record it becomes. "Start over" makes a new ID | Saving again after a crash must not add a record twice, and must not replace another one | apps/web/src/lib/useFormDraft.ts |
 
 ---
 
@@ -313,6 +317,7 @@ These were made while writing the context files. Each can still change cheaply b
 | 12 | May `@listbud/ui` import functions from `@listbud/domain`, not only types? `architecture.md` says types only, but `ui-registry.md` gives `Money` and `AmountField` jobs that need `formatPesos()` and `parsePesos()`. For now the app passes the functions in with `DomainHelpersProvider`. Allowing the import would remove that provider | Team | Any time; it works as it is |
 | 13 | Must an expense show who added it? `ui-rules.md` (M-11) lists "added by", but the record only has "paid by". Adding it changes the data model, so decide before item 22 if possible | Team | Item 22 |
 | 14 | Two cases of editing a bill where the rules may surprise someone. (a) An overdue, unpaid due date that was simply entered wrong stays after the date is corrected, because past periods are kept; today the way out is to delete the bill. (b) An amount typed for 28 December does not move along when the due date becomes 30 December. Should an edit replace a past period that is unpaid, and carry a typed amount to the new date of the same month? | Team | Before the family trial (Phase 12) |
+| 15 | On Android, records that are only on the phone have no protection when the phone runs out of space: the WebView refuses persistent storage, so Android may clear the database. Choices: (a) keep Dexie and rely on sync, which protects only families with an account; (b) Dexie plus a copy of the records in the app's own files, which Android does not clear; (c) SQLite, which needs a new native plugin. Recommended: (b), before any real family uses the app. Goes together with question 4 | Team, adviser | Before Phase 12, best before Phase 9 |
 
 ---
 
@@ -415,3 +420,6 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: Chrome said no to `navigator.storage.persist()` on a new profile, which is normal. Check the answer of the Android WebView in item 25.
 - 2026-12-25: Item 23 was checked in Chrome in both languages: bill list, bill detail and Home. In sample mode the engine now adds 8 bills for January and February at the start.
 - 2026-12-25: Item 24: the totals of an invented household of 28 records were worked out with a separate Python script and exact decimals, and match to the centavo. Nobody has checked them in a spreadsheet yet. The records are a CSV at the top of `packages/ledger/src/workedOut.test.ts`, ready to paste into one.
+- 2026-12-25: Item 25 was walked through in Chrome on the real database, with a reload after every save: household, bill, part payment, deletes with undo, edits, expense, categories. On the emulator an expense and a draft survived a force-stop. With 4,001 expenses the undated list opens in 0.4 s; it was 2.3 s.
+- 2026-12-25: `navigator.storage.persist()` answers false in the Android WebView. See open question 15.
+- 2026-12-25: **Correction about `check:design`.** The detector opens the app with an empty profile, so every address except `/welcome`, `/sign-in` and `/dev/...` sent it to Welcome. Runs on other screens before item 25 checked Welcome only. In item 25 it scanned the real screens through `--cdp`, in a Chrome that had passed Welcome: Home, bills, bill detail, bill form, expenses, expense detail, expense form, settings, categories and sign-in. It reported three covered texts on bill detail, which are the chart's table for screen readers and not visible, and a hint about heading sizes, which DESIGN.md sets. `bun run check:design` itself still sees only Welcome.

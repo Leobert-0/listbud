@@ -4,7 +4,7 @@ import { redirect } from "@tanstack/react-router";
 import { useSession } from "@/stores/session";
 import { findCurrentMember, membersQuery } from "./queries";
 
-export type RouterContext = { queryClient: QueryClient; repositories: Repositories };
+export type RouterContext = { queryClient: QueryClient; repositories: Repositories; isSample: boolean };
 
 /** For the beforeLoad of the add, edit, pay and capture routes. The server refuses a viewer's change as well. */
 export async function requireEditor({ context }: { context: RouterContext }): Promise<void> {

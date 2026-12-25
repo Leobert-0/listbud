@@ -1,9 +1,10 @@
 import { formatLocalDate } from "@listbud/domain";
 import { billMonths, firstDayOf } from "@listbud/ledger";
-import { Button, ChipGroup, EmptyState, ErrorNote, GroupedList, ListGroup } from "@listbud/ui";
+import { Button, ChipGroup, EmptyState, ErrorNote, GroupedList, ListGroup, ShowMore } from "@listbud/ui";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useBills, useCategoryLookup, useCurrentMember } from "@/lib/queries";
+import { useListParts } from "@/lib/useListParts";
 import { useToday } from "@/lib/useToday";
 import { usePreferences } from "@/stores/preferences";
 import { BillSummaryRow } from "./BillSummaryRow";
@@ -21,12 +22,19 @@ export function BillsScreen() {
   const bills = useBills(today);
   const categoryOf = useCategoryLookup();
   const member = useCurrentMember();
+  const all = bills.data?.summaries ?? [];
+  const matches = filter === "all" ? all : all.filter(({ status }) => status === filter);
+  const { shown, showMore } = useListParts(billMonths(matches, today), {
+    list: "bills",
+    of: filter,
+    rowsIn: ({ summaries }) => summaries.length,
+  });
 
   if (bills.isError) return <ErrorNote message={t(bills.error.messageKey)} onRetry={() => void bills.refetch()} />;
   if (bills.isPending || !member) return <BillsSkeleton />;
 
-  const { summaries, toPay } = bills.data;
-  if (summaries.length === 0) {
+  const { toPay } = bills.data;
+  if (all.length === 0) {
     return (
       <EmptyState
         message={t("empty.none")}
@@ -44,7 +52,6 @@ export function BillsScreen() {
   const show = (next: BillFilter) =>
     // A filter is not a screen: back leaves the tab, and the page stays where it is.
     void navigate({ search: next === "all" ? {} : { status: next }, replace: true, resetScroll: false });
-  const shown = filter === "all" ? summaries : summaries.filter(({ status }) => status === filter);
   const monthTitle = (month: string) => {
     const name = formatLocalDate(firstDayOf(month), language, "monthLong");
     const year = month.slice(0, 4);
@@ -66,7 +73,7 @@ export function BillsScreen() {
           value={filter}
           onChange={show}
         />
-        {shown.length === 0 ? (
+        {matches.length === 0 ? (
           <EmptyState
             message={t("empty.noMatch")}
             action={
@@ -77,7 +84,7 @@ export function BillsScreen() {
           />
         ) : (
           <GroupedList>
-            {billMonths(shown, today).map(({ month, summaries: own }) => (
+            {shown.map(({ month, summaries: own }) => (
               <ListGroup key={month} title={monthTitle(month)}>
                 {own.map((summary) => (
                   <BillSummaryRow key={summary.period.id} summary={summary} categoryOf={categoryOf} today={today} />
@@ -86,6 +93,7 @@ export function BillsScreen() {
             ))}
           </GroupedList>
         )}
+        {showMore ? <ShowMore key={shown.length} onShow={showMore} /> : null}
       </div>
     </>
   );
