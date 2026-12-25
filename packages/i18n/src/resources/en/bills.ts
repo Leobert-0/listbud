@@ -10,4 +10,13 @@ export const bills = {
     notSet: "Not set yet",
     left: "{{amount}} left",
   },
+  repeat: {
+    monthly: "Every month",
+    weekly: "Every week",
+    quarterly: "Every 3 months",
+    yearly: "Every year",
+    once: "Just once",
+    next: "Next: {{dates}}",
+  },
+  reminder: { before_one: "{{count}} day before", before_other: "{{count}} days before", onTheDay: "On the day" },
 } as const;

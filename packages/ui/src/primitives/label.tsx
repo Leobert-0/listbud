@@ -11,7 +11,12 @@ export function Label({ optional, className, children, ...props }: Props) {
   return (
     <LabelPrimitive.Root {...props} className={cn("mb-1 block text-caption font-medium text-ink", className)}>
       {children}
-      {optional ? <span className="font-regular text-mute"> ({optional})</span> : null}
+      {optional ? (
+        <>
+          {" "}
+          <span className="font-regular text-mute">({optional})</span>
+        </>
+      ) : null}
     </LabelPrimitive.Root>
   );
 }

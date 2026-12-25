@@ -1,9 +1,11 @@
 import { setConsoleLogging } from "@listbud/domain";
 import { initI18n } from "@listbud/i18n";
+import { DomainHelpersProvider } from "@listbud/ui";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { appEnv } from "@/lib/appEnv";
+import { domainHelpers } from "@/lib/domainHelpers";
 import { AskProvider } from "@/providers/AskProvider";
 import { DataProvider } from "@/providers/DataProvider";
 import { DeviceProvider } from "@/providers/DeviceProvider";
@@ -33,17 +35,19 @@ async function start(container: HTMLElement) {
   createRoot(container).render(
     <StrictMode>
       <I18nProvider>
-        <QueryProvider>
-          <DeviceProvider mode={appEnv.deviceMode}>
-            <DataProvider mode={appEnv.dataMode}>
-              <SyncProvider>
-                <AskProvider>
-                  <RouterProvider router={router} />
-                </AskProvider>
-              </SyncProvider>
-            </DataProvider>
-          </DeviceProvider>
-        </QueryProvider>
+        <DomainHelpersProvider helpers={domainHelpers}>
+          <QueryProvider>
+            <DeviceProvider mode={appEnv.deviceMode}>
+              <DataProvider mode={appEnv.dataMode}>
+                <SyncProvider>
+                  <AskProvider>
+                    <RouterProvider router={router} />
+                  </AskProvider>
+                </SyncProvider>
+              </DataProvider>
+            </DeviceProvider>
+          </QueryProvider>
+        </DomainHelpersProvider>
       </I18nProvider>
     </StrictMode>,
   );

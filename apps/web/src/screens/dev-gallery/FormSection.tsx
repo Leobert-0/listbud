@@ -1,0 +1,89 @@
+import {
+  addDays,
+  type Centavos,
+  type Frequency,
+  type LocalDate,
+  MAX_RECEIPTS_PER_RECORD,
+  type PaymentMethod,
+} from "@listbud/domain";
+import { builtInCategories, dueDatesUntil } from "@listbud/ledger";
+import {
+  AmountField,
+  CategoryPicker,
+  DateField,
+  Field,
+  Input,
+  MethodPicker,
+  MoreDetails,
+  PhotoField,
+  ReminderPicker,
+  RepeatPicker,
+} from "@listbud/ui";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Section } from "./Section";
+
+const TODAY = "2026-12-25";
+const samplePhoto = (id: number) => ({
+  id: String(id),
+  url: `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="120"><text x="8" y="24" font-size="14">SAMPLE</text></svg>')}`,
+});
+
+export function FormSection() {
+  const { t } = useTranslation(["common", "categories", "errors"]);
+  const [amount, setAmount] = useState<Centavos | null>(2_450_75);
+  const [empty, setEmpty] = useState<Centavos | null>(null);
+  const [category, setCategory] = useState<string | null>(null);
+  const [spentOn, setSpentOn] = useState<LocalDate>(TODAY);
+  const [firstDueOn, setFirstDueOn] = useState<LocalDate>("2026-12-31");
+  const [method, setMethod] = useState<PaymentMethod>("cash");
+  const [frequency, setFrequency] = useState<Frequency>("monthly");
+  const [reminders, setReminders] = useState([3, 1, 0]);
+  const [photos, setPhotos] = useState([samplePhoto(1), samplePhoto(2)]);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+
+  // Enough years for three yearly dates.
+  const nextDates = dueDatesUntil({ frequency, firstDueOn, lastDueOn: null }, addDays(firstDueOn, 1200)).slice(1);
+
+  return (
+    <Section title="Forms">
+      <AmountField label="Amount" value={amount} onChange={setAmount} />
+      <AmountField
+        label="Amount with an error"
+        value={empty}
+        onChange={setEmpty}
+        error={empty ? undefined : t("errors:amount.aboveZero")}
+      />
+      <CategoryPicker
+        label="Category"
+        categories={builtInCategories.map(({ id, icon, searchWords }) => ({
+          id,
+          icon,
+          name: t(`categories:${id}.name`),
+          searchWords: [...searchWords.en, ...searchWords.fil],
+        }))}
+        value={category}
+        onChange={setCategory}
+        error={category ? undefined : t("errors:category.required")}
+      />
+      <DateField label="Date" value={spentOn} today={TODAY} max={TODAY} onChange={setSpentOn} />
+      <DateField label="First due date" quickDays={false} value={firstDueOn} today={TODAY} onChange={setFirstDueOn} />
+      <RepeatPicker label="Repeat" value={frequency} onChange={setFrequency} nextDates={nextDates} />
+      <ReminderPicker label="Remind me" value={reminders} onChange={setReminders} />
+      <MethodPicker label="Payment method" value={method} onChange={setMethod} />
+      <PhotoField
+        label="Photos"
+        photos={photos}
+        max={MAX_RECEIPTS_PER_RECORD}
+        onAdd={() => setPhotos((all) => [...all, samplePhoto(Date.now())])}
+        onOpen={() => undefined}
+        onRemove={(id) => setPhotos((all) => all.filter((photo) => photo.id !== id))}
+      />
+      <MoreDetails open={detailsOpen} onOpenChange={setDetailsOpen}>
+        <Field label="Note" optional helper="Only your household sees this.">
+          {(control) => <Input {...control} />}
+        </Field>
+      </MoreDetails>
+    </Section>
+  );
+}

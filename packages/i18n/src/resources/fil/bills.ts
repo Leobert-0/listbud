@@ -10,4 +10,13 @@ export const bills = {
     notSet: "Wala pang halaga",
     left: "{{amount}} pa ang kulang",
   },
+  repeat: {
+    monthly: "Bawat buwan",
+    weekly: "Bawat linggo",
+    quarterly: "Bawat 3 buwan",
+    yearly: "Bawat taon",
+    once: "Isang beses lang",
+    next: "Susunod: {{dates}}",
+  },
+  reminder: { before_one: "{{count}} araw bago", before_other: "{{count}} araw bago", onTheDay: "Sa mismong araw" },
 } as const;

@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 1 (Design system), in progress
-**Last completed:** Item 09 Motion (2026-12-25)
+**Last completed:** Item 10 Core components (2026-12-25)
 **In progress:** None
-**Next:** Item 10 Core components
+**Next:** Item 11 Brand, icons and empty states
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -71,7 +71,7 @@ Fill this in as items install packages. The planning references are in `library-
 
 - [x] 08 Primitives (2026-12-25, feat/08-primitives)
 - [x] 09 Motion (2026-12-25, feat/09-motion)
-- [ ] 10 Core components
+- [x] 10 Core components (2026-12-25, feat/10-core-components)
 - [ ] 11 Brand, icons and empty states
 - [ ] 12 Shells and navigation
 - [ ] 13 Component gallery
@@ -248,6 +248,8 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | A danger dialog opens with no button focused and ignores taps outside | A stray Enter or tap must not delete a household | ui-registry.md |
 | 2026-12-25 | New token `animate-spin` for the loader, and one icon line weight (1.75) in base.css | The button loader needs it; ui-rules.md sets the weight | ui-tokens.md |
 | 2026-12-25 | New tokens `animate-fade-in` and `animate-fade-out` for dialogs | A dialog has no direction to come from, so it fades | ui-tokens.md |
+| 2026-12-25 | `DateField` accepts a date only once it is complete, and goes back to the last one otherwise | A keyboard gives half-typed dates such as the year 0002 | None |
+| 2026-12-25 | `formatPesosShort()`, `splitPesos()` and date styles were added to `domain` | Only `domain` may know that a peso has 100 centavos | None |
 
 ---
 
@@ -266,6 +268,7 @@ These were made while writing the context files. Each can still change cheaply b
 | 9 | Budgets, export and the viewer role are additions to the brief. Keep them in version 1? | Team | Items 34, 35, 53 |
 | 10 | Which families will try the app, and how is their consent recorded? | Team | Phase 12 |
 | 11 | Check the two survey figures in `project-overview.md` against the PSA release | Team | Before any paper or pitch |
+| 12 | May `@listbud/ui` import functions from `@listbud/domain`, not only types? `architecture.md` says types only, but `ui-registry.md` gives `Money` and `AmountField` jobs that need `formatPesos()` and `parsePesos()`. For now the app passes the functions in with `DomainHelpersProvider`. Allowing the import would remove that provider | Team | Any time; it works as it is |
 
 ---
 
@@ -279,6 +282,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 - Example strings in `code-standards.md` (`bills.ts`)
 - Example questions for Ask in `architecture.md`
 - `common:optional` (opsyonal), `common:notifications` (Mga abiso)
+- `common:spoken`, `common:form`, `common:method`, `common:search`, `bills:repeat`, `bills:reminder` (item 10)
 - **All of `packages/i18n/src/resources/fil/`** (item 07, machine-drafted). Look first at `errors.ts`, at `common.ts` under `day`, at "Sambahayan" for household, and at "pa ang kulang" for the balance
 
 ---
@@ -320,3 +324,5 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: The shadcn CLI was used only to print its source. It wanted to install `cn` and `next-themes`, which are not on the approved list.
 - 2026-12-25: Item 08 was checked in Chrome at 360, 390, 430 and 1280 px, offline, in both languages, with larger text, by keyboard and by dragging, and on the vivo V2038. `check:design` found nothing on `/dev/gallery` (it had time for 20 of 46 controls), and Impeccable's alignment check found nothing.
 - 2026-12-25: Item 09 was measured in Chrome: amount 302 ms, sheet 265 ms in and 330 ms out, side panel about 300 ms, badge under 200 ms, and everything within 55 ms with either reduced-motion setting. **Open:** the frame rate on the phone was not measured, because its screen was off. Do it with the gallery check at the end of Phase 1. In desktop Chrome the first sheet after a load skips about 150 ms of frames; later ones do not.
+- 2026-12-25: Item 10 was checked in Chrome at 360, 390, 430 and 1280 px, in both languages, with normal and larger text, and by keyboard. Not yet on the phone (its screen was off); do it with item 13. The 10 px LabelBadge is the known `check:design` finding.
+- 2026-12-25: Hidden screen-reader text is absolutely positioned. Inside something that scrolls sideways it widens the page unless a parent is `relative`. `Money` and `DataTable` are.

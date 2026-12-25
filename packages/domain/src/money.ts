@@ -20,6 +20,24 @@ export function formatPesos(amount: Centavos): string {
   return pesoFormat.format(amount / 100); // division happens only here, for display
 }
 
+const shortFormat = new Intl.NumberFormat("en-PH", {
+  style: "currency",
+  currency: "PHP",
+  notation: "compact",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 1,
+});
+
+/** "₱18.4k", for chart labels only. */
+export function formatPesosShort(amount: Centavos): string {
+  return shortFormat.format(amount / 100).replace("K", "k");
+}
+
+/** For the spoken form: 245075 is 2,450 pesos and 75 centavos. */
+export function splitPesos(amount: Centavos): { pesos: number; centavos: number } {
+  return { pesos: Math.floor(amount / 100), centavos: amount % 100 };
+}
+
 export function sumCentavos(amounts: readonly Centavos[]): Centavos {
   return amounts.reduce((total, amount) => total + amount, 0);
 }
