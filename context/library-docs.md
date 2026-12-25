@@ -1112,36 +1112,11 @@ Never use `new Date("2026-12-28")` and then a local getter. In the Philippines i
 
 ### Image preparation
 
-```ts
-// packages/receipts/src/prepareImage.ts
-export const RECEIPT_MAX_EDGE_PX = 2000;
-export const RECEIPT_JPEG_QUALITY = 0.8;
+The code is in `packages/receipts/src/prepareImage.ts`.
 
-export type PreparedImage = { blob: Blob; width: number; height: number };
-
-/** Shrinks and re-encodes the photo. Re-encoding also drops the GPS position stored in the original. */
-export async function prepareImage(source: Blob, rotateDeg: 0 | 90 | 180 | 270 = 0): Promise<PreparedImage> {
-  const bitmap = await createImageBitmap(source, { imageOrientation: "from-image" });
-  const scale = Math.min(1, RECEIPT_MAX_EDGE_PX / Math.max(bitmap.width, bitmap.height));
-  const drawnWidth = Math.round(bitmap.width * scale);
-  const drawnHeight = Math.round(bitmap.height * scale);
-  const sideways = rotateDeg === 90 || rotateDeg === 270;
-
-  const canvas = document.createElement("canvas");
-  canvas.width = sideways ? drawnHeight : drawnWidth;
-  canvas.height = sideways ? drawnWidth : drawnHeight;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("2D canvas is not available");
-  ctx.translate(canvas.width / 2, canvas.height / 2);
-  ctx.rotate((rotateDeg * Math.PI) / 180);
-  ctx.drawImage(bitmap, -drawnWidth / 2, -drawnHeight / 2, drawnWidth, drawnHeight);
-  bitmap.close();
-
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", RECEIPT_JPEG_QUALITY));
-  if (!blob) throw new Error("The photo could not be encoded");
-  return { blob, width: canvas.width, height: canvas.height };
-}
-```
+- Encode with `canvas.toDataURL()`, not `canvas.toBlob()` or `convertToBlob()`. Chrome runs those two when the page is idle, and the Android WebView (149, on the emulator) always waited 4 seconds first. `toDataURL()` gave the same file in 50 ms.
+- A worker with `OffscreenCanvas` was as quick. Move the work there if a slow phone stutters while saving.
+- The camera plugin leaves its original in `Directory.External` / `Pictures`, and the picker in `Directory.Cache`. Android never empties the first one. `discardCopy()` and `discardForgotten()` in `@listbud/device` do.
 
 ### Testing access rules without Docker
 

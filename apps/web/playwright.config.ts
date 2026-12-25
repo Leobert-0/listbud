@@ -23,7 +23,7 @@ export default defineConfig({
   webServer: {
     command: `bun run build && bun run preview --port ${PORT} --strictPort`,
     // The real browser adapters: the mock device always says that there is a connection.
-    env: { VITE_DEVICE_MODE: "auto", VITE_DATA_MODE: "local" },
+    env: { VITE_DEVICE_MODE: "auto", VITE_DATA_MODE: "local", VITE_ENABLE_GALLERY: "true" },
     url: `http://localhost:${PORT}`,
     // A server that is already there may hold an older build or sample data.
     reuseExistingServer: false,

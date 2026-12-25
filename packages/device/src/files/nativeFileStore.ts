@@ -5,14 +5,16 @@ import { fileError, fileMissing } from "./fileErrors";
 import type { FileStore } from "./types";
 
 const MISSING_FILE = "OS-PLUG-FILE-0008";
-const pathFor = (id: string) => `receipts/${id}.jpg`;
+/** The WebView goes by the ending when it opens a file, so a PDF needs its own. */
+const ENDINGS = ["jpg", "pdf"] as const;
+const pathFor = (id: string, ending: (typeof ENDINGS)[number]) => `receipts/${id}.${ending}`;
 const isMissing = (cause: unknown) => cause instanceof Error && "code" in cause && cause.code === MISSING_FILE;
 
 export const nativeFileStore: FileStore = {
   async put(id, blob) {
     try {
       await Filesystem.writeFile({
-        path: pathFor(id),
+        path: pathFor(id, blob.type === "application/pdf" ? "pdf" : "jpg"),
         directory: Directory.Data, // private to the app, removed on uninstall
         data: await toBase64(blob),
         recursive: true,
@@ -23,20 +25,25 @@ export const nativeFileStore: FileStore = {
     }
   },
   async url(id) {
-    try {
-      const { uri } = await Filesystem.stat({ path: pathFor(id), directory: Directory.Data });
-      return ok(Capacitor.convertFileSrc(uri));
-    } catch (cause) {
-      return isMissing(cause) ? fileMissing("[device/files.url]") : fileError(cause, "[device/files.url]");
+    for (const ending of ENDINGS) {
+      try {
+        const { uri } = await Filesystem.stat({ path: pathFor(id, ending), directory: Directory.Data });
+        return ok(Capacitor.convertFileSrc(uri));
+      } catch (cause) {
+        if (!isMissing(cause)) return fileError(cause, "[device/files.url]");
+      }
     }
+    return fileMissing("[device/files.url]");
   },
   async delete(id) {
-    try {
-      await Filesystem.deleteFile({ path: pathFor(id), directory: Directory.Data });
-      return ok(undefined);
-    } catch (cause) {
-      return isMissing(cause) ? ok(undefined) : fileError(cause, "[device/files.delete]");
+    for (const ending of ENDINGS) {
+      try {
+        await Filesystem.deleteFile({ path: pathFor(id, ending), directory: Directory.Data });
+      } catch (cause) {
+        if (!isMissing(cause)) return fileError(cause, "[device/files.delete]");
+      }
     }
+    return ok(undefined);
   },
 };
 

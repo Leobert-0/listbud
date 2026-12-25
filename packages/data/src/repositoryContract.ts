@@ -220,6 +220,17 @@ export function describeRepositories(name: string, create: () => Promise<Reposit
         expect(await data(repositories.receipts.list({ linkedTo: null }))).toEqual([]);
       });
 
+      it("knows which one was never finished, and nothing else", async () => {
+        const at = (time: string) => new Date(`2026-12-25T${time}:00Z`);
+        const [finished, stopped, running] = [receipt(), receipt(), receipt()];
+        for (const { id } of [finished, stopped]) await data(repositories.receipts.announce(id, at("08:00")));
+        await data(repositories.receipts.announce(running.id, at("09:30")));
+        await data(repositories.receipts.create(finished));
+        expect(await data(repositories.receipts.leftOver(at("09:00")))).toEqual([stopped.id]);
+        await data(repositories.receipts.forget(stopped.id));
+        expect(await data(repositories.receipts.leftOver(at("09:00")))).toEqual([]);
+      });
+
       it("takes five for one record and refuses the sixth", async () => {
         const { id } = await data(repositories.expenses.save(expense));
         const linkedTo = { entity: "expense", id } as const;

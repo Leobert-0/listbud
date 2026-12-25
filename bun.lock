@@ -159,6 +159,7 @@
       },
       "devDependencies": {
         "@listbud/tsconfig": "workspace:*",
+        "@listbud/vitest-config": "workspace:*",
       },
     },
     "packages/sync": {

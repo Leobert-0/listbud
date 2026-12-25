@@ -82,8 +82,14 @@ export type ReceiptRepository = {
   /** Newest first. `linkedTo: null` gives the receipts that nobody has linked yet. */
   list(filter?: { linkedTo?: ReceiptLink | null }): Promise<Result<Receipt[]>>;
   get(id: string): Promise<Result<Receipt>>;
+  /** Call this before the first file is written. Without a record, the files count as left over from then on. */
+  announce(id: string, now: Date): Promise<Result<void>>;
   /** Write the image to the file store first, under the same ID. */
   create(input: ReceiptInput): Promise<Result<Receipt>>;
+  /** Announced before this moment and never created: the app was closed in between. Nothing else is ever left over. */
+  leftOver(before: Date): Promise<Result<string[]>>;
+  /** After the files of a left over receipt are deleted. */
+  forget(id: string): Promise<Result<void>>;
   link(id: string, linkedTo: ReceiptLink | null): Promise<Result<Receipt>>;
   remove(id: string): Promise<Result<void>>;
 };

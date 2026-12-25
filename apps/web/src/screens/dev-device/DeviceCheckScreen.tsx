@@ -1,5 +1,6 @@
 import type { NetworkState, PickedImage } from "@listbud/device";
 import type { AppError, Result } from "@listbud/domain";
+import { prepareReceipt } from "@listbud/receipts";
 import { useEffect, useState } from "react";
 import { useDevice, useRestoredPhoto } from "@/providers/DeviceProvider";
 import { CheckRow } from "./CheckRow";
@@ -8,7 +9,7 @@ import { PhotoPreview } from "./PhotoPreview";
 const TEST_FILE_ID = "device-check";
 const NOTIFICATION_DELAY_MS = 10_000;
 
-type Check = "take" | "choose" | "file" | "notification" | "network";
+type Check = "take" | "choose" | "prepare" | "file" | "notification" | "network";
 
 const describeError = (error: AppError): string =>
   error.code === "cancelled" ? "Closed without a photo" : `Failed: ${error.code} ${error.context}`;
@@ -24,8 +25,10 @@ export function DeviceCheckScreen() {
   const device = useDevice();
   const restoredPhoto = useRestoredPhoto();
   const [results, setResults] = useState<Partial<Record<Check, string>>>({});
-  const [photo, setPhoto] = useState<Blob | null>(null);
-  const shownPhoto = photo ?? (restoredPhoto?.ok ? restoredPhoto.data.blob : null);
+  const [photo, setPhoto] = useState<PickedImage | null>(null);
+  const [prepared, setPrepared] = useState<Blob | null>(null);
+  const original = photo ?? (restoredPhoto?.ok ? restoredPhoto.data : null);
+  const shownPhoto = prepared ?? original?.blob;
 
   const report = (check: Check, text: string) => setResults((previous) => ({ ...previous, [check]: text }));
 
@@ -38,7 +41,24 @@ export function DeviceCheckScreen() {
   async function runPhoto(check: "take" | "choose") {
     const result = await device.camera[check]();
     report(check, describePhoto(result));
-    if (result.ok) setPhoto(result.data.blob);
+    if (!result.ok) return;
+    setPhoto(result.data);
+    setPrepared(null);
+  }
+
+  async function runPrepare() {
+    if (!original) return report("prepare", "Take or choose a photo first");
+    const start = performance.now();
+    const result = await prepareReceipt(original.blob);
+    if (!result.ok) return report("prepare", describeError(result.error));
+    const { file, thumbnail, width, height } = result.data;
+    const milliseconds = Math.round(performance.now() - start);
+    await original.discard();
+    setPrepared(file);
+    const sizes = [original.blob, file, thumbnail].map((blob) =>
+      blob ? `${Math.round(blob.size / 1024)} KB` : "none",
+    );
+    report("prepare", `${sizes.join(", then ")} for the thumbnail. ${width} x ${height}, in ${milliseconds} ms`);
   }
 
   async function runFile() {
@@ -102,6 +122,12 @@ export function DeviceCheckScreen() {
           action="Choose a photo"
           result={results.choose}
           onRun={() => void runPhoto("choose")}
+        />
+        <CheckRow
+          title="Receipt image"
+          action="Prepare the photo"
+          result={results.prepare}
+          onRun={() => void runPrepare()}
         />
         <CheckRow title="Files" action="Write and read a file" result={results.file} onRun={() => void runFile()} />
         <CheckRow
