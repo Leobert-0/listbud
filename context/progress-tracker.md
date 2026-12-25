@@ -8,9 +8,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 
 **Phase:** 0 (Workspace foundation), in progress
 **Last completed:** Item 03 Web app shell (2026-12-25)
-**In progress:** None
-**Next:** Item 04 Capacitor Android shell and device check screen
-**Blocked:** None. Open questions 1 to 3 should be answered before item 04.
+**In progress:** Item 04 Capacitor Android shell and device check screen (branch feat/04-capacitor-android). The code is finished and the APK builds; the check on a physical phone is left
+**Next:** Run the item 04 check on a phone, then item 05 Tokens, fonts and base styles
+**Blocked:** Item 04 needs an Android phone (open question 3).
 **Build target:** Version 1 (Phases 0 to 12)
 
 ---
@@ -39,7 +39,7 @@ Fill this in as items install packages. The planning references are in `library-
 | turbo, @biomejs/biome, typescript, vitest | 2.11.17, 2.6.12, 7.1.2, 5.1.2 | Items 01 and 02 |
 | react, react-dom, vite, tailwindcss, vite-plugin-pwa | 19.3.1, 19.3.1, 8.4.6, 4.3.5, 2.0.0 | Item 03 |
 | @tanstack/react-router, @tanstack/react-query | 1.172.1, 5.108.9 | Item 03 |
-| @capacitor/* | _pending_ | Item 04 |
+| @capacitor/* | core, cli, android 9.2.1; camera 9.0.2; filesystem 9.0.0; local-notifications 9.0.1; network, app 9.0.3 | Item 04. The other plugins come with the items that use them |
 | Fontsource packages | _pending_ | Item 05 |
 | zod, ulid | _pending_ | Item 06 |
 | i18next, react-i18next, zustand | _pending_ | Item 07 |
@@ -233,6 +233,8 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | Bun uses the `hoisted` layout and exact versions (`bunfig.toml`) | New Bun workspaces default to `isolated`. The Android project that Capacitor generates points into `node_modules` | bunfig.toml |
 | 2026-12-25 | Biome skips Markdown, `.claude/` and `.impeccable/` | Its formatter rewrites the context files and `DESIGN.md`, which must not be edited | biome.json |
 | 2026-12-25 | `.claude/` is not committed; `.impeccable/config.json` is | The skill and its hook are installed per machine with `npx impeccable install`. The font exceptions are shared | .gitignore |
+| 2026-12-25 | Our manifest removes `SCHEDULE_EXACT_ALARM`, and every notification sets `isExactNotification: false` | The notifications plugin now adds that permission itself, and its default opens Android's alarm settings when the permission is missing | library-docs.md, architecture.md |
+| 2026-12-25 | The browser file store receives its storage from the app | `device` may not import `data`, where the database will be. Until item 22 the browser keeps files in memory only | None |
 
 ---
 
@@ -286,3 +288,7 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: `tokens.css` was added in item 03, copied from `ui-tokens.md`, because the first page needs the canvas colour. The other style files follow in item 05.
 - 2026-12-25: The web manifest has no `icons` yet, since the files do not exist. Put back the `icons` block from `library-docs.md` in item 11.
 - 2026-12-25: Without `VITE_` variables the app uses sample data, with mock devices in development and `auto` in a build. A misspelled mode stops the app at start.
+- 2026-12-25: Item 04 was checked in Chrome with mock and real browser adapters: photo, picker, cancel, file, network on and off. **Not checked:** anything on Android, including the photo that comes back after Android closes the app. The debug APK builds, and its merged manifest has no backup and no exact-alarm permission.
+- 2026-12-25: `Result` and `AppError` were added to `@homeledger/domain` in item 04, because every adapter returns them. Logging still comes in item 06, so adapters pass errors on and do not log them yet. The `errors:` keys they use need texts in item 07.
+- 2026-12-25: The device check screen is temporary and for developers, so its text is in English only. In a build it shows only with `VITE_ENABLE_GALLERY=true`.
+- 2026-12-25: The notification icon `ic_stat_homeledger` arrives in item 11. Until then Android shows its own info icon.

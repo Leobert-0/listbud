@@ -1,7 +1,7 @@
 import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { readAppEnv } from "@/lib/appEnv";
+import { appEnv } from "@/lib/appEnv";
 import { AskProvider } from "@/providers/AskProvider";
 import { DataProvider } from "@/providers/DataProvider";
 import { DeviceProvider } from "@/providers/DeviceProvider";
@@ -19,7 +19,6 @@ declare module "@tanstack/react-router" {
   }
 }
 
-const { dataMode, deviceMode } = readAppEnv(import.meta.env);
 const container = document.getElementById("root");
 if (!container) throw new Error("index.html has no #root element");
 
@@ -27,8 +26,8 @@ createRoot(container).render(
   <StrictMode>
     <I18nProvider>
       <QueryProvider>
-        <DeviceProvider mode={deviceMode}>
-          <DataProvider mode={dataMode}>
+        <DeviceProvider mode={appEnv.deviceMode}>
+          <DataProvider mode={appEnv.dataMode}>
             <SyncProvider>
               <AskProvider>
                 <RouterProvider router={router} />

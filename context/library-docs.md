@@ -243,7 +243,7 @@ bunx cap run android          # build, install and open on a connected phone
 bunx cap open android         # open in Android Studio
 ```
 
-Requirements: Node 24 or newer, Android Studio 2026.1.4 or newer (it brings the right JDK), and an Android SDK of API 26 or higher. The generated project targets API 37 and runs on Android 8 (API 26) and newer.
+Requirements: Node 24 or newer, Android Studio 2026.1.4 or newer (it brings the right JDK), and an Android SDK of API 26 or higher. From a terminal, Gradle needs `ANDROID_HOME`, and `JAVA_HOME` pointing at a **JDK 21**; the plugins do not build with 17 or 24 alone. Plugins must be listed in `apps/web/package.json`, because `cap sync` only looks there, and in `packages/device/package.json`, which imports them. The generated project targets API 37 and runs on Android 8 (API 26) and newer.
 
 ### `capacitor.config.ts`
 
@@ -281,7 +281,7 @@ With `true`, Android copies the app's data, including household records, into th
 
 - **Camera:** no permission is needed while `saveToGallery` is `false`.
 - **Notifications:** the plugin's own manifest adds `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED`. Do not add them again.
-- **Exact alarms:** not requested. A reminder a few minutes late is fine, and the permission needs a reason in the Play Store review.
+- **Exact alarms:** not requested. A reminder a few minutes late is fine, and the permission needs a reason in the Play Store review. The notifications plugin (9.0.1) adds `SCHEDULE_EXACT_ALARM` in its own manifest, so ours takes it out with `tools:node="remove"`. Check the built APK after a plugin update: `aapt2 dump badging app-debug.apk`.
 - **Photo picker on older phones:** add the `ModuleDependencies` service from the camera plugin's README, so Google Play installs the picker on Android 8 to 10. Without it, the phone's file browser opens instead.
 
 ### Safe areas and system bars
@@ -299,7 +299,7 @@ export type PickedImage = { blob: Blob };
 
 export async function takeReceiptPhoto(): Promise<Result<PickedImage>> {
   try {
-    const photo = await Camera.takePhoto({ quality: 90, saveToGallery: false });
+    const photo = await Camera.takePhoto({ quality: 90, saveToGallery: false, webUseInput: true });
     return await toBlob(photo.webPath, "[device/camera.take]");
   } catch (cause) {
     return cameraError(cause, "[device/camera.take]");
@@ -323,18 +323,21 @@ async function toBlob(webPath: string | undefined, context: string): Promise<Res
 }
 
 const CANCELLED = new Set(["OS-PLUG-CAMR-0006", "OS-PLUG-CAMR-0020"]);
+const CANCELLED_IN_BROWSER = "User cancelled photos app"; // the browser version sends no code
 
 /** Closing the camera or the picker is not a failure, so the screen shows nothing for "cancelled". */
 function cameraError(cause: unknown, context: string): Result<PickedImage> {
   const code = cause instanceof Error && "code" in cause ? String(cause.code) : "";
-  if (CANCELLED.has(code)) return err({ code: "cancelled", messageKey: "errors:camera.cancelled", cause, context });
+  const message = cause instanceof Error ? cause.message : "";
+  if (CANCELLED.has(code) || message === CANCELLED_IN_BROWSER)
+    return err({ code: "cancelled", messageKey: "errors:camera.cancelled", cause, context });
   return err({ code: "device-unavailable", messageKey: "errors:camera.unavailable", cause, context });
 }
 ```
 
 - `takePhoto` and `chooseFromGallery` replaced `getPhoto` and `pickImages`, which are deprecated.
-- In a browser, `takePhoto` uses a file input unless PWA Elements is installed. We do not install it.
-- Closing the camera or the picker without a photo arrives as an error with its own code. The wrapper turns it into `cancelled`, and the screen shows nothing.
+- In a browser, `takePhoto` uses a file input unless PWA Elements is installed. We do not install it, and `webUseInput: true` stops the plugin from looking for it and logging a warning.
+- Closing the camera or the picker without a photo arrives as an error with its own code on Android, and in a browser as the text "User cancelled photos app" without a code. The wrapper turns it into `cancelled`, and the screen shows nothing.
 - Android may close the app while the camera is open. Listen for the result once, at startup:
 
 ```ts
@@ -415,6 +418,7 @@ export async function replaceScheduled(reminders: readonly PlannedReminder[]): P
       title: reminder.title,
       body: reminder.body,
       schedule: { at: reminder.fireAt, allowWhileIdle: true },
+      isExactNotification: false, // the default, true, opens Android's alarm settings
       extra: { billPeriodId: reminder.billPeriodId },
     })),
   });
@@ -422,6 +426,7 @@ export async function replaceScheduled(reminders: readonly PlannedReminder[]): P
 ```
 
 - Android 13 and newer ask for permission. Ask when the first bill is saved, after a line that explains why, not at first launch.
+- Set `isExactNotification: false` on every notification. The default is `true`, and without the exact-alarm permission `schedule()` then opens Android's "Alarms & reminders" settings page.
 - IDs must be 32-bit integers. ULIDs do not fit, so use the numeric key of the `reminders` table.
 - `allowWhileIdle` lets a reminder arrive while the phone sleeps, at most once every 9 minutes per app. All reminders are at the same time of day, so put bills due on the same date into one notification when there are more than two.
 - Some phone makers stop background work aggressively. Test on a real phone overnight, not on the emulator.

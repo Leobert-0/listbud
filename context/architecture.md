@@ -492,7 +492,7 @@ export type PickedImage = { blob: Blob };
 
 export async function takeReceiptPhoto(): Promise<Result<PickedImage>> {
   try {
-    const photo = await Camera.takePhoto({ quality: 90, saveToGallery: false });
+    const photo = await Camera.takePhoto({ quality: 90, saveToGallery: false, webUseInput: true });
     return await toBlob(photo.webPath, "[device/camera.take]");
   } catch (cause) {
     return cameraError(cause, "[device/camera.take]");
@@ -516,11 +516,14 @@ async function toBlob(webPath: string | undefined, context: string): Promise<Res
 }
 
 const CANCELLED = new Set(["OS-PLUG-CAMR-0006", "OS-PLUG-CAMR-0020"]);
+const CANCELLED_IN_BROWSER = "User cancelled photos app"; // the browser version sends no code
 
 /** Closing the camera or the picker is not a failure, so the screen shows nothing for "cancelled". */
 function cameraError(cause: unknown, context: string): Result<PickedImage> {
   const code = cause instanceof Error && "code" in cause ? String(cause.code) : "";
-  if (CANCELLED.has(code)) return err({ code: "cancelled", messageKey: "errors:camera.cancelled", cause, context });
+  const message = cause instanceof Error ? cause.message : "";
+  if (CANCELLED.has(code) || message === CANCELLED_IN_BROWSER)
+    return err({ code: "cancelled", messageKey: "errors:camera.cancelled", cause, context });
   return err({ code: "device-unavailable", messageKey: "errors:camera.unavailable", cause, context });
 }
 ```
@@ -922,6 +925,7 @@ export async function replaceScheduled(reminders: readonly PlannedReminder[]): P
       title: reminder.title,
       body: reminder.body,
       schedule: { at: reminder.fireAt, allowWhileIdle: true },
+      isExactNotification: false, // the default, true, opens Android's alarm settings
       extra: { billPeriodId: reminder.billPeriodId },
     })),
   });

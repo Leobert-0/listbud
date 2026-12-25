@@ -6,12 +6,20 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
+    "@capacitor/app": "9.0.3",
+    "@capacitor/camera": "9.0.2",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/local-notifications": "9.0.1",
+    "@capacitor/network": "9.0.3",
     "@homeledger/domain": "workspace:*"
   },
   "devDependencies": {
-    "@homeledger/tsconfig": "workspace:*"
+    "@homeledger/tsconfig": "workspace:*",
+    "@homeledger/vitest-config": "workspace:*"
   }
 }
