@@ -28,4 +28,6 @@ export const bills = {
   overdueCount_one: "{{count}} lagpas na",
   overdueCount_other: "{{count}} lagpas na",
   form: { titleNew: "Magdagdag ng bill" },
+  paidOn: "Binayaran noong {{date}}",
+  pay: { action: "Itala ang bayad" },
 } as const;

@@ -343,7 +343,7 @@ import type { I18nKey } from "@listbud/i18n";
 export type CategoryDefinition = {
   id: BuiltInCategoryId;               // "electricity"
   kind: "bill" | "expense";
-  nameKey: I18nKey;                    // "categories:electricity.name"
+  nameKey: Extract<I18nKey, `categories:${string}.name`>;                    // "categories:electricity.name"
   icon: CategoryIconName;              // a name from the approved list in ui-registry.md
   usageUnit?: "kWh" | "m³";            // shows a usage field on bill periods
   bill?: {

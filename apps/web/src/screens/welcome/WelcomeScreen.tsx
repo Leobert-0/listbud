@@ -48,7 +48,13 @@ export function WelcomeScreen() {
         <div className="w-full">
           <ListCard label={t("common:sampleData")}>
             {bills.map(({ dueIn, ...bill }) => (
-              <BillRow key={bill.name} {...bill} dueOn={addDays(today, dueIn)} today={today} />
+              <BillRow
+                key={bill.name}
+                {...bill}
+                dueOn={addDays(today, dueIn)}
+                paidOn={addDays(today, dueIn)}
+                today={today}
+              />
             ))}
           </ListCard>
         </div>

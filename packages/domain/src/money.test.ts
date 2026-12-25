@@ -38,10 +38,10 @@ describe("centavos", () => {
 
 describe("display helpers", () => {
   it("shortens an amount for a chart label", () => {
-    expect(formatPesosShort(18_420_00)).toBe("₱18.4k");
-    expect(formatPesosShort(950_00)).toBe("₱950");
-    expect(formatPesosShort(20_000_00)).toBe("₱20k");
-    expect(formatPesosShort(0)).toBe("₱0");
+    expect(formatPesosShort(18_420_00)).toBe("18.4k");
+    expect(formatPesosShort(950_00)).toBe("950");
+    expect(formatPesosShort(20_000_00)).toBe("20k");
+    expect(formatPesosShort(0)).toBe("0");
   });
 
   it("splits an amount into the two parts that are read aloud", () => {

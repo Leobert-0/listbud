@@ -25,7 +25,7 @@ export type CategoryIconName = (typeof categoryIconNames)[number];
 export type CategoryDefinition = {
   id: BuiltInCategoryId;
   kind: CategoryKind;
-  nameKey: I18nKey;
+  nameKey: Extract<I18nKey, `categories:${string}.name`>;
   icon: CategoryIconName;
   /** Shows a usage field on bill periods. */
   usageUnit?: Usage["unit"];

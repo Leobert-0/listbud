@@ -27,7 +27,10 @@ import { Route as TabsBillsIndexRouteImport } from './routes/_tabs/bills.index'
 import { Route as TabsExpensesIndexRouteImport } from './routes/_tabs/expenses.index'
 import { Route as TabsReceiptsIndexRouteImport } from './routes/_tabs/receipts.index'
 import { Route as TabsReportsIndexRouteImport } from './routes/_tabs/reports.index'
+import { Route as BillsBillIdIndexRouteImport } from './routes/bills/$billId.index'
+import { Route as BillsBillIdPayRouteImport } from './routes/bills/$billId.pay'
 import { Route as DevShellKindRouteImport } from './routes/dev/shell.$kind'
+import { Route as ExpensesExpenseIdIndexRouteImport } from './routes/expenses/$expenseId.index'
 
 const TabsRoute = TabsRouteImport.update({
   id: '/_tabs',
@@ -118,9 +121,24 @@ const TabsReportsIndexRoute = TabsReportsIndexRouteImport.update({
   path: '/reports/',
   getParentRoute: () => TabsRoute,
 } as any)
+const BillsBillIdIndexRoute = BillsBillIdIndexRouteImport.update({
+  id: '/bills/$billId/',
+  path: '/bills/$billId/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BillsBillIdPayRoute = BillsBillIdPayRouteImport.update({
+  id: '/bills/$billId/pay',
+  path: '/bills/$billId/pay',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DevShellKindRoute = DevShellKindRouteImport.update({
   id: '/dev/shell/$kind',
   path: '/dev/shell/$kind',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExpensesExpenseIdIndexRoute = ExpensesExpenseIdIndexRouteImport.update({
+  id: '/expenses/$expenseId/',
+  path: '/expenses/$expenseId/',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -138,11 +156,14 @@ export interface FileRoutesByFullPath {
   '/welcome/household': typeof WelcomeHouseholdRoute
   '/capture/': typeof CaptureIndexRoute
   '/welcome/': typeof WelcomeIndexRoute
+  '/bills/$billId/pay': typeof BillsBillIdPayRoute
   '/dev/shell/$kind': typeof DevShellKindRoute
   '/bills/': typeof TabsBillsIndexRoute
   '/expenses/': typeof TabsExpensesIndexRoute
   '/receipts/': typeof TabsReceiptsIndexRoute
   '/reports/': typeof TabsReportsIndexRoute
+  '/bills/$billId/': typeof BillsBillIdIndexRoute
+  '/expenses/$expenseId/': typeof ExpensesExpenseIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/ask': typeof AskRoute
@@ -158,11 +179,14 @@ export interface FileRoutesByTo {
   '/': typeof TabsIndexRoute
   '/capture': typeof CaptureIndexRoute
   '/welcome': typeof WelcomeIndexRoute
+  '/bills/$billId/pay': typeof BillsBillIdPayRoute
   '/dev/shell/$kind': typeof DevShellKindRoute
   '/bills': typeof TabsBillsIndexRoute
   '/expenses': typeof TabsExpensesIndexRoute
   '/receipts': typeof TabsReceiptsIndexRoute
   '/reports': typeof TabsReportsIndexRoute
+  '/bills/$billId': typeof BillsBillIdIndexRoute
+  '/expenses/$expenseId': typeof ExpensesExpenseIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -180,11 +204,14 @@ export interface FileRoutesById {
   '/_tabs/': typeof TabsIndexRoute
   '/capture/': typeof CaptureIndexRoute
   '/welcome/': typeof WelcomeIndexRoute
+  '/bills/$billId/pay': typeof BillsBillIdPayRoute
   '/dev/shell/$kind': typeof DevShellKindRoute
   '/_tabs/bills/': typeof TabsBillsIndexRoute
   '/_tabs/expenses/': typeof TabsExpensesIndexRoute
   '/_tabs/receipts/': typeof TabsReceiptsIndexRoute
   '/_tabs/reports/': typeof TabsReportsIndexRoute
+  '/bills/$billId/': typeof BillsBillIdIndexRoute
+  '/expenses/$expenseId/': typeof ExpensesExpenseIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -202,11 +229,14 @@ export interface FileRouteTypes {
     | '/welcome/household'
     | '/capture/'
     | '/welcome/'
+    | '/bills/$billId/pay'
     | '/dev/shell/$kind'
     | '/bills/'
     | '/expenses/'
     | '/receipts/'
     | '/reports/'
+    | '/bills/$billId/'
+    | '/expenses/$expenseId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/ask'
@@ -222,11 +252,14 @@ export interface FileRouteTypes {
     | '/'
     | '/capture'
     | '/welcome'
+    | '/bills/$billId/pay'
     | '/dev/shell/$kind'
     | '/bills'
     | '/expenses'
     | '/receipts'
     | '/reports'
+    | '/bills/$billId'
+    | '/expenses/$expenseId'
   id:
     | '__root__'
     | '/_tabs'
@@ -243,11 +276,14 @@ export interface FileRouteTypes {
     | '/_tabs/'
     | '/capture/'
     | '/welcome/'
+    | '/bills/$billId/pay'
     | '/dev/shell/$kind'
     | '/_tabs/bills/'
     | '/_tabs/expenses/'
     | '/_tabs/receipts/'
     | '/_tabs/reports/'
+    | '/bills/$billId/'
+    | '/expenses/$expenseId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -264,7 +300,10 @@ export interface RootRouteChildren {
   WelcomeHouseholdRoute: typeof WelcomeHouseholdRoute
   CaptureIndexRoute: typeof CaptureIndexRoute
   WelcomeIndexRoute: typeof WelcomeIndexRoute
+  BillsBillIdPayRoute: typeof BillsBillIdPayRoute
   DevShellKindRoute: typeof DevShellKindRoute
+  BillsBillIdIndexRoute: typeof BillsBillIdIndexRoute
+  ExpensesExpenseIdIndexRoute: typeof ExpensesExpenseIdIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -395,11 +434,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TabsReportsIndexRouteImport
       parentRoute: typeof TabsRoute
     }
+    '/bills/$billId/': {
+      id: '/bills/$billId/'
+      path: '/bills/$billId'
+      fullPath: '/bills/$billId/'
+      preLoaderRoute: typeof BillsBillIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bills/$billId/pay': {
+      id: '/bills/$billId/pay'
+      path: '/bills/$billId/pay'
+      fullPath: '/bills/$billId/pay'
+      preLoaderRoute: typeof BillsBillIdPayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dev/shell/$kind': {
       id: '/dev/shell/$kind'
       path: '/dev/shell/$kind'
       fullPath: '/dev/shell/$kind'
       preLoaderRoute: typeof DevShellKindRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/expenses/$expenseId/': {
+      id: '/expenses/$expenseId/'
+      path: '/expenses/$expenseId'
+      fullPath: '/expenses/$expenseId/'
+      preLoaderRoute: typeof ExpensesExpenseIdIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -437,7 +497,10 @@ const rootRouteChildren: RootRouteChildren = {
   WelcomeHouseholdRoute: WelcomeHouseholdRoute,
   CaptureIndexRoute: CaptureIndexRoute,
   WelcomeIndexRoute: WelcomeIndexRoute,
+  BillsBillIdPayRoute: BillsBillIdPayRoute,
   DevShellKindRoute: DevShellKindRoute,
+  BillsBillIdIndexRoute: BillsBillIdIndexRoute,
+  ExpensesExpenseIdIndexRoute: ExpensesExpenseIdIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

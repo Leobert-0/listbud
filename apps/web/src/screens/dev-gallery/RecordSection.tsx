@@ -1,0 +1,84 @@
+import { addDays, type Centavos } from "@listbud/domain";
+import { AskField, BillRow, Card, ExpenseRow, ListCard, NextDueCard, StepChart } from "@listbud/ui";
+import { Section } from "./Section";
+
+const TODAY = "2026-12-25";
+const noop = () => undefined;
+const groceries = { icon: "shopping-basket", name: "Groceries" } as const;
+const amounts: readonly Centavos[] = [0, 21_350_00, 18_980_50, 24_105_75, 19_670_00, 18_420_00];
+const months = amounts.map((amount, index) => ({ month: `2026-${String(index + 7).padStart(2, "0")}`, amount }));
+
+export function RecordSection() {
+  const bill = { kind: "bill", name: "Meralco", today: TODAY, amount: 2_450_75, paid: 0, moreOverdue: 0 } as const;
+  return (
+    <>
+      <Section title="Next due card">
+        <NextDueCard
+          {...bill}
+          name="Converge"
+          dueOn="2026-12-20"
+          status="overdue"
+          amount={1_699_00}
+          moreOverdue={2}
+          onPay={noop}
+        />
+        <NextDueCard {...bill} dueOn="2026-12-28" status="due-soon" paid={1_950_75} onPay={noop} />
+        <NextDueCard {...bill} dueOn={TODAY} status="due-soon" amount={null} onPay={noop} />
+        <NextDueCard {...bill} dueOn="2027-01-20" status="upcoming" />
+        <NextDueCard kind="later" dueOn="2027-02-05" />
+        <NextDueCard kind="none" hasBills />
+        <NextDueCard kind="none" hasBills={false} onAdd={noop} />
+      </Section>
+      <Section title="Bill and expense rows">
+        <ListCard label="Rows">
+          <BillRow
+            name="Water"
+            category={{ icon: "droplet" }}
+            dueOn="2026-12-31"
+            today={TODAY}
+            amount={null}
+            status="due-soon"
+          />
+          <BillRow
+            name="School fees"
+            category={{ icon: "graduation-cap" }}
+            dueOn="2027-01-04"
+            today={TODAY}
+            amount={4_200_00}
+            paid={2_000_00}
+            status="upcoming"
+            onPress={noop}
+          />
+          <BillRow
+            name="Rent"
+            category={{ icon: "house" }}
+            dueOn="2026-12-01"
+            paidOn="2026-12-01"
+            today={TODAY}
+            amount={9_500_00}
+            paid={9_500_00}
+            status="paid"
+            onPress={noop}
+          />
+          <ExpenseRow
+            merchant="Bayan Public Market"
+            category={groceries}
+            spentOn={addDays(TODAY, -1)}
+            today={TODAY}
+            amount={1_284_50}
+            onPress={noop}
+          />
+          <ExpenseRow merchant="" category={groceries} spentOn="2026-12-10" today={TODAY} amount={95_00} />
+        </ListCard>
+      </Section>
+      <Section title="Step chart">
+        <Card>
+          <StepChart months={months} currentMonth="2026-12" onSelect={noop} />
+        </Card>
+      </Section>
+      <Section title="Ask field">
+        <AskField example="What's overdue?" onPress={noop} />
+      </Section>
+    </>
+  );
+}
