@@ -5,6 +5,7 @@ import { monthReport, reportMonths } from "./monthReport";
 const TODAY = "2026-12-25";
 const categoryIds = new Set(["groceries", "electricity", "other"]);
 const entry = (date: string, amount: number, categoryId = "groceries"): LedgerEntry => ({
+  id: `${date}-${amount}`,
   date,
   amount,
   categoryId,

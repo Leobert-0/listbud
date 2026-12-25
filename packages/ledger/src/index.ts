@@ -6,7 +6,8 @@ export { type BillSummary, billSummaries, currentSummary, NEXT_DUE_DAYS, type Ne
 export { type BudgetUse, budgetsOf, budgetUse } from "./budgetUse";
 export { type CategoryDefinition, type CategoryIconName, categoryIconNames } from "./categories/contract";
 export { builtInCategories } from "./categories/registry";
-export { type CategoryTotal, type CategoryTotals, categoryTotals } from "./categoryTotals";
+export { type CategoryReport, categoryReport, type MonthUsage, usageByMonth } from "./categoryReport";
+export { type CategoryTotal, type CategoryTotals, categoryTotals, knownCategory } from "./categoryTotals";
 export { DEFAULT_REMINDER_DAYS, PERIODS_AHEAD_DAYS } from "./constants";
 export { type ExpenseDay, expenseDays } from "./expenseDays";
 export { type LedgerEntry, ledgerEntries } from "./ledgerEntries";

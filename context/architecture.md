@@ -591,7 +591,7 @@ Everything in `@listbud/ledger` that adds, compares or limits money.
 
 - **Whole centavos.** Amounts are integers. ₱2,450.75 is `245075`. Decimals exist only in the text a person types and the text a screen shows.
 - **One conversion point each way.** `parsePesos()` turns typed text into centavos. `formatPesos()` turns centavos into text. Nothing else divides or multiplies by 100.
-- **Ledger entries.** `ledgerEntries({ payments, expenses, from, to })` returns one list of `{ date, categoryId, amount, source }`. Every total in the app is a sum over this list, so Home, Reports, Budgets and Ask can never disagree.
+- **Ledger entries.** `ledgerEntries({ payments, expenses, from, to })` returns one list of `{ id, date, categoryId, amount, source }`. Every total in the app is a sum over this list, so Home, Reports, Budgets and Ask can never disagree.
 - **Deleted records** are filtered out before anything is added.
 - **Balance.** `balance(amount, paid)` is what is still to pay: null while the amount is not known, and never below zero.
 

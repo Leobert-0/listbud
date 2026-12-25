@@ -1,6 +1,13 @@
 import type { Bill, Centavos, Expense, LocalDate, Payment } from "@listbud/domain";
 
-export type LedgerEntry = { date: LocalDate; categoryId: string; amount: Centavos; source: "payment" | "expense" };
+export type LedgerEntry = {
+  /** Of the payment or the expense. */
+  id: string;
+  date: LocalDate;
+  categoryId: string;
+  amount: Centavos;
+  source: "payment" | "expense";
+};
 
 type LedgerInput = {
   payments: readonly Payment[];
@@ -22,7 +29,8 @@ export function ledgerEntries({ payments, expenses, bills, from, to }: LedgerInp
   const entries: LedgerEntry[] = [
     ...payments
       .filter(({ deletedAt }) => deletedAt === null)
-      .map(({ paidOn, billPeriodId, amountCentavos }) => ({
+      .map(({ id, paidOn, billPeriodId, amountCentavos }) => ({
+        id,
         date: paidOn,
         categoryId: categoryOf.get(billIdOf(billPeriodId)) ?? "other",
         amount: amountCentavos,
@@ -30,7 +38,8 @@ export function ledgerEntries({ payments, expenses, bills, from, to }: LedgerInp
       })),
     ...expenses
       .filter(({ deletedAt }) => deletedAt === null)
-      .map(({ spentOn, categoryId, amountCentavos }) => ({
+      .map(({ id, spentOn, categoryId, amountCentavos }) => ({
+        id,
         date: spentOn,
         categoryId,
         amount: amountCentavos,

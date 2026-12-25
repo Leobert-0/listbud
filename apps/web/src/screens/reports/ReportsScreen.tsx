@@ -64,6 +64,13 @@ export function ReportsScreen() {
               ...sum,
             }))}
             smaller={byCategory.smaller}
+            onSelect={(categoryId) =>
+              void navigate({
+                to: "/reports/$categoryId",
+                params: { categoryId },
+                search: month === currentMonth ? {} : { month },
+              })
+            }
           />
         </section>
       ) : (

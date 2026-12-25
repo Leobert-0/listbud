@@ -120,6 +120,7 @@ describe("a household that was worked out by hand", () => {
 });
 
 const entry = (categoryId: string, amount: number, date = "2026-12-10"): LedgerEntry => ({
+  id: `${categoryId}-${date}-${amount}`,
   categoryId,
   amount,
   date,
