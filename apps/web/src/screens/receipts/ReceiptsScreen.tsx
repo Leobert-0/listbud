@@ -7,13 +7,14 @@ import { useCurrentMember } from "@/lib/queries";
 import { useReceiptItems } from "@/lib/receiptQueries";
 import { useListParts } from "@/lib/useListParts";
 import { useMonthTitle } from "@/lib/useMonthTitle";
+import { useOpenRecord } from "@/lib/useOpenRecord";
 import { useTabSearch } from "@/lib/useTabSearch";
 import { useToday } from "@/lib/useToday";
 import { ReceiptsSkeleton } from "./ReceiptsSkeleton";
 import { ReceiptThumbnail } from "./ReceiptThumbnail";
 import { type ReceiptsSearch, receiptFilters } from "./receiptFilter";
 
-/** M-14 */
+/** M-14, and W-05 */
 export function ReceiptsScreen() {
   const { t } = useTranslation(["receipts", "errors"]);
   const search = useTabSearch("/receipts");
@@ -23,6 +24,7 @@ export function ReceiptsScreen() {
   const { query, items: all } = useReceiptItems();
   const monthTitle = useMonthTitle(useToday());
   const member = useCurrentMember();
+  const { id: openId } = useOpenRecord("receiptId");
   const matches = filterReceipts(all, { show: search.show, search: search.q });
   const { shown, showMore } = useListParts(receiptMonths(matches), {
     list: "receipts",
@@ -93,7 +95,14 @@ export function ReceiptsScreen() {
                 <ReceiptThumbnail
                   key={item.receipt.id}
                   item={item}
-                  onPress={() => void navigate({ to: "/receipts/$receiptId", params: { receiptId: item.receipt.id } })}
+                  isOpen={item.receipt.id === openId}
+                  onPress={() =>
+                    void navigate({
+                      to: "/receipts/$receiptId",
+                      params: { receiptId: item.receipt.id },
+                      replace: openId !== undefined,
+                    })
+                  }
                 />
               ))}
             </ReceiptGroup>

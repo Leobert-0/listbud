@@ -1,6 +1,7 @@
 import type { Centavos } from "@listbud/domain";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { cn } from "../../lib/cn";
 import { type CategoryIcon, CategoryTile } from "../category-tile/CategoryTile";
 import { ListCard } from "../list/ListCard";
 import { Money } from "../money/Money";
@@ -13,13 +14,15 @@ type Props = {
   rows: readonly (Sum & { id: string; category: { name: string; icon: CategoryIcon } })[];
   /** Many small categories in one row, which cannot be opened. */
   smaller?: Sum | null;
+  /** The one that is open in the side panel. */
+  selectedId?: string | undefined;
   onSelect?: (id: string) => void;
 };
 
 const layout = "flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left";
 
 /** Where the money went. A whole track is everything that was spent. */
-export function CategoryBars({ label, rows, smaller, onSelect }: Props) {
+export function CategoryBars({ label, rows, smaller, selectedId, onSelect }: Props) {
   const { t } = useTranslation("reports");
   return (
     <ListCard label={label}>
@@ -36,7 +39,12 @@ export function CategoryBars({ label, rows, smaller, onSelect }: Props) {
               <button
                 type="button"
                 onClick={() => onSelect(id)}
-                className={`${layout} transition-colors duration-fast hover:bg-canvas focus-visible:-outline-offset-2 active:bg-canvas`}
+                aria-current={id === selectedId || undefined}
+                className={cn(
+                  layout,
+                  "transition-colors duration-fast hover:bg-canvas focus-visible:-outline-offset-2 active:bg-canvas",
+                  id === selectedId && "bg-canvas",
+                )}
               >
                 {content}
               </button>

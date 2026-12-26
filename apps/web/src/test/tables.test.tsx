@@ -120,3 +120,53 @@ describe("the expenses table", () => {
     expect(within(table).queryByRole("textbox")).toBeNull();
   });
 });
+
+describe("the receipts grid", () => {
+  it("opens a receipt with its record in the panel, and the photo over the window", async () => {
+    const app = openApp("/receipts");
+    const tile = (await screen.findAllByRole("button", { name: /^Suki Supermarket/ }))[0] as HTMLElement;
+    tile.focus();
+    await app.user.keyboard("{Enter}");
+    await screen.findByRole("heading", { level: 2, name: "Receipt" });
+    expect(tile.getAttribute("aria-current")).toBe("true");
+    await app.user.click(await screen.findByRole("button", { name: "Photo of the receipt" }));
+    const large = within(await screen.findByRole("dialog"));
+    large.getByRole("button", { name: "Rotate view" });
+    await app.user.click(large.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(app.path()).toMatch(/^\/receipts\//);
+    await app.user.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(app.path()).toBe("/receipts"));
+    await waitFor(() => expect(document.activeElement).toBe(tile));
+  });
+
+  it("links a receipt that has no record yet", async () => {
+    const app = openApp("/receipts?show=unlinked");
+    await app.user.click((await screen.findAllByRole("button", { name: /^Not linked yet/ }))[0] as HTMLElement);
+    await app.user.click(await screen.findByRole("button", { name: "Link to a record" }));
+    await screen.findByRole("dialog", { name: "What is this photo for?" });
+  });
+});
+
+describe("the reports", () => {
+  it("show 12 months, and the records of a category beside them", async () => {
+    const app = openApp("/reports");
+    const chart = await screen.findByRole("list", { name: /12 months/ });
+    expect(within(chart).getAllByRole("listitem")).toHaveLength(12);
+    const list = screen.getByRole("list", { name: "By category" });
+    await app.user.click(within(list).getByRole("button", { name: /^Groceries/ }));
+    await screen.findByRole("heading", { level: 2, name: "Groceries" });
+    screen.getByRole("heading", { name: "Records in December" });
+    expect(
+      within(list)
+        .getByRole("button", { name: /^Groceries/ })
+        .getAttribute("aria-current"),
+    ).toBe("true");
+    // Another month is for both sides, and stays after closing.
+    await app.user.click(within(screen.getByRole("list", { name: /12 months/ })).getByRole("button", { name: /^Nov/ }));
+    await screen.findByRole("heading", { name: "Records in November" });
+    await app.user.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(app.path()).toBe("/reports"));
+    await screen.findByText(/spent in November/);
+  });
+});

@@ -1,11 +1,12 @@
 import type { RotateDeg } from "@listbud/receipts";
 import { Button, ErrorNote, PhotoControl } from "@listbud/ui";
 import { useNavigate } from "@tanstack/react-router";
-import { RotateCw, Share2 } from "lucide-react";
+import { Share2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PhotoShell } from "@/layout/PhotoShell";
 import { StackShell } from "@/layout/StackShell";
+import { useSlot } from "@/layout/slot";
 import { useCurrentMember } from "@/lib/queries";
 import { useReceiptActions, useReceiptItems } from "@/lib/receiptQueries";
 import { useReceiptUrl } from "@/lib/useReceiptUrl";
@@ -14,11 +15,11 @@ import { type Destination, LinkSheet } from "@/screens/capture/LinkSheet";
 import { LinkedRecord } from "./LinkedRecord";
 import { ReceiptImage } from "./ReceiptImage";
 import { ReceiptMenu } from "./ReceiptMenu";
+import { ReceiptPanel } from "./ReceiptPanel";
+import { RotateControl } from "./RotateControl";
 import { ZoomControl } from "./ZoomControl";
 
-const nextTurn = { 0: 90, 90: 180, 180: 270, 270: 0 } as const;
-
-/** M-15 */
+/** M-15, and the side panel of W-05 */
 export function ReceiptViewerScreen({ receiptId }: { receiptId: string }) {
   const { t } = useTranslation(["receipts", "errors"]);
   const navigate = useNavigate();
@@ -26,9 +27,9 @@ export function ReceiptViewerScreen({ receiptId }: { receiptId: string }) {
   const member = useCurrentMember();
   const share = useShareReceipt();
   const { link } = useReceiptActions();
-  // Only the view turns. The photo stays as it was saved.
   const [rotateDeg, setRotateDeg] = useState<RotateDeg>(0);
   const [zoom, setZoom] = useState(1);
+  const isPanel = useSlot() === "record";
   const [linkOpen, setLinkOpen] = useState(false);
   const item = items.find(({ receipt }) => receipt.id === receiptId);
   const photo = useReceiptUrl(item?.receipt, "full");
@@ -43,7 +44,10 @@ export function ReceiptViewerScreen({ receiptId }: { receiptId: string }) {
       </StackShell>
     );
   }
-  if (!item || !member) return <PhotoShell title={t("viewer.title")} photo={null} controls={null} />;
+  if (!item || !member) {
+    if (isPanel) return <StackShell title={t("viewer.title")}>{null}</StackShell>;
+    return <PhotoShell title={t("viewer.title")} photo={null} controls={null} />;
+  }
 
   const { receipt, record } = item;
   const canEdit = member.role !== "viewer";
@@ -53,6 +57,16 @@ export function ReceiptViewerScreen({ receiptId }: { receiptId: string }) {
     if (destination.type === "newExpense") void navigate({ to: "/expenses/new", search: { photo: receiptId } });
     else if (destination.type === "record") void link(receipt, destination.link, destination.name);
   };
+
+  const linkSheet = <LinkSheet open={linkOpen} onOpenChange={setLinkOpen} isSaved onChoose={choose} />;
+  if (isPanel) {
+    return (
+      <>
+        <ReceiptPanel item={item} canEdit={canEdit} onShare={() => void share(item)} onLink={() => setLinkOpen(true)} />
+        {linkSheet}
+      </>
+    );
+  }
 
   return (
     <>
@@ -66,11 +80,7 @@ export function ReceiptViewerScreen({ receiptId }: { receiptId: string }) {
               {isPdf ? null : (
                 <>
                   <ZoomControl zoom={zoom} onZoomChange={setZoom} />
-                  <PhotoControl
-                    icon={RotateCw}
-                    label={t("viewer.rotate")}
-                    onPress={() => setRotateDeg(nextTurn[rotateDeg])}
-                  />
+                  <RotateControl rotateDeg={rotateDeg} onRotate={setRotateDeg} />
                 </>
               )}
               <PhotoControl icon={Share2} label={t("viewer.share")} onPress={() => void share(item)} />
@@ -89,7 +99,7 @@ export function ReceiptViewerScreen({ receiptId }: { receiptId: string }) {
           )
         }
       />
-      <LinkSheet open={linkOpen} onOpenChange={setLinkOpen} isSaved onChoose={choose} />
+      {linkSheet}
     </>
   );
 }

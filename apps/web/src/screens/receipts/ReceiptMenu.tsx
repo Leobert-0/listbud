@@ -2,17 +2,20 @@ import type { Receipt } from "@listbud/domain";
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@listbud/ui";
 import { EllipsisVertical } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useSlot } from "@/layout/slot";
 import { useReceiptActions } from "@/lib/receiptQueries";
 import { useGoBack } from "@/lib/useGoBack";
 
 export function ReceiptMenu({ receipt }: { receipt: Receipt }) {
   const { t } = useTranslation("receipts");
   const goBack = useGoBack();
+  // The viewer of a phone is navy, and the side panel is not.
+  const onDark = useSlot() === "screen";
   const { remove } = useReceiptActions();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="icon-on-dark" aria-label={t("viewer.menu")}>
+        <Button variant={onDark ? "icon-on-dark" : "icon"} aria-label={t("viewer.menu")}>
           <EllipsisVertical aria-hidden />
         </Button>
       </DropdownMenuTrigger>

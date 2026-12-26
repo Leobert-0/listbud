@@ -31,8 +31,7 @@ export function placeOf(pathname: string): Place {
   const tab = findTab(path);
   if (tab) return { kind: "tab", tab };
   const section = findTab(`/${path.split("/")[1]}`);
-  // The receipt viewer keeps the whole screen until item 59.
-  if (section && section.name !== "receipts") return { kind: FORM.test(path) ? "form" : "record", tab: section };
+  if (section) return { kind: FORM.test(path) ? "form" : "record", tab: section };
   const page = pages.find(({ to }) => to === path);
   if (page) return { kind: "page", page, isTop: true };
   if (settingsPages.includes(path)) return { kind: "page", page: pages[2] ?? null, isTop: false };
