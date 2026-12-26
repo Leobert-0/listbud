@@ -145,6 +145,7 @@ listbud/
 |---|---|
 | `bun install` | Install all workspaces |
 | `bun run dev` | App in the desktop browser at `localhost:5173` with mock devices (fastest UI loop) |
+| `bun run fake:cloud` | A stand-in for Supabase in memory, for accounts and sync without Docker. See `supabase/README.md` |
 | `bun run android:run` | Build, install and open on a connected Android phone |
 | `bun run typecheck` | TypeScript across the monorepo |
 | `bun run lint` | Biome lint and format check |

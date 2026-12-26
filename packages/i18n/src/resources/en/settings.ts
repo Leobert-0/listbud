@@ -10,6 +10,16 @@ export const settings = {
   reduceMotion: "Reduce motion",
   reduceMotionHelp: "Changes appear at once, without moving.",
   records: "Records",
+  account: {
+    title: "Account",
+    signIn: "Sign in",
+    why: "With an account, your records are also on the server and your family can share them.",
+    signedInAs: "Signed in as {{email}}",
+    putOnline: "Put this household online",
+    signOut: "Sign out",
+    signOutAsk: "Sign out?",
+    signOutHelp: "Your records stay on this device. Changes are sent again after you sign in.",
+  },
   export: {
     title: "Export",
     kind: "What do you need?",

@@ -18,5 +18,5 @@ export function createSampleHouseholds({ current }: SampleStore): HouseholdRepos
 }
 
 export function createSampleMembers({ current }: SampleStore): MemberRepository {
-  return { list: async () => ok(current.members) };
+  return { list: async () => ok(current.members), currentUserId: async () => ok(null) };
 }

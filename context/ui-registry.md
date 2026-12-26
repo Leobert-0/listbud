@@ -169,7 +169,11 @@ Status `built`.
 | FormError | `apps/web/src/layout/FormError.tsx` | Why a save failed. Above the button |
 | DraftLine | `apps/web/src/layout/DraftLine.tsx` | `onStartOver`. On top of a form that opened with a draft of today. The draft comes from `useFormDraft` |
 | ErrorScreen | `apps/web/src/layout/ErrorScreen.tsx` | Instead of a screen that failed, or when the records cannot be read. "Try again" and "Go to Home" |
-| PasswordInput | `apps/web/src/screens/welcome/` | Used by M-02 |
+| PasswordInput, EmailCodeInput | `apps/web/src/screens/welcome/` | Used by M-02 |
+| PasswordForm, ConfirmEmailForm, ResetForm | `apps/web/src/screens/welcome/` | The forms of M-02. A code from an email finishes a new account and a new password |
+| JoinStep | `apps/web/src/screens/welcome/JoinStep.tsx` | The invite code, in M-03 and for a device that has records already |
+| RecordsChoiceScreen | `apps/web/src/screens/welcome/RecordsChoiceScreen.tsx` | `/sign-in/records`. What happens to the records on this device. Rows for the choices, a dialog before anything moves |
+| AccountSettings | `apps/web/src/screens/settings/AccountSettings.tsx` | The Account group of M-23. Hidden in a build without a project |
 
 ### Shells and navigation (item 12)
 

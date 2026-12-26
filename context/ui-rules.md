@@ -372,6 +372,8 @@ Top-to-bottom composition of every screen. Use these components (names from `ui-
 3. Main button. Text link to the other form. Text link "Forgot password".
 4. "Continue without an account" and one line: "Your records stay on this device."
 5. Offline: the form is replaced by "You need a connection to sign in" and the button above.
+6. A new account and a forgotten password ask for the 6 numbers from an email.
+7. When this device has records that the account does not know: what happens to them, as large rows. A dialog asks again before records move or leave.
 
 ### M-03 Household setup (PlainShell)
 

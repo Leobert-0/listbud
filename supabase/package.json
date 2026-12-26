@@ -8,10 +8,12 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.4",
+    "@listbud/data": "workspace:*",
     "@listbud/domain": "workspace:*",
     "@listbud/mocks": "workspace:*",
     "@listbud/sync": "workspace:*",
     "@listbud/tsconfig": "workspace:*",
-    "@listbud/vitest-config": "workspace:*"
+    "@listbud/vitest-config": "workspace:*",
+    "fake-indexeddb": "6.2.9"
   }
 }

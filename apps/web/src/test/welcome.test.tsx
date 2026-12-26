@@ -7,7 +7,7 @@ import { openApp } from "./openApp";
 
 beforeEach(async () => {
   window.scrollTo = vi.fn() as typeof window.scrollTo;
-  useSession.setState({ sampleRole: "owner", signedIn: false });
+  useSession.setState({ sampleRole: "owner", account: null });
   usePreferences.setState({ started: false, language: "en" });
   await initI18n("en");
 });

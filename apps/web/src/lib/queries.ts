@@ -37,7 +37,9 @@ declare module "@tanstack/react-query" {
 /** One factory. A mutation invalidates the `all` of what it changed, and ledger.all. */
 export const queryKeys = {
   household: { all: ["household"] },
-  members: { all: ["members"] },
+  /** What the server and this device have. Never kept: the next screen asks again. */
+  connection: ["connection"],
+  members: { all: ["members"], me: ["members", "me"] },
   categories: { all: ["categories"] },
   bills: { all: ["bills"], one: (id: string) => ["bills", id] },
   expenses: {
@@ -76,9 +78,18 @@ export const membersQuery = (repositories: Repositories) =>
     queryFn: async () => unwrap(await repositories.members.list()),
   });
 
-/** Until there is a sign-in, the session chooses the person by role. */
-export const findCurrentMember = (members: readonly Member[], role: Member["role"]): Member | undefined =>
-  members.find((member) => member.role === role);
+export const currentUserQuery = (repositories: Repositories) =>
+  queryOptions({
+    queryKey: queryKeys.members.me,
+    queryFn: async () => unwrap(await repositories.members.currentUserId()),
+  });
+
+/** Before the first sign-in, and in the sample household, the session chooses the person by role. */
+export const findCurrentMember = (
+  members: readonly Member[],
+  userId: string | null,
+  role: Member["role"],
+): Member | undefined => members.find((member) => (userId === null ? member.role === role : member.userId === userId));
 
 export const householdQuery = (repositories: Repositories) =>
   queryOptions({
@@ -94,7 +105,8 @@ export const useMembers = () => useQuery(membersQuery(useRepositories()));
 export function useCurrentMember(): Member | undefined {
   const role = useSession((state) => state.sampleRole);
   const members = useMembers();
-  return members.data && findCurrentMember(members.data, role);
+  const user = useQuery(currentUserQuery(useRepositories()));
+  return members.data && user.data !== undefined ? findCurrentMember(members.data, user.data, role) : undefined;
 }
 
 export function useCreateHousehold() {

@@ -1,4 +1,5 @@
 import type { Member } from "@listbud/domain";
+import type { Account } from "@listbud/sync";
 import { create } from "zustand";
 import type { BillFilter } from "@/screens/bills/billFilter";
 import type { ExpensesSearch } from "@/screens/expenses/expenseFilter";
@@ -11,8 +12,9 @@ export type TabSearch = ExpensesSearch &
   ReportsSearch & { status?: Exclude<BillFilter, "all"> | undefined };
 
 type Session = {
-  signedIn: boolean;
-  setSignedIn: (signedIn: boolean) => void;
+  /** Null when nobody is signed in. Supabase keeps it on the device and says so when the app starts. */
+  account: Account | null;
+  setAccount: (account: Account | null) => void;
   /** In sample mode there is no sign-in, so the person using the app is the sample member with this role. */
   sampleRole: Member["role"];
   setSampleRole: (role: Member["role"]) => void;
@@ -24,10 +26,10 @@ type Session = {
   keepTabSearch: (path: string, search: TabSearch) => void;
 };
 
-/** Not saved: it starts again with the app. Item 47 adds the signed-in person. */
+/** Not saved: it starts again with the app. */
 export const useSession = create<Session>()((set) => ({
-  signedIn: false,
-  setSignedIn: (signedIn) => set({ signedIn }),
+  account: null,
+  setAccount: (account) => set({ account }),
   sampleRole: "owner",
   setSampleRole: (sampleRole) => set({ sampleRole }),
   rowsShown: {},

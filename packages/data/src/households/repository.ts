@@ -1,6 +1,6 @@
 import type { ListBudDb } from "../db";
 import { attempt, dataOf } from "../local/attempt";
-import { findHouseholdId, setHouseholdId } from "../local/currentHousehold";
+import { findHouseholdId, findUserId, setHouseholdId } from "../local/currentHousehold";
 import type { HouseholdRepository, MemberRepository } from "../repositories";
 import { newHousehold } from "./newHousehold";
 
@@ -30,7 +30,8 @@ export function createLocalMembers(db: ListBudDb): MemberRepository {
     list: () =>
       attempt("[data/members.list]", async () => {
         const householdId = await findHouseholdId(db);
-        return householdId === undefined ? [] : db.members.where({ householdId }).toArray();
+        return householdId === undefined ? [] : db.members.where({ householdId }).sortBy("joinedAt");
       }),
+    currentUserId: () => attempt("[data/members.currentUserId]", async () => (await findUserId(db)) ?? null),
   };
 }

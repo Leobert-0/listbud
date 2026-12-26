@@ -9,6 +9,7 @@ import {
   type DocumentAdapter,
   type MockNotifications,
 } from "@listbud/device";
+import type { Cloud } from "@listbud/sync";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, type RouterHistory } from "@tanstack/react-router";
 import { act } from "@testing-library/react";
@@ -18,6 +19,7 @@ import { AskProvider } from "@/providers/AskProvider";
 import { DataProvider } from "@/providers/DataProvider";
 import { DeviceProvider } from "@/providers/DeviceProvider";
 import { createQueryClient } from "@/providers/QueryProvider";
+import { SyncProvider } from "@/providers/SyncProvider";
 import { renderWithApp } from "./renderWithApp";
 
 /** The whole app with sample data, at the last of these paths. */
@@ -29,13 +31,14 @@ export const openLocalApp = (db: ListBudDb, ...entries: string[]) =>
 
 type Extras = {
   db?: ListBudDb;
+  cloud?: Cloud;
   onCamera?: Pick<CameraAdapter, "onRestored">;
   notifications?: MockNotifications;
 };
 
 export function openAppWith(
   history: RouterHistory,
-  { db, onCamera, notifications = createMockNotifications() }: Extras = {},
+  { db, cloud, onCamera, notifications = createMockNotifications() }: Extras = {},
 ) {
   const system = createMockSystem();
   const network = createMockNetwork();
@@ -53,9 +56,11 @@ export function openAppWith(
     <QueryClientProvider client={createQueryClient()}>
       <DeviceProvider mode="mock" device={{ ...device, camera, documents, system, network, share, notifications }}>
         <DataProvider db={db}>
-          <AskProvider>
-            <AppRouter history={history} />
-          </AskProvider>
+          <SyncProvider db={db} cloud={cloud}>
+            <AskProvider>
+              <AppRouter history={history} />
+            </AskProvider>
+          </SyncProvider>
         </DataProvider>
       </DeviceProvider>
     </QueryClientProvider>,

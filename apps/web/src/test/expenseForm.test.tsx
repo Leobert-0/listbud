@@ -11,7 +11,7 @@ import { openApp, openAppWith } from "./openApp";
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-25T04:00:00Z") });
   window.scrollTo = vi.fn() as typeof window.scrollTo;
-  useSession.setState({ sampleRole: "owner", signedIn: false, tabSearch: {} });
+  useSession.setState({ sampleRole: "owner", account: null, tabSearch: {} });
   usePreferences.setState({ started: true, language: "en", detailsOpen: { expense: true } });
   await initI18n("en");
   return () => void vi.useRealTimers();

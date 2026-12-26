@@ -537,7 +537,7 @@ Docs: https://supabase.com/docs
 ### Client
 
 ```ts
-// apps/web/src/lib/supabase.ts
+// packages/sync/src/openProject.ts and apps/web/src/lib/supabase.ts together
 
 import { Preferences } from "@capacitor/preferences";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -595,6 +595,10 @@ In version 3, `db push`, `db reset` and `gen types` work on the **local** databa
 
 ### Auth
 
+- A code instead of a link: the email template has `{{ .Token }}`, and `verifyOtp({ email, token, type })` takes it. `type` is `email` for a new account and `recovery` for a new password, which `updateUser({ password })` sets afterwards.
+- `signUp()` with an address that has an account gives no error. `data.user.identities` is empty.
+- `signOut({ scope: "local" })` removes the session on the device even when it returns a network error.
+- Reading tries again for 7 seconds without a connection, unless the client has `db: { retry: false }`.
 - Email and password. Turn email confirmation off for local development only.
 - **Set up custom SMTP before anyone outside the team signs up.** The built-in sender delivers only to addresses of the project's own team, at 2 messages an hour. Everyone else gets "Email address not authorized".
 - Use asymmetric JWT signing keys. The Edge Function check needs them; a project that still signs with the old shared secret gets a 401. Check this in the project's JWT settings in item 43.

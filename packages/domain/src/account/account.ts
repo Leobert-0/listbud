@@ -19,4 +19,15 @@ export const createAccountInputSchema = z.object({
 });
 export const resetPasswordInputSchema = z.object({ email: emailSchema });
 
+/** People type it from an email, sometimes with a space in the middle. */
+const emailCodeSchema = z
+  .string()
+  .transform((code) => code.replaceAll(/\s/g, ""))
+  .pipe(z.string().regex(/^\d{6}$/, message("errors:emailCode.invalid")));
+export const confirmEmailInputSchema = z.object({ code: emailCodeSchema });
+export const newPasswordInputSchema = z.object({
+  code: emailCodeSchema,
+  password: z.string().min(PASSWORD_MIN_LENGTH, message("errors:password.tooShort")),
+});
+
 export type AccountInput = z.infer<typeof signInInputSchema>;

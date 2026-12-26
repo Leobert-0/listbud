@@ -15,7 +15,7 @@ import { useActorRef, useSelector } from "@xstate/react";
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { askDataQuery, loadTurns, saveTurns, withCategoryNames } from "@/lib/askQueries";
-import { useCategoryNames, useCurrentMember } from "@/lib/queries";
+import { useCategoryNames, useCurrentMember, useHousehold } from "@/lib/queries";
 import { useOnline } from "@/lib/useOnline";
 import { useToday } from "@/lib/useToday";
 import { usePreferences } from "@/stores/preferences";
@@ -43,8 +43,20 @@ export function AskProvider({ children }: { children: ReactNode }) {
     }),
   );
   const actor = useActorRef(machine);
+  useForgetWithHousehold(actor);
   const value = useMemo(() => ({ actor, isOpen, setOpen }), [actor, isOpen]);
   return <AskContext value={value}>{children}</AskContext>;
+}
+
+/** The questions belong to the household that was open. Another one must not show them. */
+function useForgetWithHousehold(actor: AskActor): void {
+  const householdId = useHousehold().data?.id;
+  const last = useRef(householdId);
+  useEffect(() => {
+    if (!householdId) return; // loading
+    if (last.current && last.current !== householdId) actor.send({ type: "CLEAR" });
+    last.current = householdId;
+  }, [actor, householdId]);
 }
 
 function useAnswer(): (question: string) => Promise<AskAnswer> {

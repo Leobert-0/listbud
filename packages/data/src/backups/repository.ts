@@ -1,55 +1,22 @@
-import { BACKUP_VERSION, type BackupRecords, backupSchema, type EntityName, err, newId } from "@listbud/domain";
+import { BACKUP_VERSION, backupSchema, err } from "@listbud/domain";
 import { attempt, dataOf } from "../local/attempt";
-import { findHouseholdId, requireHouseholdId, setHouseholdId } from "../local/currentHousehold";
+import { findHouseholdId, markRestored, requireHouseholdId, setHouseholdId } from "../local/currentHousehold";
 import type { LocalTables } from "../local/localTables";
 import type { BackupRepository } from "../repositories";
 import { notFound, validate } from "../validate";
+import { addNewRecords, clearHousehold, readRecords } from "./householdRecords";
 import { hasRecords, restoredBackup } from "./restoredBackup";
 
 export function createLocalBackups(tables: LocalTables): BackupRepository {
   const { db } = tables;
-
-  async function readRecords(householdId: string): Promise<BackupRecords> {
-    return {
-      bills: await tables.bills.list(),
-      billPeriods: await tables.billPeriods.list(),
-      payments: await tables.payments.list(),
-      expenses: await tables.expenses.list(),
-      receipts: await tables.receipts.list(),
-      customCategories: await tables.customCategories.list(),
-      categoryPreferences: await db.categoryPreferences.where({ householdId }).toArray(),
-      budgets: await tables.budgets.list(),
-    };
-  }
 
   /** Never one that is on the server, because other people may have records in it. */
   async function isEmpty(): Promise<boolean> {
     const householdId = await findHouseholdId(db);
     if (householdId === undefined) return true;
     if ((await db.households.get(householdId))?.createdBy) return false;
-    const { billPeriods, categoryPreferences, ...typed } = await readRecords(householdId);
+    const { billPeriods, categoryPreferences, ...typed } = await readRecords(tables, householdId);
     return !hasRecords(typed);
-  }
-
-  /** What is left of the empty household: its name, its settings and records that were deleted. */
-  async function clearHousehold(): Promise<void> {
-    const householdId = await findHouseholdId(db);
-    if (householdId === undefined) return;
-    await db.households.delete(householdId);
-    for (const table of [
-      db.members,
-      db.bills,
-      db.billPeriods,
-      db.payments,
-      db.expenses,
-      db.receipts,
-      db.customCategories,
-      db.categoryPreferences,
-      db.budgets,
-    ]) {
-      await table.where("householdId").equals(householdId).delete();
-    }
-    await db.outbox.clear();
   }
 
   return {
@@ -60,7 +27,7 @@ export function createLocalBackups(tables: LocalTables): BackupRepository {
           const householdId = await requireHouseholdId(db);
           const household = (await db.households.get(householdId)) ?? dataOf(notFound("[data/backups.create]"));
           const members = await db.members.where({ householdId }).toArray();
-          const records = await readRecords(householdId);
+          const records = await readRecords(tables, householdId);
           const backup = {
             app: "listbud",
             version: BACKUP_VERSION,
@@ -82,43 +49,15 @@ export function createLocalBackups(tables: LocalTables): BackupRepository {
           if (!(await isEmpty())) {
             dataOf(err({ code: "conflict", messageKey: "errors:backup.notEmpty", context: "[data/backups.restore]" }));
           }
-          await clearHousehold();
+          const empty = await findHouseholdId(db);
+          if (empty !== undefined) await clearHousehold(db, empty);
           const { household, members, records } = restoredBackup(backup);
           await db.households.put(household);
           await db.members.bulkPut(members);
-          await db.bills.bulkPut(records.bills);
-          await db.billPeriods.bulkPut(records.billPeriods);
-          await db.payments.bulkPut(records.payments);
-          await db.expenses.bulkPut(records.expenses);
-          await db.receipts.bulkPut(records.receipts);
-          await db.customCategories.bulkPut(records.customCategories);
-          await db.categoryPreferences.bulkPut(records.categoryPreferences);
-          await db.budgets.bulkPut(records.budgets);
-          await db.outbox.bulkAdd(outboxOf(records));
+          await addNewRecords(db, records);
           await setHouseholdId(db, household.id);
+          await markRestored(db);
         }),
       ),
   };
-}
-
-/** The same entries as if someone had typed all of it now. */
-function outboxOf({ categoryPreferences, ...records }: BackupRecords) {
-  const createdAt = new Date().toISOString();
-  const entry = (entity: EntityName, entityId: string) => ({
-    id: newId(),
-    entity,
-    entityId,
-    op: "insert" as const,
-    createdAt,
-    attempts: 0,
-    lastError: null,
-  });
-  return [
-    ...(Object.entries(records) as [keyof typeof records, readonly { id: string }[]][]).flatMap(([entity, rows]) =>
-      rows.map(({ id }) => entry(entity, id)),
-    ),
-    ...categoryPreferences.map(({ householdId, builtInId }) =>
-      entry("categoryPreferences", `${householdId}_${builtInId}`),
-    ),
-  ];
 }

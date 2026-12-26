@@ -191,7 +191,7 @@ The dependency graph is one-way. An arrow means "may import from". Anything not 
 
 ```
 apps/web ──► ui, domain, ledger, receipts, data, sync, device, agent, i18n, mocks
-supabase ──► sync, domain, mocks (tests only)
+supabase ──► sync, data, domain, mocks (tests only)
 sync     ──► data, domain
 data     ──► ledger, domain, mocks (sample repositories only)
 agent    ──► ledger, domain
@@ -243,7 +243,7 @@ domain   ──► zod, ulid
 2. `QueryProvider`: TanStack Query client. Queries read the local store, so `staleTime` is `Infinity` and retries are off; changes invalidate keys.
 3. `DeviceProvider`: picks the adapters (`native`, `web` or `mock`).
 4. `DataProvider`: injects the repository set: sample repositories or the local database.
-5. `SyncProvider`: runs sync when signed in and online. Does nothing in device-only mode.
+5. `SyncProvider`: the account and what connects this device to it (`useCloud()`); runs sync when signed in and online. A build without a project gets a stand-in that refuses, and the sample household one that accepts everything.
 6. `AskProvider`: one Ask conversation for the app.
 7. `RouterProvider`: TanStack Router.
 
@@ -258,6 +258,7 @@ routes/
 │   ├── index.tsx                 # M-01
 │   └── household.tsx             # M-03
 ├── sign-in.tsx                   # M-02
+├── sign-in_.records.tsx          # M-02: what happens to the records on this device
 ├── _tabs.tsx                     # AppShell on phones, SidebarShell from 1024 px
 ├── _tabs/
 │   ├── index.tsx                 # M-04 Home, W-02
@@ -960,10 +961,22 @@ export async function noteChange(
 
 ### First sign-in with records already on the device
 
-1. The person signs in and either creates a household or joins one.
-2. Creating: the local household keeps its ID. `create_household` registers it on the server, and every local record gets an outbox entry.
-3. Joining: the app asks what to do with the records on the device: add them to the new household, or keep them in a backup file. It never drops them without asking.
-4. Sync runs.
+`createConnection()` in `@listbud/sync` compares the household on the device with those of the account. `createDeviceHousehold()` in `@listbud/data` makes the change, each time completely or not at all.
+
+| On this device | The account has | What happens |
+|---|---|---|
+| Nothing | Nothing | Household setup. A household made there goes online at once |
+| Nothing | A household | It opens. With several, the one that was joined last |
+| A household that is online | The same one | It stays. The members are taken over from the server |
+| A household that is not online | Nothing | The app offers to put it online, or to join another one with a code |
+| A household that is not online | Another one | The person chooses: add the records, or save a backup file and open the other one |
+| A household of another account | Anything | The records can only go to a backup file |
+
+- Going online keeps the household ID, so what waits in the outbox stays valid. When the server says that the ID is taken, which happens with a backup of somebody else's household, everything gets new IDs and the photos are copied.
+- The person on the device had an ID of their own. The ID of the account takes its place in the members, the payments and the expenses. `currentUserId` in `syncState` says who uses this device, and it stays after signing out.
+- Added records do not bring budgets and changed categories: the other household has its own. A viewer cannot add records.
+- Signing out works without a connection and leaves the records on the device.
+- Email codes, not links: a link opens a browser, and the APK has no address of its own.
 
 ### A sync run
 
@@ -1223,7 +1236,7 @@ The tables of households, members, invite codes and `ask_usage` cannot be writte
 | `remove_member(household_id, user_id)` | Also for leaving. Open invite codes stop working |
 | `use_ask_quota()` | False after 100 questions in a day, Philippine time |
 
-A removed person cannot come back with a code they used or have seen. Errors: `42501` not allowed, `P0002` not valid or not found, `P0001` the household needs an owner.
+A removed person cannot come back with a code they used or have seen. Errors: `42501` not allowed, `23505` the household ID is taken, `P0002` not valid or not found, `P0001` the household needs an owner.
 
 `supabase/tests/access.test.ts` tries reading, adding, changing and erasing on every table as an owner, a member, a viewer, a stranger, somebody without a household and somebody who is not signed in. It fails when a table has no Row Level Security, or when a new table is not in its list.
 

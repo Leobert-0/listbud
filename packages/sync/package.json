@@ -10,7 +10,9 @@
   },
   "dependencies": {
     "@listbud/data": "workspace:*",
-    "@listbud/domain": "workspace:*"
+    "@listbud/domain": "workspace:*",
+    "@supabase/supabase-js": "2.121.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@listbud/tsconfig": "workspace:*"

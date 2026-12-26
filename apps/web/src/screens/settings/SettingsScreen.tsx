@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { StackShell } from "@/layout/StackShell";
 import { appEnv } from "@/lib/appEnv";
 import { useCurrentMember } from "@/lib/queries";
+import { AccountSettings } from "./AccountSettings";
 import { DeveloperTools } from "./DeveloperTools";
 import { ReadingSettings } from "./ReadingSettings";
 
@@ -30,6 +31,7 @@ export function SettingsScreen() {
           </ListCard>
         </section>
       ) : null}
+      <AccountSettings />
       {appEnv.showDevScreens ? <DeveloperTools /> : null}
     </StackShell>
   );

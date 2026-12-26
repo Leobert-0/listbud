@@ -31,7 +31,7 @@ beforeEach(async () => {
   URL.revokeObjectURL = vi.fn();
   discard.mockClear();
   prepare.mockReset();
-  useSession.setState({ sampleRole: "owner", signedIn: false, tabSearch: {} });
+  useSession.setState({ sampleRole: "owner", account: null, tabSearch: {} });
   usePreferences.setState({ started: true, language: "en" });
   await initI18n("en");
 });
