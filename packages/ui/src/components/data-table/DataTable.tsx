@@ -25,13 +25,33 @@ type Props<Row> = {
   selectedId?: string | null;
   onSelect?: (row: Row) => void;
   initialSort?: Sort;
+  /** The first of a long list. The headings still sort all of it. */
+  rowsShown?: number;
+  /** The row that the keyboard starts from, such as the one that was open before. */
+  startId?: string | null | undefined;
+  /** A `tr` at the top with a field for each column, for adding a record. */
+  entry?: ReactNode;
 };
 
 /** Wide screens only. The up and down arrows move between rows, and Enter opens one. */
-export function DataTable<Row>({ label, columns, rows, rowId, selectedId, onSelect, initialSort }: Props<Row>) {
+export function DataTable<Row>({
+  label,
+  columns,
+  rows,
+  rowId,
+  selectedId,
+  onSelect,
+  initialSort,
+  rowsShown,
+  startId,
+  entry,
+}: Props<Row>) {
   const [sort, setSort] = useState<Sort | null>(initialSort ?? null);
-  const sorted = sortRows(rows, columns, sort);
-  const focusableId = sorted.some((row) => rowId(row) === selectedId) ? selectedId : sorted[0] && rowId(sorted[0]);
+  // Tab comes back to the row where the keyboard was.
+  const [currentId, setCurrentId] = useState(startId);
+  const sorted = sortRows(rows, columns, sort).slice(0, rowsShown);
+  const isShown = (id: string | null | undefined) => sorted.some((row) => rowId(row) === id);
+  const focusableId = [currentId, selectedId].find(isShown) ?? (sorted[0] && rowId(sorted[0]));
   const hasTotal = columns.some((column) => column.total !== undefined);
 
   const toggle = (columnId: string) =>
@@ -73,6 +93,7 @@ export function DataTable<Row>({ label, columns, rows, rowId, selectedId, onSele
           </tr>
         </thead>
         <tbody>
+          {entry}
           {sorted.map((row) => {
             const id = rowId(row);
             return (
@@ -82,6 +103,7 @@ export function DataTable<Row>({ label, columns, rows, rowId, selectedId, onSele
                 {...(onSelect
                   ? {
                       tabIndex: id === focusableId ? 0 : -1,
+                      onFocus: () => setCurrentId(id),
                       onClick: () => onSelect(row),
                       onKeyDown: (event) => moveOrOpen(event, () => onSelect(row)),
                     }
@@ -136,7 +158,8 @@ function moveOrOpen(event: KeyboardEvent<HTMLTableRowElement>, open: () => void)
     ArrowUp: event.currentTarget.previousElementSibling,
   }[event.key];
   if (event.key === "Enter") open();
-  else if (next instanceof HTMLElement) next.focus();
+  // The entry row has fields, and is not one to open.
+  else if (next instanceof HTMLElement && next.hasAttribute("tabindex")) next.focus();
   else return;
   event.preventDefault();
 }

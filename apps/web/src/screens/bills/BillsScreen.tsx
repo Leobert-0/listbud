@@ -1,7 +1,8 @@
-import { billMonths } from "@listbud/ledger";
+import { type BillMonth, billMonths } from "@listbud/ledger";
 import { Button, ChipGroup, EmptyState, ErrorNote, GroupedList, ListGroup, ShowMore } from "@listbud/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { TABLE_ROOM, useRoom } from "@/layout/room";
 import { useBills, useCategoryLookup, useCurrentMember } from "@/lib/queries";
 import { useListParts } from "@/lib/useListParts";
 import { useMonthTitle } from "@/lib/useMonthTitle";
@@ -9,10 +10,16 @@ import { useTabSearch } from "@/lib/useTabSearch";
 import { useToday } from "@/lib/useToday";
 import { BillSummaryRow } from "./BillSummaryRow";
 import { BillsSkeleton } from "./BillsSkeleton";
+import { BillsTable } from "./BillsTable";
 import { type BillFilter, billFilters } from "./billFilter";
 import { StillToPayLine } from "./StillToPayLine";
 
-/** M-05 */
+const mainColumns = ["name", "due", "toPay", "status"] as const;
+const allColumns = ["name", "category", "due", "amount", "left", "status"] as const;
+const ALL_COLUMNS_ROOM = 48;
+const sumOf = (months: readonly BillMonth[]) => months.reduce((rows, { summaries }) => rows + summaries.length, 0);
+
+/** M-05, and W-03 where there is room for a table */
 export function BillsScreen() {
   const { t } = useTranslation(["bills", "errors"]);
   const today = useToday();
@@ -22,9 +29,11 @@ export function BillsScreen() {
   const bills = useBills(today);
   const categoryOf = useCategoryLookup();
   const member = useCurrentMember();
+  const room = useRoom();
   const all = bills.data?.summaries ?? [];
   const matches = filter === "all" ? all : all.filter(({ status }) => status === filter);
-  const { shown, showMore } = useListParts(billMonths(matches, today), {
+  const months = billMonths(matches, today);
+  const { shown, showMore } = useListParts(months, {
     list: "bills",
     of: filter,
     rowsIn: ({ summaries }) => summaries.length,
@@ -68,7 +77,15 @@ export function BillsScreen() {
           value={filter}
           onChange={show}
         />
-        {matches.length === 0 ? (
+        {matches.length > 0 && room >= TABLE_ROOM ? (
+          <BillsTable
+            label={t("title")}
+            summaries={months.flatMap(({ summaries }) => summaries)}
+            columns={room >= ALL_COLUMNS_ROOM ? allColumns : mainColumns}
+            today={today}
+            rowsShown={sumOf(shown)}
+          />
+        ) : matches.length === 0 ? (
           <EmptyState
             message={t("empty.noMatch")}
             action={

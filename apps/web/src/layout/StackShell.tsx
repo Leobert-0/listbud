@@ -1,6 +1,6 @@
 import { Button, cn } from "@listbud/ui";
 import { ArrowLeft, X } from "lucide-react";
-import { type ReactNode, useRef } from "react";
+import { type KeyboardEvent, type ReactNode, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useCloseRecord } from "@/lib/useCloseRecord";
 import { useFieldAboveKeyboard } from "@/lib/useFieldAboveKeyboard";
@@ -30,12 +30,29 @@ export function StackShell({ title, action, footer, children }: Props) {
   const titleBar = useRef<HTMLElement>(null);
   useFieldAboveKeyboard(titleBar);
   const isScreen = slot === "screen";
+  const isPanel = slot === "record" || slot === "form";
+  const panel = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  // The keyboard follows a record into the side panel. A form puts the focus in its first field itself.
+  useEffect(() => {
+    if (isPanel && !panel.current?.contains(document.activeElement)) heading.current?.focus({ preventScroll: true });
+  }, [isPanel]);
+  // An open menu or dialog takes Escape for itself, and says so.
+  const closeWithEscape = (event: KeyboardEvent) => {
+    if (event.key !== "Escape" || event.defaultPrevented) return;
+    if (slot === "record") closeRecord();
+    else goBack();
+  };
   const isPage = slot === "page" || slot === "top-page";
   const Title = isScreen ? "h1" : "h2";
   // The top row says the title of these already.
   const hasBar = slot !== "top-page" || Boolean(action);
   return (
-    <div className={cn("flex flex-col bg-canvas", isScreen ? "min-h-dvh" : "min-h-full")}>
+    <div
+      ref={panel}
+      {...(isPanel && { onKeyDown: closeWithEscape })}
+      className={cn("flex flex-col bg-canvas", isScreen ? "min-h-dvh" : "min-h-full")}
+    >
       {hasBar ? (
         <header
           ref={titleBar}
@@ -51,7 +68,11 @@ export function StackShell({ title, action, footer, children }: Props) {
                 <ArrowLeft aria-hidden />
               </Button>
             )}
-            <Title className={cn("min-w-0 flex-1 text-body-strong", slot === "record" && "pl-2")}>
+            <Title
+              ref={heading}
+              {...(isPanel && { tabIndex: -1 })}
+              className={cn("min-w-0 flex-1 text-body-strong outline-none", slot === "record" && "pl-2")}
+            >
               {slot === "top-page" ? null : title}
             </Title>
             {action}

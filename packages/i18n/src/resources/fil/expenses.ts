@@ -13,7 +13,9 @@ export const expenses = {
     date: "Petsa",
     merchant: "Tindahan",
     save: "I-save ang gastos",
+    saveShort: "I-save",
   },
+  table: { total: "Kabuuan" },
   search: "Maghanap ng tindahan o tala",
   filter: {
     dates: "Mga petsa",
