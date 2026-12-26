@@ -6,7 +6,12 @@ export { createBlobFileStore, createMemoryBlobStorage } from "./files/blobFileSt
 export type { BlobStorage, FileStore } from "./files/types";
 export { createMockNetwork, type MockNetwork, type NetworkAdapter, type NetworkState } from "./network/adapters";
 export { createMockNotifications, type MockNotifications } from "./notifications/otherNotifications";
-export type { NotificationAdapter, PlannedReminder } from "./notifications/types";
+export type {
+  NotificationAdapter,
+  NotificationPermission,
+  PlannedReminder,
+  ReminderTarget,
+} from "./notifications/types";
 export { detectRuntime, type Runtime } from "./runtime";
 export { createMockShare, type MockShare, type ShareAdapter } from "./share/adapters";
 export type { Unsubscribe } from "./subscription";

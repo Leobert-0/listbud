@@ -5,7 +5,10 @@ import { useAndroidBack } from "@/lib/useAndroidBack";
 import { useBillCycle } from "@/lib/useBillCycle";
 import { useDisplaySettings } from "@/lib/useDisplaySettings";
 import { useReceiptCleanUp } from "@/lib/useReceiptCleanUp";
+import { useReminderSchedule } from "@/lib/useReminderSchedule";
+import { useReminderTaps } from "@/lib/useReminderTaps";
 import { CaptureProvider } from "@/providers/CaptureProvider";
+import { ReminderRequest } from "./ReminderRequest";
 import { findTab } from "./tabs";
 
 /** What every screen shares. */
@@ -16,11 +19,14 @@ export function RootLayout() {
   useDisplaySettings();
   useBillCycle();
   useReceiptCleanUp();
+  useReminderSchedule();
+  useReminderTaps();
   return (
     <>
       <CaptureProvider>
         <Outlet />
       </CaptureProvider>
+      <ReminderRequest />
       {/* Above the Add button on a tab, and above the action band of a form. */}
       <Toaster label={t("notifications")} bottom={`calc(var(--safe-bottom) + ${onTab ? 144 : 96}px)`} />
     </>

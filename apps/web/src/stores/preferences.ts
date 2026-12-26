@@ -17,6 +17,9 @@ type Preferences = {
   /** Only for sample data, where there is always a household. Otherwise the records say it: see requireStarted.ts. */
   started: boolean;
   setStarted: () => void;
+  /** ListBud asks once by itself whether it may send reminders. After that, the person finds it on the Reminders screen. */
+  askedForReminders: boolean;
+  setAskedForReminders: () => void;
   /** Which forms have "More details" open. */
   detailsOpen: Partial<Record<FormName, boolean>>;
   setDetailsOpen: (form: FormName, open: boolean) => void;
@@ -33,6 +36,8 @@ export const usePreferences = create<Preferences>()(
       setReduceMotion: (reduceMotion) => set({ reduceMotion }),
       started: false,
       setStarted: () => set({ started: true }),
+      askedForReminders: false,
+      setAskedForReminders: () => set({ askedForReminders: true }),
       detailsOpen: {},
       setDetailsOpen: (form, open) => set(({ detailsOpen }) => ({ detailsOpen: { ...detailsOpen, [form]: open } })),
     }),

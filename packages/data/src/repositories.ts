@@ -124,6 +124,10 @@ export type BudgetRepository = {
 export type ReminderRepository = {
   /** Soonest first. */
   list(): Promise<Result<Reminder[]>>;
+  /**
+   * The new ones get higher numbers than the ones before. The number is also the ID of the notification, and Android
+   * takes a notification away from the screen when another one with its ID is scheduled.
+   */
   replaceAll(reminders: readonly ReminderInput[]): Promise<Result<Reminder[]>>;
 };
 

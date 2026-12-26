@@ -17,7 +17,8 @@ export function createSampleReminders(): ReminderRepository {
   return {
     list: async () => ok([...reminders]),
     async replaceAll(inputs) {
-      const numbered = inputs.map((input, index) => ({ ...input, id: index + 1 }));
+      const last = Math.max(0, ...reminders.map(({ id }) => id));
+      const numbered = inputs.map((input, index) => ({ ...input, id: last + index + 1 }));
       const checked = validate(reminderSchema.array(), numbered, "[data/sample.reminders.replaceAll]");
       if (!checked.ok) return checked;
       reminders = checked.data.sort((a, b) => a.fireAt.localeCompare(b.fireAt));

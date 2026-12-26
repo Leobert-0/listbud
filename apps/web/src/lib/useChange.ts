@@ -21,6 +21,10 @@ export function useRefresh(changed: QueryKey) {
       if (!whenShown) await Promise.all(keys.map((queryKey) => queryClient.cancelQueries({ queryKey })));
       const refetchType = whenShown ? "none" : "active";
       await Promise.all(keys.map((queryKey) => queryClient.invalidateQueries({ queryKey, refetchType })));
+      // The reminders of a paid bill must go also when no other screen comes. Nothing on this screen waits for that.
+      void queryClient
+        .cancelQueries({ queryKey: queryKeys.reminders.all })
+        .then(() => queryClient.invalidateQueries({ queryKey: queryKeys.reminders.all }));
     },
     [changed, queryClient],
   );

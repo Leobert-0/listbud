@@ -12,9 +12,10 @@ export function createLocalReminders(db: ListBudDb): ReminderRepository {
     list: () => attempt("[data/reminders.list]", list),
     replaceAll: (inputs) =>
       attempt("[data/reminders.replaceAll]", async () => {
-        const numbered = inputs.map((input, index) => ({ ...input, id: index + 1 }));
-        const reminders = dataOf(validate(reminderSchema.array(), numbered, "[data/reminders.replaceAll]"));
         return db.transaction("rw", db.reminders, async () => {
+          const last = (await db.reminders.orderBy("id").last())?.id ?? 0;
+          const numbered = inputs.map((input, index) => ({ ...input, id: last + index + 1 }));
+          const reminders = dataOf(validate(reminderSchema.array(), numbered, "[data/reminders.replaceAll]"));
           await db.reminders.clear();
           await db.reminders.bulkAdd(reminders);
           return list();
