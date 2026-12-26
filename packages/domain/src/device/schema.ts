@@ -31,7 +31,13 @@ export const outboxEntrySchema = z.object({
   entityId: z.string(),
   op: z.enum(["insert", "update"]),
   createdAt: momentSchema,
+  /** How often it was sent, whatever came of it. One that was never sent takes in the next edit. */
   attempts: z.number().int().nonnegative(),
+  /** How often the server refused it. A lost connection does not count. */
+  failures: z.number().int().nonnegative().default(0),
+  /** After a refusal it waits until then. */
+  retryAt: momentSchema.nullable().default(null),
+  /** The translation key of the reason. */
   lastError: z.string().nullable().default(null),
 });
 

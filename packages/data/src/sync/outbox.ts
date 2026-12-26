@@ -1,0 +1,115 @@
+import type { AppError, OutboxEntry } from "@listbud/domain";
+import { liveQuery } from "dexie";
+import type { ListBudDb } from "../db";
+import { type AnyRecord, rowsOf, type SyncedEntity } from "./recordTables";
+
+/** A payment needs its period on the server, and a period its bill. */
+const ORDER: readonly SyncedEntity[] = [
+  "customCategories",
+  "bills",
+  "billPeriods",
+  "payments",
+  "expenses",
+  "budgets",
+  "categoryPreferences",
+  "receipts",
+];
+const FIRST_WAIT_MS = 5_000;
+const LONGEST_WAIT_MS = 15 * 60_000;
+/** After so many refusals an entry waits for the person. */
+export const MOST_FAILURES = 10;
+
+/** 5 seconds, then twice as long each time, up to 15 minutes. */
+export const waitAfter = (failures: number): number =>
+  Math.min(FIRST_WAIT_MS * 2 ** Math.max(0, failures - 1), LONGEST_WAIT_MS);
+
+export type Change = { entry: OutboxEntry; entity: SyncedEntity; record: AnyRecord };
+
+export type Outbox = {
+  /** What can be sent now, in the order in which the server needs it. One entry for each record. */
+  ready(now: Date): Promise<Change[]>;
+  /** Before sending. An edit from now on gets an entry of its own. Returns the records as they are at this moment. */
+  startSending(changes: readonly Change[]): Promise<Change[]>;
+  /** The server has it, with this number. */
+  applied(change: Change, rev: number): Promise<void>;
+  /** The server refused it. It is tried again later, up to ten times. */
+  refused(change: Change, reason: AppError["messageKey"], now: Date): Promise<void>;
+  /** When the next refused entry may be tried again. */
+  nextRetry(): Promise<Date | null>;
+  /** The person wants to try the ones that were given up. */
+  retryAll(): Promise<void>;
+  /** Calls at once and after every change, also of another tab. Returns how to stop. */
+  watch(listener: (waiting: { count: number; stuck: OutboxEntry[] }) => void): () => void;
+};
+
+const isStuck = ({ failures }: OutboxEntry) => failures >= MOST_FAILURES;
+
+export function createOutbox(db: ListBudDb): Outbox {
+  return {
+    ready: (now) =>
+      db.transaction("r", db.tables, async () => {
+        const entries = await db.outbox.orderBy("createdAt").toArray();
+        const changes: Change[] = [];
+        const seen = new Set<string>();
+        for (const entity of ORDER) {
+          for (const entry of entries) {
+            if (entry.entity !== entity) continue;
+            const key = `${entity} ${entry.entityId}`;
+            // The older entry of a record goes first, also when it has to wait.
+            if (seen.has(key)) continue;
+            seen.add(key);
+            if (isStuck(entry) || (entry.retryAt && new Date(entry.retryAt) > now)) continue;
+            const record = await rowsOf(db, entity).get(entry.entityId);
+            if (record) changes.push({ entry, entity, record });
+          }
+        }
+        return changes;
+      }),
+
+    startSending: (changes) =>
+      db.transaction("rw", db.tables, async () => {
+        const current: Change[] = [];
+        for (const { entry, entity } of changes) {
+          const record = await rowsOf(db, entity).get(entry.entityId);
+          const waiting = await db.outbox.get(entry.id);
+          if (!record || !waiting) continue;
+          const sent = { ...waiting, attempts: waiting.attempts + 1 };
+          await db.outbox.put(sent);
+          current.push({ entry: sent, entity, record });
+        }
+        return current;
+      }),
+
+    applied: ({ entry, entity }, rev) =>
+      db.transaction("rw", db.tables, async () => {
+        const rows = rowsOf(db, entity);
+        const record = await rows.get(entry.entityId);
+        // Only the number: the person may have changed the record while it was on its way.
+        if (record) await rows.put({ ...record, rev });
+        await db.outbox.delete(entry.id);
+      }),
+
+    refused: async ({ entry }, reason, now) => {
+      const failures = entry.failures + 1;
+      const retryAt = new Date(now.getTime() + waitAfter(failures)).toISOString();
+      await db.outbox.update(entry.id, { failures, retryAt, lastError: reason });
+    },
+
+    async nextRetry() {
+      const waiting = await db.outbox.filter((entry) => entry.retryAt !== null && !isStuck(entry)).toArray();
+      const [first] = waiting.map(({ retryAt }) => retryAt ?? "").sort();
+      return first ? new Date(first) : null;
+    },
+
+    async retryAll() {
+      await db.outbox.filter(({ failures }) => failures > 0).modify({ failures: 0, retryAt: null });
+    },
+
+    watch(listener) {
+      const subscription = liveQuery(() => db.outbox.toArray()).subscribe({
+        next: (entries) => listener({ count: entries.length, stuck: entries.filter(isStuck) }),
+      });
+      return () => subscription.unsubscribe();
+    },
+  };
+}
