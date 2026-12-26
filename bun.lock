@@ -215,6 +215,17 @@
         "react-dom": "19.3.1",
       },
     },
+    "supabase": {
+      "name": "@listbud/supabase",
+      "devDependencies": {
+        "@electric-sql/pglite": "0.6.4",
+        "@listbud/domain": "workspace:*",
+        "@listbud/mocks": "workspace:*",
+        "@listbud/sync": "workspace:*",
+        "@listbud/tsconfig": "workspace:*",
+        "@listbud/vitest-config": "workspace:*",
+      },
+    },
     "tooling/typescript": {
       "name": "@listbud/tsconfig",
     },
@@ -456,6 +467,8 @@
 
     "@capacitor/synapse": ["@capacitor/synapse@1.0.4", "", {}, "sha512-/C1FUo8/OkKuAT4nCIu/34ny9siNHr9qtFezu4kxm6GY1wNFxrCFWjfYx5C1tUhVGz3fxBABegupkpjXvjCHrw=="],
 
+    "@electric-sql/pglite": ["@electric-sql/pglite@0.6.4", "", {}, "sha512-iRuBmkwJ0/vjJ9YQDJC1kk5s1eZI+hiNE9bvLXF7FaO0nvLyYc31l4sek+oDmBkBYz8rJp/XK6gg3SnTdNs0vQ=="],
+
     "@exodus/bytes": ["@exodus/bytes@1.16.0", "", { "peerDependencies": { "@noble/hashes": "^1.8.0 || ^2.0.0" }, "optionalPeers": ["@noble/hashes"] }, "sha512-IcpW84uEn3N7ETtNZMlxKhfl6Pec8rUNGOTBtWbK1FKhJxIFAptZyVrvVRVBimAJxJCgc3PxepxkdWWG4DVzfA=="],
 
     "@floating-ui/core": ["@floating-ui/core@1.8.1", "", { "dependencies": { "@floating-ui/utils": "^0.2.13" } }, "sha512-ICELHXRERaMRzWhB8/3NbOyS+2C/bCmb1xblaZnXoI8Uv5L1vRLtw7ZHKKWC3OXstsWfBxQQRYFWnJbE4pR1lA=="],
@@ -521,6 +534,8 @@
     "@listbud/mocks": ["@listbud/mocks@workspace:packages/mocks"],
 
     "@listbud/receipts": ["@listbud/receipts@workspace:packages/receipts"],
+
+    "@listbud/supabase": ["@listbud/supabase@workspace:supabase"],
 
     "@listbud/sync": ["@listbud/sync@workspace:packages/sync"],
 

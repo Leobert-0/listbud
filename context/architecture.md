@@ -191,6 +191,7 @@ The dependency graph is one-way. An arrow means "may import from". Anything not 
 
 ```
 apps/web ──► ui, domain, ledger, receipts, data, sync, device, agent, i18n, mocks
+supabase ──► sync, domain, mocks (tests only)
 sync     ──► data, domain
 data     ──► ledger, domain, mocks (sample repositories only)
 agent    ──► ledger, domain
@@ -1178,101 +1179,26 @@ The app uses the **publishable** key (`sb_publishable_...`), which is meant to b
 
 Every synced table has `id text primary key`, `household_id`, `rev`, `last_mutation_id`, `updated_at`, `deleted_at`, an index on `(household_id, updated_at, id)`, and the `stamp_row` trigger. Amounts are `bigint` centavos. Calendar dates are `date`.
 
-### Migration example
+### Migrations
 
-This is the pattern for every synced table. It has been run against PostgreSQL with an owner, a viewer and a stranger.
+The SQL is in `supabase/migrations` and is not repeated here. `0003_expenses.sql` is the pattern for every synced table: columns, `rev` to `deleted_at`, the index for pulling, the trigger, the policies and the grants, all in the file that makes the table.
+
+| File | What it makes |
+|---|---|
+| `0001_households.sql` | Households, members, `private.household_role()` and `private.stamp_row()` |
+| `0002_bills.sql` | Bills, bill periods, payments |
+| `0003_expenses.sql` | Expenses |
+| `0004_receipts.sql` | What is known about a photo |
+| `0005_categories_and_budgets.sql` | Custom categories, changes to built-in ones, budgets |
+| `0006_invites.sql` | Invite codes. Only database functions touch them |
+
+- `packages/sync/src/tables.ts` says which table and columns belong to each record. `toRow()` makes the row. A test compares them with the real columns, so a field cannot be forgotten on one side.
+- An object in the app is a few columns on the server: `recurrence`, `usage` and `linkedTo`.
+- A bill period and a payment point at their parent with the household in the key, so they cannot belong to a bill of another household.
+- `category_preferences` has the ID `{householdId}_{builtInId}`, so two phones make the same row.
+- Supabase gives new tables every right by default. Each migration takes them back with `revoke all` and grants what is needed.
 
 ```sql
--- supabase/migrations/0001_households.sql
-create schema if not exists private;
-
-create table public.households (
-  id text primary key,
-  name text not null check (char_length(name) between 1 and 80),
-  currency text not null default 'PHP',
-  created_by uuid not null references auth.users (id),
-  created_at timestamptz not null default now()
-);
-
-create table public.household_members (
-  household_id text not null references public.households (id) on delete cascade,
-  user_id uuid not null references auth.users (id) on delete cascade,
-  display_name text not null,
-  role text not null check (role in ('owner', 'member', 'viewer')),
-  joined_at timestamptz not null default now(),
-  primary key (household_id, user_id)
-);
-
--- Security definer, so policies can read membership without triggering themselves.
-create function private.household_role(target text) returns text
-language sql stable security definer set search_path = ''
-as $$
-  select role from public.household_members
-  where household_id = target and user_id = (select auth.uid())
-$$;
-
-grant usage on schema private to authenticated;
-revoke execute on function private.household_role(text) from public;
-grant execute on function private.household_role(text) to authenticated;
-
--- The server owns rev and updated_at. Whatever the app sends for them is overwritten.
-create function private.stamp_row() returns trigger
-language plpgsql set search_path = ''
-as $$
-begin
-  new.updated_at := clock_timestamp();
-  if tg_op = 'INSERT' then
-    new.rev := 1;
-  else
-    new.rev := old.rev + 1;
-    new.household_id := old.household_id; -- a record never moves to another household
-  end if;
-  return new;
-end
-$$;
-
--- supabase/migrations/0002_expenses.sql
-create table public.expenses (
-  id text primary key,
-  household_id text not null references public.households (id) on delete cascade,
-  category_id text not null,
-  amount_centavos bigint not null check (amount_centavos > 0),
-  spent_on date not null,
-  merchant text not null default '',
-  note text not null default '',
-  payment_method text not null default 'cash',
-  paid_by uuid references auth.users (id) on delete set null,
-  rev integer not null default 1,
-  last_mutation_id text,
-  updated_at timestamptz not null default now(),
-  deleted_at timestamptz
-);
-
-create index expenses_pull_idx on public.expenses (household_id, updated_at, id);
-create trigger expenses_stamp before insert or update on public.expenses
-  for each row execute function private.stamp_row();
-
-alter table public.expenses enable row level security;
-
-create policy "Members read" on public.expenses for select to authenticated
-  using ((select private.household_role(household_id)) is not null);
-create policy "Owners and members add" on public.expenses for insert to authenticated
-  with check ((select private.household_role(household_id)) in ('owner', 'member'));
-create policy "Owners and members edit" on public.expenses for update to authenticated
-  using ((select private.household_role(household_id)) in ('owner', 'member'))
-  with check ((select private.household_role(household_id)) in ('owner', 'member'));
--- No delete policy: deleting sets deleted_at, so other devices learn about it.
-
-grant select, insert, update on public.expenses to authenticated;
-
-alter table public.households enable row level security;
-alter table public.household_members enable row level security;
-create policy "Members read" on public.households for select to authenticated
-  using ((select private.household_role(id)) is not null);
-create policy "Members read" on public.household_members for select to authenticated
-  using ((select private.household_role(household_id)) is not null);
-grant select on public.households, public.household_members to authenticated;
-
 -- supabase/migrations/0003_household_functions.sql
 create function public.create_household(p_id text, p_name text, p_display_name text) returns void
 language plpgsql security definer set search_path = ''

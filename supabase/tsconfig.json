@@ -1,0 +1,4 @@
+{
+  "extends": "@listbud/tsconfig/base.json",
+  "include": ["tests", "vitest.config.ts"]
+}

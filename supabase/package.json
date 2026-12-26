@@ -1,0 +1,17 @@
+{
+  "name": "@listbud/supabase",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "@listbud/domain": "workspace:*",
+    "@listbud/mocks": "workspace:*",
+    "@listbud/sync": "workspace:*",
+    "@listbud/tsconfig": "workspace:*",
+    "@listbud/vitest-config": "workspace:*"
+  }
+}
