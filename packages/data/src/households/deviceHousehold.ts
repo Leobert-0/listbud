@@ -84,8 +84,10 @@ export function createDeviceHousehold(db: ListBudDb): DeviceHousehold {
       attempt("[data/deviceHousehold.keep]", () =>
         db.transaction("rw", db.tables, async () => {
           const { household, me } = await requireCurrent();
-          const person = { from: me?.userId, to: userId };
-          if (person.from !== userId) {
+          // Only a household that was never online has a person without an account. Later, somebody else of the
+          // family can sign in on the same phone, and what the first one paid stays theirs.
+          if (household.createdBy === null) {
+            const person = { from: me?.userId, to: userId };
             const change = (row: { paidBy: string | null }) => {
               row.paidBy = payerAfter(row.paidBy, person);
             };
