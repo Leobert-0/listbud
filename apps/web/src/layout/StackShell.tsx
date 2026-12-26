@@ -1,10 +1,12 @@
 import { Button, cn } from "@listbud/ui";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, X } from "lucide-react";
 import { type ReactNode, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { useCloseRecord } from "@/lib/useCloseRecord";
 import { useFieldAboveKeyboard } from "@/lib/useFieldAboveKeyboard";
 import { useGoBack } from "@/lib/useGoBack";
 import { useKeyboardOpen } from "@/lib/useKeyboardOpen";
+import { useSlot } from "./slot";
 
 type Props = {
   title: string;
@@ -15,29 +17,59 @@ type Props = {
   children: ReactNode;
 };
 
-/** Detail, form and settings screens. No tab bar and no Add button. */
+/**
+ * Detail, form and settings screens. No tab bar and no Add button. In the wide layout it fills the side panel or the
+ * content, and the top row has the first heading.
+ */
 export function StackShell({ title, action, footer, children }: Props) {
   const { t } = useTranslation("common");
+  const slot = useSlot();
   const goBack = useGoBack();
+  const closeRecord = useCloseRecord();
   const keyboardOpen = useKeyboardOpen();
   const titleBar = useRef<HTMLElement>(null);
   useFieldAboveKeyboard(titleBar);
+  const isScreen = slot === "screen";
+  const isPage = slot === "page" || slot === "top-page";
+  const Title = isScreen ? "h1" : "h2";
+  // The top row says the title of these already.
+  const hasBar = slot !== "top-page" || Boolean(action);
   return (
-    <div className="flex min-h-dvh flex-col bg-canvas">
-      <header ref={titleBar} className="sticky top-0 z-sticky border-hairline border-b bg-surface pt-[var(--safe-top)]">
-        <div className="mx-auto flex min-h-14 max-w-phone items-center gap-2 px-2">
-          <Button variant="icon" aria-label={t("action.back")} onClick={() => goBack()}>
-            <ArrowLeft aria-hidden />
-          </Button>
-          <h1 className="min-w-0 flex-1 text-body-strong">{title}</h1>
-          {action}
-        </div>
-      </header>
+    <div className={cn("flex flex-col bg-canvas", isScreen ? "min-h-dvh" : "min-h-full")}>
+      {hasBar ? (
+        <header
+          ref={titleBar}
+          className={cn(
+            "sticky top-0 z-sticky",
+            isPage ? "bg-canvas px-6 xl:px-14" : "border-hairline border-b bg-surface",
+            isScreen && "pt-[var(--safe-top)]",
+          )}
+        >
+          <div className={cn("flex min-h-14 max-w-phone items-center gap-2 px-2", isPage ? "max-w-160" : "mx-auto")}>
+            {slot === "record" || slot === "top-page" ? null : (
+              <Button variant="icon" aria-label={t("action.back")} onClick={() => goBack()}>
+                <ArrowLeft aria-hidden />
+              </Button>
+            )}
+            <Title className={cn("min-w-0 flex-1 text-body-strong", slot === "record" && "pl-2")}>
+              {slot === "top-page" ? null : title}
+            </Title>
+            {action}
+            {slot === "record" ? (
+              <Button variant="icon" aria-label={t("action.close")} onClick={closeRecord}>
+                <X aria-hidden />
+              </Button>
+            ) : null}
+          </div>
+        </header>
+      ) : null}
+      {/* The same element in every slot. Another one would build the form again when a tablet is turned. */}
       <main
         className={cn(
-          "mx-auto grid w-full max-w-phone flex-1 content-start gap-8 px-4 pb-[calc(var(--safe-bottom)+32px)]",
+          "grid w-full flex-1 content-start gap-8 pb-[calc(var(--safe-bottom)+32px)]",
+          isPage ? "max-w-184 px-8 xl:max-w-200 xl:px-16" : "mx-auto max-w-phone px-4",
           // The first choices of a form must fit above the keyboard of a small phone.
-          keyboardOpen ? "pt-3" : "pt-6",
+          isPage ? "pt-2" : keyboardOpen ? "pt-3" : "pt-6",
         )}
       >
         {children}

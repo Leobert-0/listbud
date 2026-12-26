@@ -1,10 +1,11 @@
 import { Button, DayGroup, EmptyState, ErrorNote, ExpenseRow, GroupedList, SearchField, ShowMore } from "@listbud/ui";
-import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useExpenseDays } from "@/lib/expenseQueries";
 import { useCategoryLookup, useCurrentMember } from "@/lib/queries";
 import { useListParts } from "@/lib/useListParts";
+import { useTabSearch } from "@/lib/useTabSearch";
 import { useToday } from "@/lib/useToday";
 import { BillsSkeleton } from "@/screens/bills/BillsSkeleton";
 import { ExpenseFilters } from "./ExpenseFilters";
@@ -14,8 +15,8 @@ import { type ExpensesSearch, filterOf } from "./expenseFilter";
 export function ExpensesScreen() {
   const { t } = useTranslation(["expenses", "errors"]);
   const today = useToday();
-  const search = useSearch({ from: "/_tabs/expenses/" });
-  const navigate = useNavigate({ from: "/expenses/" });
+  const search = useTabSearch("/expenses");
+  const navigate = useNavigate();
   // The address follows the letters a moment later, so the field keeps its own text.
   const [text, setText] = useState(search.q ?? "");
   const days = useExpenseDays(filterOf(search, today));
@@ -31,7 +32,8 @@ export function ExpensesScreen() {
   if (days.isPending || !member) return <BillsSkeleton />;
 
   // A filter is not a screen: back leaves the tab, and the page stays where it is.
-  const show = (next: ExpensesSearch) => void navigate({ search: next, replace: true, resetScroll: false });
+  const show = (next: ExpensesSearch) =>
+    void navigate({ to: "/expenses", search: next, replace: true, resetScroll: false });
   const type = (next: string) => {
     setText(next);
     show({ ...search, q: next.trim() || undefined });

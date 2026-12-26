@@ -4,7 +4,7 @@
 
 ListBud helps a family record what it spends, keep track of monthly bills, keep photos of receipts, and see what is due next. Everything is saved on the device first, so no screen waits for the internet. The app is in English and Filipino, and amounts are in Philippine pesos.
 
-> **Status: in development.** 53 of the items in the [build plan](context/build-plan.md) are done. The [progress tracker](context/progress-tracker.md) has the details.
+> **Status: in development.** 54 of the items in the [build plan](context/build-plan.md) are done. The [progress tracker](context/progress-tracker.md) has the details.
 
 ## What works now
 
@@ -12,6 +12,7 @@ ListBud helps a family record what it spends, keep track of monthly bills, keep 
 - **Expenses:** add, edit, search and filter, with totals by day.
 - **Receipts:** take, choose or drop a photo or a PDF, and link it to a new expense, a bill or a payment. Photos are made smaller, and their GPS position is removed.
 - **Reports:** what each month cost, by category, with the trend of a category and the usage of electricity and water.
+- **Wide screens:** a sidebar and a dashboard, and records open beside their list.
 - **Budgets:** a monthly limit for a category or for all spending, and what is left of it.
 - **Export:** a spreadsheet (CSV) of any dates, and a backup file that can be restored into an empty household.
 - **Reminders:** Android notifications before a bill is due, at a time that you choose. In a browser they show inside the app.

@@ -178,12 +178,15 @@ Status `built`.
 
 ### Shells and navigation (item 12)
 
-Status `built`, except `SidebarShell` (item 57). See them at `/dev/shell/form`, `/dev/shell/photo` and `/dev/shell/plain`; the tab shell is every tab screen.
+Status `built`. See them at `/dev/shell/form`, `/dev/shell/photo` and `/dev/shell/plain`; the tab shell is every tab screen.
 
 | Part | Path | Notes |
 |---|---|---|
 | AppShell | `apps/web/src/layout/AppShell.tsx` | `tab`. The page itself scrolls. Each tab keeps its position, and its filters in the session store |
-| StackShell | `apps/web/src/layout/StackShell.tsx` | `title`, `action`, `footer` (an ActionBand) |
+| StackShell | `apps/web/src/layout/StackShell.tsx` | `title`, `action`, `footer` (an ActionBand). In the wide layout it reads its slot: a record has Close, a form has Back, and the title is an h2 |
+| SidebarShell | `apps/web/src/layout/SidebarShell.tsx` | From 1024 px, around the outlet in RootLayout. `place.ts` says where each path goes: a tab, a record or form in the 400 px panel, a page, or the full screen |
+| Sidebar, AddMenu | `apps/web/src/layout/` | Only SidebarShell uses them. AddMenu is mint on a tab and slate beside a record, form or page |
+| BillsTable | `apps/web/src/screens/bills/BillsTable.tsx` | `label`, `summaries`, `columns`, `today`. DataTable with the bills. A row opens the bill |
 | PhotoShell | `apps/web/src/layout/PhotoShell.tsx` | `title`, `action` (one, such as a menu), `photo`, `controls`, `footer`. Turns the status bar icons light |
 | CaptureScreen | `apps/web/src/screens/capture/CaptureScreen.tsx` | M-12. A sheet, and from 1024 px (`useIsWide()`) a dialog with a `FileDrop`. Errors show below the choices |
 | PlainShell | `apps/web/src/layout/PlainShell.tsx` | `actions` at the bottom |
