@@ -1,6 +1,7 @@
 import { Toaster } from "@listbud/ui";
 import { Outlet, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { appEnv } from "@/lib/appEnv";
 import { useConflictNotice } from "@/lib/syncQueries";
 import { useAndroidBack } from "@/lib/useAndroidBack";
 import { useBillCycle } from "@/lib/useBillCycle";
@@ -38,7 +39,7 @@ export function RootLayout() {
         </SidebarShell>
       </CaptureProvider>
       <AskSheet />
-      <ReminderRequest />
+      {appEnv.publicDemo ? null : <ReminderRequest />}
       <RemovedDialog />
       {/* Above the Add button on a tab, and above the action band of a form. The wide layout has neither there. */}
       <Toaster label={t("notifications")} bottom={`calc(var(--safe-bottom) + ${isWide ? 24 : onTab ? 144 : 96}px)`} />
