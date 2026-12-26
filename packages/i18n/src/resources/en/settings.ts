@@ -18,6 +18,9 @@ export const settings = {
     putOnline: "Put this household online",
     wifiOnly: "Send photos on Wi-Fi only",
     wifiOnlyHelp: "Records are small, and are always sent.",
+    askHere: "Ask on this device only",
+    askHereHelp:
+      "When this is off, questions that ListBud cannot answer go to an AI service, with the names, dates and amounts they need. Never photos, notes or reference numbers.",
     signOut: "Sign out",
     signOutAsk: "Sign out?",
     signOutHelp: "Your records stay on this device. Changes are sent again after you sign in.",

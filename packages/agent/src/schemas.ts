@@ -68,3 +68,13 @@ export const askAnswerSchema = z.object({
   suggestions: z.array(z.string()).max(3),
 });
 export type AskAnswer = z.infer<typeof askAnswerSchema>;
+
+/** The Edge Function holds the same numbers and forms, and a test in `supabase` compares them. */
+export const MAX_ROUNDS = 4;
+export const MAX_CALLS = 4;
+export const MAX_EARLIER = 10;
+/** What one call of the Edge Function returns: lookups to run on this device, or the answer. */
+export const askReplySchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("lookups"), calls: z.array(askToolCallSchema).min(1).max(MAX_CALLS) }),
+  z.object({ kind: z.literal("answer"), answer: askAnswerSchema }),
+]);

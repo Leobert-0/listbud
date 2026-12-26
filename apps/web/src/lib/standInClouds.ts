@@ -34,6 +34,7 @@ export function createSampleCloud(): Cloud {
     sync: idle,
     progress,
     fetchPhoto: async () => notHere,
+    ask: async () => notHere,
     account: {
       signIn: async ({ email }) => signIn(email),
       async createAccount({ email }) {
@@ -83,6 +84,7 @@ export function createMissingCloud(): Cloud {
     progress,
     members: noMembers,
     fetchPhoto: async () => notHere,
+    ask: async () => notHere,
     account: {
       signIn: refuse,
       createAccount: refuse,

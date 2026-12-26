@@ -21,9 +21,13 @@ export const ask = {
   clear: "Burahin",
   cleared: "Nabura ang usapan",
   privacy: "Sa device na ito lang ang mga tanong at sagot.",
+  privacyOnline:
+    "Pumupunta sa isang AI service ang tanong na hindi kayang sagutin ng device na ito. Puwede itong i-off sa Settings.",
   cannot: {
     offline: "Kailangan ko ng koneksyon para diyan. Gumagana ang mga ito ngayon:",
     device: "Mga karaniwang tanong lang tungkol sa mga tala mo ang kaya kong sagutin. Gumagana ang mga ito ngayon:",
+    failed: "Hindi ko nakuha ang sagot diyan. Subukan ulit mamaya. Gumagana ang mga ito ngayon:",
+    limit: "Naabot mo na ang limit para sa araw na ito. Gumagana pa rin ang mga ito:",
   },
   receipts: "Mga resibo",
   draft: {

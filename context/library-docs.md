@@ -563,7 +563,7 @@ export const supabase: SupabaseClient | null =
     : null;
 ```
 
-Create the client once, in the app, and pass it to `@listbud/sync` and to `RemoteBrain`. Generated types: `supabase gen types > packages/sync/src/database.types.ts`, then `createClient<Database>(...)`.
+Create the client once, in the app, and pass it to `@listbud/sync`. Ask gets `cloud.ask` from there. Generated types: `supabase gen types > packages/sync/src/database.types.ts`, then `createClient<Database>(...)`.
 
 ### Command line (v3)
 

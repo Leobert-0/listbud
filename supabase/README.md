@@ -32,7 +32,7 @@ Never run `db reset --remote`: it erases the online database.
 
 ## Without Docker and without a project
 
-`bun run fake:cloud` starts a stand-in at `http://localhost:54321`: the real SQL and access rules in memory, behind the few requests that the app makes. Use it with `VITE_DATA_MODE=local`, `VITE_SUPABASE_URL=http://localhost:54321` and `VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_fake`. The code of every email is `123456`; with `--confirm` a new account needs it. Everything is gone when it stops.
+`bun run fake:cloud` starts a stand-in at `http://localhost:54321`: the real SQL and access rules in memory, behind the few requests that the app makes. Use it with `VITE_DATA_MODE=local`, `VITE_SUPABASE_URL=http://localhost:54321` and `VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_fake`. The code of every email is `123456`; with `--confirm` a new account needs it. With `--ask`, a few fixed lines answer in the place of an AI model: they look for the last two words of the question. Everything is gone when it stops.
 
 It is not Supabase. Before a release, the same steps are tried on a real project.
 

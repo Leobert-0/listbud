@@ -10,6 +10,7 @@ export type AppErrorCode =
   | "conflict"
   | "invalid-data"
   | "storage-full"
+  | "limit-reached"
   | "unknown";
 export type AppError = { code: AppErrorCode; messageKey: ErrorKey; cause?: unknown; context: string };
 export type Result<T, E extends AppError = AppError> = { ok: true; data: T } | { ok: false; error: E };

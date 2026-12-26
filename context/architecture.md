@@ -958,7 +958,7 @@ export async function noteChange(
 
 1. The text goes to `askMachine`. `LocalBrain` tries first.
 2. If it answers, the text and the record rows are shown.
-3. If not, and the person is online and signed in, `RemoteBrain` sends the question, the language, today's date and the last 10 turns to the `ask` function.
+3. If not, and the person is online and signed in, `answerRemotely()` sends the question, the language, the names of the categories and the last 10 turns, without their records, to the `ask` function.
 4. The function returns lookups. `runTool()` checks each with `askToolCallSchema`, runs it on local data, and sends the results back. At most four rounds.
 5. The final answer is parsed with `askAnswerSchema` and checked by `amountsAreGrounded()`.
 6. The turn is saved to the local conversation. `track("ask_answered")` records the brain and the intent, not the text.
@@ -1227,6 +1227,8 @@ There is no update or delete policy for the bucket. Files do not change, and cle
 2. `use_ask_quota` adds one to today's count and refuses above 100. The function is in `0008_ask_usage.sql`.
 3. The function sends the system prompt, the lookup definitions and the conversation to the model.
 4. It returns either lookups for the app to run or a final answer. It stores nothing.
+
+On the device, `answerRemotely()` in `packages/agent/src/brain/answerRemotely.ts` is the loop: it gets `callAsk` from `@listbud/sync` (`cloud.ask`), runs the lookups and checks the answer. Any failure ends in fixed words: what the last lookup found, or why there is no answer.
 
 `handleAsk.ts` has all of this without Deno, so its tests run with the others. `index.ts` only connects it to `withSupabase` and the secrets. Every call sends the whole question so far: the function remembers nothing. After four rounds of lookups the model gets none any more and has to answer.
 

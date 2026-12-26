@@ -1,11 +1,34 @@
-import { askAnswerSchema as agentAnswer, askToolCallSchema as agentCall } from "@listbud/agent";
+import "fake-indexeddb/auto";
+import {
+  type AskRecords,
+  askAnswerSchema as agentAnswer,
+  askToolCallSchema as agentCall,
+  MAX_CALLS as agentCalls,
+  MAX_EARLIER as agentEarlier,
+  askReplySchema as agentReply,
+  MAX_ROUNDS as agentRounds,
+  answerRemotely,
+} from "@listbud/agent";
+import { expenseSchema } from "@listbud/domain";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { type AskModel, handleAsk } from "../functions/ask/handleAsk.ts";
 import { openModel } from "../functions/ask/provider.ts";
-import { askAnswerSchema, askToolCallSchema, lookups } from "../functions/ask/schemas.ts";
+import {
+  askAnswerSchema,
+  askReplySchema,
+  askToolCallSchema,
+  lookups,
+  MAX_CALLS,
+  MAX_EARLIER,
+  MAX_ROUNDS,
+} from "../functions/ask/schemas.ts";
+import { createFakeProject } from "./fakeProject";
+import { rice, TODAY } from "./family";
+import { dataOf, openPhone } from "./openPhone";
 import { actAs, openTestDb } from "./openTestDb";
 import { addPeople, people } from "./people";
+import { scriptedModel } from "./scriptedModel";
 
 const question = {
   language: "en",
@@ -36,7 +59,9 @@ describe("the schemas of the function", () => {
     for (const io of ["input", "output"] as const) {
       expect(z.toJSONSchema(askToolCallSchema, { io })).toEqual(z.toJSONSchema(agentCall, { io }));
       expect(z.toJSONSchema(askAnswerSchema, { io })).toEqual(z.toJSONSchema(agentAnswer, { io }));
+      expect(z.toJSONSchema(askReplySchema, { io })).toEqual(z.toJSONSchema(agentReply, { io }));
     }
+    expect([MAX_ROUNDS, MAX_CALLS, MAX_EARLIER]).toEqual([agentRounds, agentCalls, agentEarlier]);
     const names = agentCall.options.map(({ shape }) => shape.name.value);
     expect(lookups.map(({ name }) => name)).toEqual(names);
   });
@@ -145,4 +170,64 @@ describe("the daily limit", () => {
     expect(await askAs(people.member)).toBe(429);
     expect(await askAs(people.owner)).toBe(200);
   });
+});
+
+describe("from a phone to the function and back", () => {
+  const signal = new AbortController().signal;
+  /** Only what this test needs of the texts. */
+  const words = { t: ((key: string) => key) as never, language: "en" as const, today: TODAY };
+
+  it("answers from the records of the phone", async () => {
+    const seen: unknown[] = [];
+    const project = await createFakeProject({
+      askModel: async (input, limit) => {
+        seen.push(input.rounds);
+        return scriptedModel(input, limit);
+      },
+    });
+    const phone = openPhone(project);
+    dataOf(await phone.account.createAccount({ email: "ana@example.com", password: "long-enough" }));
+    dataOf(await phone.records.households.create({ name: "Cruz", displayName: "Ana" }));
+    dataOf(
+      await phone.records.expenses.save({ ...rice, merchant: "Milk tea", amountCentavos: 145_00, note: "a secret" }),
+    );
+    const expenses = dataOf(await phone.records.expenses.list({})).map((expense) => expenseSchema.parse(expense));
+    const records: AskRecords = {
+      today: TODAY,
+      expenses,
+      bills: [],
+      periods: [],
+      payments: [],
+      budgets: [],
+      receipts: [],
+      categories: [{ id: "groceries", kind: "expense", name: "Groceries" }],
+    };
+    const asked = { question: "How much was the milk tea?", earlier: [] };
+    const answered = dataOf(await answerRemotely(asked, { records, words, callAsk: phone.ask, signal }));
+    expect(answered).toEqual({
+      intent: "find_expenses",
+      answer: {
+        text: "You spent ₱145.00 on milk tea.",
+        records: [{ entity: "expenses", id: expenses[0]?.id }],
+        draft: null,
+        suggestions: [],
+      },
+    });
+    expect(seen).toHaveLength(2);
+    expect(JSON.stringify(seen)).not.toContain("a secret");
+  }, 30_000);
+
+  it("says why there is no answer", async () => {
+    const codeOf = async (phone: ReturnType<typeof openPhone>) => {
+      const result = await phone.ask(question, signal);
+      return result.ok ? "ok" : result.error.code;
+    };
+    const project = await createFakeProject();
+    const phone = openPhone(project);
+    expect(await codeOf(phone)).toBe("not-signed-in");
+    dataOf(await phone.account.createAccount({ email: "ana@example.com", password: "long-enough" }));
+    expect(await codeOf(phone)).toBe("not-found"); // no provider
+    phone.network.connected = false;
+    expect(await codeOf(phone)).toBe("offline");
+  }, 30_000);
 });

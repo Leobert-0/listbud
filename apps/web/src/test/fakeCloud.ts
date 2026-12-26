@@ -65,5 +65,8 @@ export function createFakeCloud(
     },
     tryAgain: vi.fn(async () => {}),
   } satisfies Cloud["progress"];
-  return { account, connection, members, sync, fetchPhoto, progress: watched };
+  const ask = vi.fn<Cloud["ask"]>(async () =>
+    err({ code: "not-found", messageKey: "errors:ask.failed", context: "test" }),
+  );
+  return { account, connection, members, sync, fetchPhoto, progress: watched, ask };
 }

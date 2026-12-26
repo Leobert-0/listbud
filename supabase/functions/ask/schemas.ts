@@ -56,13 +56,14 @@ export const askAnswerSchema = z.object({
 
 /** After this many rounds of lookups the model has to answer. One question is at most one call more. */
 export const MAX_ROUNDS = 4;
-const MAX_CALLS = 4;
+export const MAX_CALLS = 4;
+export const MAX_EARLIER = 10;
 
 export const askRequestSchema = z.object({
   language: z.enum(["en", "fil"]),
   question: z.string().trim().min(1).max(500),
   /** What was said before, the oldest first. */
-  earlier: z.array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().max(1000) })).max(6),
+  earlier: z.array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().max(1000) })).max(MAX_EARLIER),
   /** The model needs their IDs for a lookup and for a draft. */
   categories: z
     .array(z.object({ id: z.string().max(40), kind: z.enum(["bill", "expense"]), name: z.string().max(80) }))
