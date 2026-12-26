@@ -6,10 +6,10 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 
 ## Current Status
 
-**Phase:** 3 (Local data and bill engine), in progress
-**Last completed:** Item 35 Export (M-25) (2026-12-25). Phase 5 is finished
+**Phase:** 6 (Reminders), in progress
+**Last completed:** Item 36 Reminder planner (2026-12-26)
 **In progress:** None
-**Next:** Item 36 Reminder planner
+**Next:** Item 37 Android notifications
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -113,7 +113,7 @@ Fill this in as items install packages. The planning references are in `library-
 
 ### Phase 6: Reminders
 
-- [ ] 36 Reminder planner
+- [x] 36 Reminder planner (2026-12-26, feat/36-reminder-planner)
 - [ ] 37 Android notifications
 - [ ] 38 Reminders screen (M-20)
 
@@ -333,6 +333,8 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | A restored household and its records keep their IDs, and count as never sent to a server | Photos that are still on the phone find their receipts again. Receipts without a photo on this phone are left out | packages/data/src/backups/restoredBackup.ts, apps/web/src/lib/useRestore.ts |
 | 2026-12-25 | On Export the kind of file comes before the dates | `ui-rules.md` has the dates first, but a backup has no dates, so they would disappear above the finger | apps/web/src/screens/export/ExportScreen.tsx |
 | 2026-12-25 | Choosing a file goes through `documents` of `@listbud/device`, with one adapter for all devices | A file input works in a browser and in the Android WebView, so no new plugin is needed | packages/device/src/documents/adapters.ts |
+| 2026-12-26 | A reminder comes at nine in the morning in Manila, also on a phone that is set to another time zone | The due date is a day in the Philippines. `momentInManila()` in `domain` is the only place that turns a day and a time into a moment | packages/domain/src/dates.ts, packages/ledger/src/planReminders.ts |
+| 2026-12-26 | `planReminders()` takes the result of `billSummaries()` | Bill lists already leave out paid, ended and deleted bills there, so a reminder cannot follow another rule than the list | packages/ledger/src/planReminders.ts |
 
 ---
 
@@ -494,3 +496,5 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: Item 35 "Done when": a CSV with ñ, ₱, a quote, two lines in a cell and a formula was opened in Excel for Windows. The letters, dates and amounts were right, and the formula stayed text. A backup was restored on the emulator through the Android file list, after its database was deleted: the total was the same, and the photo that was still on the phone was back with its receipt. The same is tested for the whole sample household. **Not checked:** Google Sheets, because that needs a Google account.
 - 2026-12-25: Excel reads a long reference number as a number, so it shows `1.23E+10` and drops zeros at the start. The CSV and the backup have the full number.
 - 2026-12-25: For item 47: the server may already know the household and the record IDs of a restored backup, when that household was signed in before. `create_household` has to handle this.
+- 2026-12-26: From item 36 on, the branches start from `dev` with item 35 in it (pull request 7), and each one starts from the one before it. Merge them in the order of their numbers.
+- 2026-12-26: Item 36 has no screen. Only the 50 soonest reminders are planned; item 37 plans again whenever the app is opened.
