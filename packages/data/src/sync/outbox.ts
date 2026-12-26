@@ -1,4 +1,4 @@
-import type { AppError, OutboxEntry } from "@listbud/domain";
+import { type AppError, newId, type OutboxEntry } from "@listbud/domain";
 import { liveQuery } from "dexie";
 import type { ListBudDb } from "../db";
 import { type AnyRecord, rowsOf, type SyncedEntity } from "./recordTables";
@@ -32,6 +32,10 @@ export type Outbox = {
   startSending(changes: readonly Change[]): Promise<Change[]>;
   /** The server has it, with this number. */
   applied(change: Change, rev: number): Promise<void>;
+  /** The server has a version that is as good. An edit that was made meanwhile is compared with it again. */
+  tookTheirs(change: Change, theirs: AnyRecord): Promise<void>;
+  /** Both sides changed it. Theirs counts from now on, and mine is kept for the person to look at. */
+  conflict(change: Change, theirs: AnyRecord): Promise<void>;
   /** The server refused it. It is tried again later, up to ten times. */
   refused(change: Change, reason: AppError["messageKey"], now: Date): Promise<void>;
   /** When the next refused entry may be tried again. */
@@ -45,6 +49,7 @@ export type Outbox = {
 const isStuck = ({ failures }: OutboxEntry) => failures >= MOST_FAILURES;
 
 export function createOutbox(db: ListBudDb): Outbox {
+  const entriesOf = (entity: SyncedEntity, entityId: string) => db.outbox.where({ entity, entityId });
   return {
     ready: (now) =>
       db.transaction("r", db.tables, async () => {
@@ -87,6 +92,26 @@ export function createOutbox(db: ListBudDb): Outbox {
         // Only the number: the person may have changed the record while it was on its way.
         if (record) await rows.put({ ...record, rev });
         await db.outbox.delete(entry.id);
+      }),
+
+    tookTheirs: ({ entry, entity }, theirs) =>
+      db.transaction("rw", db.tables, async () => {
+        await db.outbox.delete(entry.id);
+        const later = entriesOf(entity, entry.entityId);
+        if ((await later.count()) > 0) await later.modify({ op: "insert" });
+        else await rowsOf(db, entity).put(theirs);
+      }),
+
+    conflict: ({ entry, entity }, theirs) =>
+      db.transaction("rw", db.tables, async () => {
+        const rows = rowsOf(db, entity);
+        const mine = await rows.get(entry.entityId);
+        if (mine) {
+          const createdAt = new Date().toISOString();
+          await db.conflicts.add({ id: newId(), entity, entityId: entry.entityId, mine, theirs, createdAt });
+        }
+        await rows.put(theirs);
+        await entriesOf(entity, entry.entityId).delete();
       }),
 
     refused: async ({ entry }, reason, now) => {

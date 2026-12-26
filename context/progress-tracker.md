@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 8 (Supabase Foundation)
-**Last completed:** Item 48 Outbox runner (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
+**Last completed:** Item 49 Push (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
 **In progress:** Item 43 Supabase project and CLI: the part in the repository is done (feat/43-supabase-setup). Item 44 still needs the generated types
-**Next:** Item 49 Push
+**Next:** Item 50 Pull
 **Blocked:** The online project of item 43 needs the owner of a Supabase account. The steps are in `supabase/README.md`
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -136,7 +136,7 @@ Fill this in as items install packages. The planning references are in `library-
 ### Phase 9: Sync and Sharing
 
 - [x] 48 Outbox runner (2026-12-26, feat/48-outbox-runner)
-- [ ] 49 Push
+- [x] 49 Push (2026-12-26, feat/49-push)
 - [ ] 50 Pull
 - [ ] 51 Receipt upload and download
 - [ ] 52 Conflicts and sync screen (M-24)
