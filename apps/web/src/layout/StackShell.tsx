@@ -62,7 +62,7 @@ export function StackShell({ title, action, footer, children }: Props) {
             isScreen && "pt-[var(--safe-top)]",
           )}
         >
-          <div className={cn("flex min-h-14 max-w-phone items-center gap-2 px-2", isPage ? "max-w-160" : "mx-auto")}>
+          <div className={cn("flex min-h-14 items-center gap-2 px-2", isPage ? "max-w-172" : "mx-auto max-w-phone")}>
             {slot !== "screen" && slot !== "form" ? null : (
               <Button variant="icon" aria-label={t("action.back")} onClick={() => goBack()}>
                 <ArrowLeft aria-hidden />

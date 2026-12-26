@@ -101,7 +101,7 @@ The newest versions on npm on 25 December 2026. Pin exact versions when an item 
     "format": "biome check --write .",
     "check:deps": "bun infra/scripts/check-deps.ts",
     "check:design": "npx impeccable detect http://localhost:5173",
-    "screenshots": "bun run --cwd apps/web playwright test tests/screenshots"
+    "screenshots": "bun run --cwd apps/web screenshots"
   },
   "devDependencies": {
     "turbo": "2.11.17",

@@ -24,6 +24,7 @@ coverage/
 # Playwright
 test-results/
 playwright-report/
+apps/web/screenshots/
 
 # Tools installed per machine. Reinstall Impeccable with: npx impeccable install
 .claude/

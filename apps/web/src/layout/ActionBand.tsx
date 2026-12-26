@@ -25,7 +25,7 @@ export function ActionBand({ children, secondary }: Props) {
         keyboardOpen ? "py-2" : "pt-4 pb-[calc(var(--safe-bottom)+16px)]",
       )}
     >
-      <div className={cn("grid max-w-phone justify-items-center gap-2", !isPage && "mx-auto")}>
+      <div className={cn("grid justify-items-center gap-2", isPage ? "max-w-168" : "mx-auto max-w-phone")}>
         {children}
         {secondary}
       </div>
