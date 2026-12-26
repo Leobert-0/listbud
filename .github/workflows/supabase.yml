@@ -1,0 +1,35 @@
+name: Verify Supabase migrations
+
+on:
+  pull_request:
+    branches: [dev]
+    paths:
+      - supabase/config.jsonc
+      - supabase/migrations/**
+      - packages/sync/src/database.types.ts
+      - .github/workflows/supabase.yml
+
+permissions:
+  contents: read
+
+jobs:
+  migrations:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Rebuild a disposable local database
+        run: |
+          bunx supabase@3.8.0 start -x studio,logflare,vector,realtime,edge-runtime,imgproxy,supavisor > /dev/null
+          bunx supabase@3.8.0 db reset
+      - name: Check generated types against the public schema
+        run: |
+          file=packages/sync/src/database.types.ts
+          bunx supabase@3.8.0 gen types typescript --schema public > "$file"
+          bunx @biomejs/biome@2.6.12 format --write "$file"
+          git diff --exit-code -- "$file"

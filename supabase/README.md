@@ -26,9 +26,15 @@ The database, its access rules and the one server function of ListBud. The app w
    bunx supabase db push --remote
    ```
 
-7. For Ask, once an AI provider is chosen: write the call in `functions/ask/provider.ts`, set `LLM_PROVIDER`, `LLM_API_KEY` and `LLM_MODEL` with `bunx supabase secrets set`, and put the function online with `bunx supabase functions deploy ask`. Without this, Ask answers what the device can answer.
+7. Keep the Ask Edge Function undeployed for version 1. No model credentials are needed. Only email sign-in is in scope.
 
 Never run `db reset --remote`: it erases the online database.
+
+## Check the database schema
+
+The migration workflow uses an isolated Supabase stack on a standard GitHub runner. It needs no hosted credentials. It rebuilds the database and compares generated public types with `packages/sync/src/database.types.ts`. The access tests run separately with `bun run test`.
+
+To regenerate locally after a migration, start the local stack and run `bunx supabase db reset` on a disposable database. Generate types with `bunx supabase gen types typescript --schema public > packages/sync/src/database.types.ts` in a UTF-8 shell, then run `bun run biome format --write packages/sync/src/database.types.ts`. Never edit the generated types by hand.
 
 ## Without Docker and without a project
 

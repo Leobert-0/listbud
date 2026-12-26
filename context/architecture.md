@@ -1196,6 +1196,7 @@ The SQL is in `supabase/migrations` and is not repeated here. `0003_expenses.sql
 | `0007_household_functions.sql` | Making, joining, inviting, roles, removing |
 | `0008_ask_usage.sql` | The daily count of questions |
 | `0009_receipt_storage.sql` | The bucket for photos and its rules |
+| `0010_receipt_thumbnails.sql` | Derive receipt paths and allow thumbnail uploads |
 
 - `packages/sync/src/tables.ts` says which table and columns belong to each record. `toRow()` makes the row. A test compares them with the real columns, so a field cannot be forgotten on one side.
 - An object in the app is a few columns on the server: `recurrence`, `usage` and `linkedTo`.
