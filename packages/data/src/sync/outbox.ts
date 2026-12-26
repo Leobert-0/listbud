@@ -101,7 +101,7 @@ export function createOutbox(db: ListBudDb): Outbox {
         await db.outbox.delete(entry.id);
         const later = entriesOf(entity, entry.entityId);
         if ((await later.count()) > 0) await later.modify({ op: "insert" });
-        else if (await rowsOf(db, entity).get(entry.entityId)) await rowsOf(db, entity).put(theirs);
+        else if (await rowsOf(db, entity).get(entry.entityId)) await rowsOf(db, entity).replace(theirs);
       }),
 
     conflict: ({ entry, entity }, theirs) =>
@@ -112,7 +112,7 @@ export function createOutbox(db: ListBudDb): Outbox {
         if (!mine) return;
         const createdAt = new Date().toISOString();
         await db.conflicts.add({ id: newId(), entity, entityId: entry.entityId, mine, theirs, createdAt });
-        await rows.put(theirs);
+        await rows.replace(theirs);
         await entriesOf(entity, entry.entityId).delete();
       }),
 

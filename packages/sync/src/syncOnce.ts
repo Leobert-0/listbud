@@ -1,7 +1,8 @@
-import type { DeviceHousehold, Inbox, Outbox } from "@listbud/data";
+import type { DeviceHousehold, Inbox, Outbox, PhotoQueue } from "@listbud/data";
 import type { AppError, Result } from "@listbud/domain";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { HouseholdClient } from "./households";
+import { type PhotoStore, sendPhotos } from "./photos";
 import { pullChanges } from "./pull";
 import { pushChanges } from "./push";
 import type { RunResult } from "./runner";
@@ -12,6 +13,10 @@ type Parts = {
   device: DeviceHousehold;
   outbox: Outbox;
   inbox: Inbox;
+  queue: PhotoQueue;
+  photos: PhotoStore;
+  /** False on mobile data, when the person wants to send photos on Wi-Fi only. */
+  mayUpload: () => Promise<boolean>;
   userId: () => Promise<string | null>;
   /** The screens have to read again. Once for each run, and only when something is different. */
   onChanged: () => void;
@@ -22,7 +27,10 @@ function orStop<T>(result: Result<T, AppError>): T {
   return result.data;
 }
 
-/** One run: who is in the household, then what waits here, then what is new there. Null when there is nothing to sync. */
+/**
+ * One run: who is in the household, what waits here, what is new there, and then the photos, which take longest.
+ * Null when there is nothing to sync.
+ */
 export async function syncOnce(parts: Parts): Promise<RunResult | null> {
   const { supabase, households, device, outbox, inbox, onChanged } = parts;
   const user = await parts.userId();
@@ -40,7 +48,12 @@ export async function syncOnce(parts: Parts): Promise<RunResult | null> {
     // Sending first: the person's own changes must arrive before newer versions are taken over.
     const { pushed, failed } = await pushChanges({ supabase, outbox, now: () => new Date(), onReplaced: note });
     const pulled = await pullChanges({ supabase, inbox, householdId: here.household.id, onChanged: note });
-    return { pushed, pulled, failed, retryAt: await outbox.nextRetry() };
+    // The screens do not wait for the photos.
+    if (changed) onChanged();
+    changed = false;
+    const sent = await sendPhotos({ ...parts, householdId: here.household.id });
+    const retryAt = sent.hasMore ? new Date() : await outbox.nextRetry();
+    return { pushed: pushed + sent.sent, pulled, failed: failed + sent.failed, retryAt };
   } finally {
     // Also when the connection was lost half way.
     if (changed) onChanged();

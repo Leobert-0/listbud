@@ -16,6 +16,8 @@ export const settings = {
     why: "With an account, your records are also on the server and your family can share them.",
     signedInAs: "Signed in as {{email}}",
     putOnline: "Put this household online",
+    wifiOnly: "Send photos on Wi-Fi only",
+    wifiOnlyHelp: "Records are small, and are always sent.",
     signOut: "Sign out",
     signOutAsk: "Sign out?",
     signOutHelp: "Your records stay on this device. Changes are sent again after you sign in.",

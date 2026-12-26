@@ -24,8 +24,8 @@ export function ReceiptPhoto({ onOpen, ...props }: Props) {
 }
 
 function Photo({ receipt, alt }: Omit<Props, "onOpen">) {
-  const { t } = useTranslation("errors");
-  const url = useReceiptUrl(receipt.id);
+  const { t } = useTranslation(["errors"]);
+  const { url, problem } = useReceiptUrl(receipt, "full");
   if (receipt.mimeType === "application/pdf") {
     return (
       <span className="flex items-center gap-3 rounded-lg border border-hairline bg-surface p-4 text-body">
@@ -38,7 +38,7 @@ function Photo({ receipt, alt }: Omit<Props, "onOpen">) {
     return (
       <span className="flex items-center gap-3 rounded-lg bg-surface p-4 text-body text-mute">
         <ImageOff aria-hidden className="size-6 shrink-0" />
-        {t("files.missing")}
+        {t(problem ?? "errors:files.missing")}
       </span>
     );
   }

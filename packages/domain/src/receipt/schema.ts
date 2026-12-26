@@ -20,8 +20,8 @@ export const receiptInputSchema = z.object({
   capturedAt: momentSchema,
 });
 export const receiptSchema = receiptInputSchema.extend({
+  /** Only on this device: "local" while it still has to send the photo. */
   uploadStatus: z.enum(["local", "uploaded"]),
-  remotePath: z.string().nullable().default(null),
   ...syncedFields,
 });
 

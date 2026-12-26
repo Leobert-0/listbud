@@ -173,6 +173,7 @@ describe("the household on this device", () => {
     await old.connection.putOnline();
 
     const phone = openPhone(project);
+    phone.files.set(`${receiptId} full`, new Blob(["photo"]));
     dataOf(await phone.records.backups.restore(backup));
     await phone.account.createAccount({ ...ana, email: `marco${people}@example.com` });
     expect(await kindOf(phone)).toBe("only-here");
@@ -186,7 +187,7 @@ describe("the household on this device", () => {
     expect(newBill?.id).not.toBe(backup.records.bills[0]?.id);
     expect(newExpense?.paidBy).toBe(userId);
     expect(newReceipt?.linkedTo?.id).toBe(newExpense?.id);
-    expect(phone.copyPhoto).toHaveBeenCalledWith(receiptId, newReceipt?.id);
+    expect(phone.files.has(`${newReceipt?.id} full`)).toBe(true);
     const periods = dataOf(await phone.records.billPeriods.listByDueDate({ from: "2026-12-01", to: "2027-12-31" }));
     expect(periods.length).toBe(backup.records.billPeriods.length);
     for (const period of periods) expect(period.id).toBe(`${newBill?.id}_${period.dueOn}`);

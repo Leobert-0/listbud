@@ -24,7 +24,6 @@ export function ReceiptViewerScreen({ receiptId }: { receiptId: string }) {
   const navigate = useNavigate();
   const { query, items } = useReceiptItems();
   const member = useCurrentMember();
-  const url = useReceiptUrl(receiptId);
   const share = useShareReceipt();
   const { link } = useReceiptActions();
   // Only the view turns. The photo stays as it was saved.
@@ -32,6 +31,7 @@ export function ReceiptViewerScreen({ receiptId }: { receiptId: string }) {
   const [zoom, setZoom] = useState(1);
   const [linkOpen, setLinkOpen] = useState(false);
   const item = items.find(({ receipt }) => receipt.id === receiptId);
+  const photo = useReceiptUrl(item?.receipt, "full");
 
   if (query.isError || (query.data && !item)) {
     return (
@@ -59,9 +59,9 @@ export function ReceiptViewerScreen({ receiptId }: { receiptId: string }) {
       <PhotoShell
         title={t("viewer.title")}
         action={canEdit ? <ReceiptMenu receipt={receipt} /> : null}
-        photo={<ReceiptImage receipt={receipt} url={url} rotateDeg={rotateDeg} zoom={zoom} onZoomChange={setZoom} />}
+        photo={<ReceiptImage receipt={receipt} {...photo} rotateDeg={rotateDeg} zoom={zoom} onZoomChange={setZoom} />}
         controls={
-          url === null ? null : (
+          photo.url === null ? null : (
             <>
               {isPdf ? null : (
                 <>

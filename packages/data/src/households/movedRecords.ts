@@ -44,7 +44,6 @@ export function movedRecords(
     ...move(receipt),
     linkedTo: receipt.linkedTo && { ...receipt.linkedTo, id: idOf(receipt.linkedTo.id) },
     uploadStatus: "local" as const,
-    remotePath: null,
   }));
 
   return {

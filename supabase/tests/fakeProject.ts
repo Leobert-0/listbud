@@ -177,6 +177,42 @@ export async function createFakeProject({ confirmEmail = false } = {}): Promise<
     }
   }
 
+  const photos = new Map<string, Blob>();
+  /** Storage says the real number in the text, and answers with 400. */
+  const storageError = (statusCode: string, message: string): Reply => ({
+    status: 400,
+    body: { statusCode, error: message, message },
+  });
+  async function storage(path: string, request: Request): Promise<Reply> {
+    const [, bucket, file] = /^object\/([^/]+)\/(.+)$/.exec(path) ?? [];
+    if (!bucket || !file) return refuse(404, "not_found");
+    if (request.method === "GET") {
+      const { rows } = await actAs(db, userOf(request), (tx) =>
+        tx.query("select 1 from storage.objects where bucket_id = $1 and name = $2", [bucket, file]),
+      );
+      const photo = photos.get(`${bucket}/${file}`);
+      return rows.length > 0 && photo ? { status: 200, body: photo } : storageError("404", "Object not found");
+    }
+    // The client gives the file no name in the form, and Bun leaves such a field out.
+    const form = Buffer.from(await request.arrayBuffer())
+      .toString("latin1")
+      .replace('name=""', 'name="file"');
+    const headers = { "content-type": request.headers.get("content-type") ?? "" };
+    const fields = await new Response(Buffer.from(form, "latin1"), { headers }).formData();
+    const sent = [...fields.values()].find((value) => value instanceof Blob);
+    if (!sent) return storageError("400", "No file");
+    try {
+      await actAs(db, userOf(request), (tx) =>
+        tx.query("insert into storage.objects (bucket_id, name) values ($1, $2)", [bucket, file]),
+      );
+    } catch (error) {
+      const isThere = (error as { code?: string }).code === "23505";
+      return isThere ? storageError("409", "Duplicate") : storageError("403", "Unauthorized");
+    }
+    photos.set(`${bucket}/${file}`, new Blob([await sent.arrayBuffer()], { type: sent.type }));
+    return { status: 200, body: { Key: `${bucket}/${file}` } };
+  }
+
   async function answer(request: Request): Promise<Response> {
     const url = new URL(request.url);
     const [, part, , ...rest_] = url.pathname.split("/");
@@ -186,7 +222,10 @@ export async function createFakeProject({ confirmEmail = false } = {}): Promise<
         ? await auth(path, url, request)
         : part === "rest"
           ? await rest(path, url, request)
-          : refuse(404, "not_found");
+          : part === "storage"
+            ? await storage(path, request)
+            : refuse(404, "not_found");
+    if (body instanceof Blob) return new Response(body, { status, headers: { "content-type": body.type } });
     return new Response(status === 204 ? null : JSON.stringify(body), {
       status,
       // With this header, the client reads the code of an error from `code`.

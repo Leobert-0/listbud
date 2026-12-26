@@ -1,4 +1,4 @@
-import { ok } from "@listbud/domain";
+import { err, ok } from "@listbud/domain";
 import type { Account, Cloud, ConnectionState } from "@listbud/sync";
 import { vi } from "vitest";
 
@@ -41,5 +41,8 @@ export function createFakeCloud(state: ConnectionState = { kind: "empty" }) {
     state: () => ({ running: false, finishedAt: null, error: null }),
     subscribe: () => () => {},
   } satisfies Cloud["sync"];
-  return { account, connection, sync };
+  const fetchPhoto = vi.fn<Cloud["fetchPhoto"]>(async () =>
+    err({ code: "not-found", messageKey: "errors:files.notSent", context: "test" }),
+  );
+  return { account, connection, sync, fetchPhoto };
 }

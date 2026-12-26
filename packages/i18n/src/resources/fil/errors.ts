@@ -73,6 +73,8 @@ export const errors = {
     storageFull: "Puno na ang phone mo. Magbawas muna ng laman, saka subukan ulit.",
     failed: "Hindi na-save ang litrato. Subukan ulit.",
     missing: "Wala sa device na ito ang litratong ito",
+    needsConnection: "Lalabas ang litratong ito kapag may koneksyon ka",
+    notSent: "Nasa teleponong kumuha pa ang litratong ito",
     pdfTooLarge: "Mas malaki sa 5 MB ang PDF na ito. Pumili ng mas maliit, o kunan ito ng litrato.",
     notAPhoto: "Hindi mabuksan ang file na ito bilang litrato. Pumili ng iba.",
   },

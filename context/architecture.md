@@ -548,7 +548,7 @@ Android can close the app while the camera is open. When that happens the photo 
 | Android thumbnail | `Directory.Data` / `receipts/{receiptId}.thumb.jpg` | Shortest side 320 px |
 | Android PDF | `Directory.Data` / `receipts/{receiptId}.pdf` | The WebView goes by the ending |
 | Browser | Dexie `files` table, key `{receiptId}` and `{receiptId}.thumb` | Blob |
-| Supabase Storage | Bucket `receipts`, `{householdId}/{year}/{receiptId}.jpg` | The first folder decides access |
+| Supabase Storage | Bucket `receipts`, `{householdId}/{year}/{receiptId}.jpg`, `.thumb.jpg` or `.pdf` | The first folder decides access. The year is the one of `capturedAt`, in UTC |
 
 A receipt file is never changed after it is saved. Rotating or retaking makes a new receipt ID. This keeps uploads simple: if the path already exists in Storage, the upload is done.
 
@@ -948,7 +948,7 @@ export async function noteChange(
 2. On Save, `prepareImage()` produces the photo and the thumbnail.
 3. `saveReceipt()` in the app first calls `receipts.announce()`, then `fileStore.put()` for both files, and only then `receipts.create()`, which writes the row with `uploadStatus: "local"` and forgets the announcement. After a crash in between, the clean-up at app start deletes the files that were announced and have no row. **It never deletes a file only because the database does not know it.** Android can clear the database and keep the files, and then every photo would look left over.
 4. The receipt is linked to the chosen record.
-5. Later, sync uploads the image and sets `remotePath`.
+5. Later, sync sends both files and sets `uploadStatus: "uploaded"` on this device. The server does not hear about it: another phone looks for the file at its path.
 
 ### Ask a question (M-21)
 
@@ -981,7 +981,7 @@ export async function noteChange(
 ### A sync run
 
 1. `SyncProvider` starts a run at app start, when the network returns, 5 seconds after a change, and every 5 minutes while the app is open.
-2. Push, then upload images, then pull. The order matters: the person's own changes are sent before new versions arrive.
+2. Push, then pull, then send photos. The order matters: the person's own changes are sent before new versions arrive, and the screens do not wait for the photos.
 3. Query keys for changed entities are invalidated once at the end.
 
 ---
@@ -1002,7 +1002,7 @@ Every synced entity also has `householdId`, `rev`, `updatedAt` and `deletedAt`.
 | `BillPeriod` | id (`{billId}_{dueOn}`), billId, dueOn, amountCentavos (null until known), usage? { quantity, unit } |
 | `Payment` | id, billPeriodId, amountCentavos, paidOn, method (`cash`, `gcash`, `maya`, `bank`, `card`, `other`), paidBy?, reference?, note |
 | `Expense` | id, categoryId, amountCentavos, spentOn, merchant, method, paidBy?, note |
-| `Receipt` | id, kind (`bill`, `payment`, `purchase`), linkedTo? { entity (`billPeriod`, `payment`, `expense`), id }, mimeType, width?, height?, sizeBytes, capturedAt, remotePath? |
+| `Receipt` | id, kind (`bill`, `payment`, `purchase`), linkedTo? { entity (`billPeriod`, `payment`, `expense`), id }, mimeType, width?, height?, sizeBytes, capturedAt, uploadStatus (only on this device) |
 | `CustomCategory` | id, name, kind, icon, hidden |
 | `CategoryPreference` | builtInId, hidden, renamedTo? |
 | `Budget` | id, categoryId (null for overall), fromMonth (`2026-12`), amountCentavos |
@@ -1133,7 +1133,7 @@ Adding an index or a table means a new `db.version(n)`. A version that has shipp
 - **Triggers.** Sign-in, the app coming to the front, the connection coming back, 5 seconds after a change, and every 5 minutes. The screens read again once for each run, and only when something is different.
 - **Local edits are protected.** Pull skips a record that has a waiting outbox entry. The push that follows finds the conflict, if there is one.
 - **Conflicts.** The server's version becomes the current one. The local version is stored in `conflicts` and listed on M-24.
-- **Images.** Uploaded after records, one at a time, only on Wi-Fi if that setting is on. "Already exists" counts as success. Other devices fetch thumbnails when they are shown and full images when opened.
+- **Images.** Sent after the records were sent and read, one at a time, the small one first, only on Wi-Fi if that setting is on. "Already exists" counts as success, because a photo never changes. After 10 photos the run ends and the next one begins, so that a new record does not wait behind them. Other devices fetch thumbnails when they are shown and full images when opened, and keep them.
 - **Failures.** Wait 5 seconds, then double up to 15 minutes. Without a connection the whole run waits like this, and nothing counts against an entry. An entry that the server refuses waits on its own and the others continue. After 10 refusals it is shown on M-24 with its reason. `createOutbox()` in `@listbud/data` and `createSyncRunner()` in `@listbud/sync` do this.
 
 `pushChanges()` in `packages/sync/src/push.ts` does the sending. `supabase/tests/push.test.ts` has a test for every case above, against the real SQL.

@@ -1,24 +1,33 @@
-import { type CopyPhoto, createDeviceHousehold, createInbox, createOutbox, type ListBudDb } from "@listbud/data";
-import type { Result } from "@listbud/domain";
+import { createDeviceHousehold, createInbox, createOutbox, createPhotoQueue, type ListBudDb } from "@listbud/data";
+import type { Receipt, Result } from "@listbud/domain";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { type AccountClient, createAccountClient } from "./account";
 import { type Connection, createConnection } from "./connection";
 import { createHouseholdClient } from "./households";
+import { fetchPhoto, type PhotoSize, type PhotoStore } from "./photos";
 import { createSyncRunner, type SyncRunner } from "./runner";
 import { syncOnce } from "./syncOnce";
 
 /** Everything the app does with the server. */
-export type Cloud = { account: AccountClient; connection: Connection; sync: SyncRunner };
+export type Cloud = {
+  account: AccountClient;
+  connection: Connection;
+  sync: SyncRunner;
+  /** A photo that another phone took. */
+  fetchPhoto(receipt: Receipt, size: PhotoSize): Promise<Result<Blob>>;
+};
 
 export function createCloud({
   supabase,
   db,
-  copyPhoto,
+  photos,
+  mayUpload = async () => true,
   onChanged = () => {},
 }: {
   supabase: SupabaseClient;
   db: ListBudDb;
-  copyPhoto: CopyPhoto;
+  photos: PhotoStore;
+  mayUpload?: () => Promise<boolean>;
   /** Records on this device were replaced by newer ones. */
   onChanged?: () => void;
 }): Cloud {
@@ -26,9 +35,17 @@ export function createCloud({
   const device = createDeviceHousehold(db);
   const outbox = createOutbox(db);
   const inbox = createInbox(db);
+  const queue = createPhotoQueue(db);
+  /** For a receipt that gets another ID. A photo that is not on this device is left out. */
+  const copyPhoto = async (from: string, to: string) => {
+    for (const size of ["full", "small"] as const) {
+      const photo = await photos.read(from, size);
+      if (photo) await photos.write(to, size, photo);
+    }
+  };
   const userId = async () => (await supabase.auth.getSession()).data.session?.user.id ?? null;
   const sync = createSyncRunner({
-    run: () => syncOnce({ supabase, households, device, outbox, inbox, userId, onChanged }),
+    run: () => syncOnce({ supabase, households, device, outbox, inbox, queue, photos, mayUpload, userId, onChanged }),
     onNewWork: (listener) => outbox.onNew(listener),
   });
 
@@ -51,5 +68,6 @@ export function createCloud({
       leaveRecords: thenSync(connection.leaveRecords),
     },
     sync,
+    fetchPhoto: (receipt, size) => fetchPhoto(supabase, receipt, size),
   };
 }

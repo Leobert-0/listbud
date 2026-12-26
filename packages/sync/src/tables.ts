@@ -108,14 +108,14 @@ export function fromRow(entity: SyncedEntity, row: Record<string, unknown>): Any
     // Without a unit there is no usage, and without a record there is no link.
     if (Object.values(record[field] as object).every((value) => value === null)) record[field] = null;
   }
-  if (entity === "receipts") record.uploadStatus = record.remotePath === null ? "local" : "uploaded";
+  if (entity === "receipts") record.uploadStatus = "uploaded"; // nothing to send from here
   return schema.parse(record) as AnyRecord;
 }
 
 /** Whether a person would see any difference. */
 export function isSameContent(entity: SyncedEntity, a: object, b: object): boolean {
   const seen = (record: object) => {
-    const { deleted_at, remote_path: _, ...row } = toRow(entity, record);
+    const { deleted_at, ...row } = toRow(entity, record);
     return JSON.stringify([deleted_at !== null, row], (key, value) => inOneForm(key, value));
   };
   return seen(a) === seen(b);

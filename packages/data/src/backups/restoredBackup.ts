@@ -15,7 +15,7 @@ export function restoredBackup({
       billPeriods: asNew(records.billPeriods),
       payments: asNew(records.payments),
       expenses: asNew(records.expenses),
-      receipts: asNew(records.receipts).map((receipt) => ({ ...receipt, uploadStatus: "local", remotePath: null })),
+      receipts: asNew(records.receipts).map((receipt) => ({ ...receipt, uploadStatus: "local" })),
       customCategories: asNew(records.customCategories),
       categoryPreferences: asNew(records.categoryPreferences),
       budgets: asNew(records.budgets),

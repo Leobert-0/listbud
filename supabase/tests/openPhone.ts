@@ -40,17 +40,39 @@ export function openPhone(project: FakeProject) {
     },
   });
   const db = openDb(`phone-${phones}`);
-  const copyPhoto = vi.fn(async (_from: string, _to: string) => {});
+  /** The photos on this phone, by the ID of their receipt and their size. */
+  const files = new Map<string, Blob>();
+  const photos = {
+    read: async (id: string, size: string) => files.get(`${id} ${size}`) ?? null,
+    write: async (id: string, size: string, photo: Blob) => void files.set(`${id} ${size}`, photo),
+  };
+  const mayUpload = vi.fn(async () => true);
   const onChanged = vi.fn();
   const outbox = createOutbox(db);
   const inbox = createInbox(db);
+  const cloud = createCloud({ supabase, db, photos, mayUpload, onChanged });
   return {
-    ...createCloud({ supabase, db, copyPhoto, onChanged }),
+    ...cloud,
+    /** One run, as the app does it. Returns how it ended. */
+    async runSync() {
+      const { sync } = cloud;
+      await new Promise<void>((resolve) => {
+        const stop = sync.subscribe(() => {
+          if (sync.state().running) return;
+          stop();
+          sync.stop(); // also what it planned next
+          resolve();
+        });
+        sync.start();
+      });
+      return sync.state();
+    },
     onChanged,
     db,
     records: createLocalRepositories(db),
     supabase,
-    copyPhoto,
+    files,
+    mayUpload,
     network,
     outbox,
     async pull(options: { pageSize?: number } = {}) {

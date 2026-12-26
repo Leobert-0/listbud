@@ -16,6 +16,8 @@ export const settings = {
     why: "Kapag may account, nasa server din ang mga tala mo at magagamit ninyo itong magkakapamilya.",
     signedInAs: "Naka-sign in bilang {{email}}",
     putOnline: "Ilagay online ang sambahayang ito",
+    wifiOnly: "Sa Wi-Fi lang ipadala ang mga litrato",
+    wifiOnlyHelp: "Maliliit ang mga tala, at laging ipinapadala.",
     signOut: "Mag-sign out",
     signOutAsk: "Mag-sign out?",
     signOutHelp: "Mananatili sa device na ito ang mga tala mo. Ipapadala ulit ang mga pagbabago kapag nag-sign in ka.",

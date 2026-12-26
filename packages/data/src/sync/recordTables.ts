@@ -22,6 +22,11 @@ export function rowsOf(db: ListBudDb, entity: SyncedEntity) {
     table,
     get: (id: string) => table.get(keyOf(id)),
     put: (record: AnyRecord) => table.put(record),
+    /** Takes the version of the server. What only this device knows stays: whether it still has to send the photo. */
+    async replace(record: AnyRecord) {
+      const mine = entity === "receipts" ? await table.get(keyOf(serverIdOf(entity, record))) : undefined;
+      await table.put(mine ? { ...record, uploadStatus: mine.uploadStatus } : record);
+    },
   };
 }
 

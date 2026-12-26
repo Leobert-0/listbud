@@ -12,6 +12,8 @@ const idle: SyncRunner = {
   subscribe: () => () => {},
 };
 
+const notHere = err({ code: "not-found", messageKey: "errors:files.missing", context: "[web/cloud]" });
+
 /** For the sample household: any email, password and code work. Joining makes the person the sample member. */
 export function createSampleCloud(): Cloud {
   let hasHousehold = true;
@@ -22,6 +24,7 @@ export function createSampleCloud(): Cloud {
   const ready = async () => ok({ kind: "ready" } as const);
   return {
     sync: idle,
+    fetchPhoto: async () => notHere,
     account: {
       signIn: async ({ email }) => signIn(email),
       async createAccount({ email }) {
@@ -58,6 +61,7 @@ export function createMissingCloud(): Cloud {
     err({ code: "not-signed-in", messageKey: "errors:account.notReady", context: "[web/cloud]" });
   return {
     sync: idle,
+    fetchPhoto: async () => notHere,
     account: {
       signIn: refuse,
       createAccount: refuse,

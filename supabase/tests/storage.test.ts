@@ -62,6 +62,12 @@ describe.each(everybody)("the %s", (person) => {
   });
 });
 
+it("takes the small photo next to the large one", async () => {
+  await expect(upload("member", `${HOME}/2026/${ID}.thumb.jpg`)).resolves.toBeDefined();
+  await expect(upload("member", `${HOME}/2026/${ID}.thumb.pdf`)).rejects.toThrow(REFUSED);
+  await db.query("delete from storage.objects where name like '%/2026/%'");
+});
+
 it.each([
   ["another household", `${OTHER_HOME}/2026/${ID}.jpg`],
   ["no household", `${ID}.jpg`],

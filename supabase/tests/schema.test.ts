@@ -144,19 +144,6 @@ describe("a row", () => {
       },
     ],
     [
-      "a photo in the folder of another household",
-      "receipts",
-      {
-        id: "x",
-        household_id: homeId,
-        kind: "bill",
-        mime_type: "image/jpeg",
-        size_bytes: 5,
-        captured_at: "2026-12-25",
-        remote_path: "other-home/2026/x.jpg",
-      },
-    ],
-    [
       "a month that does not exist",
       "budgets",
       { id: "x", household_id: homeId, from_month: "2026-13", amount_centavos: 5 },
