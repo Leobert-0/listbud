@@ -20,7 +20,7 @@ const TOOLING = new Set(["tsconfig", "vitest-config"]);
 /** An arrow in architecture.md: the key may import from the values. */
 const GRAPH: Record<string, readonly string[]> = {
   web: ["ui", "domain", "ledger", "receipts", "data", "sync", "device", "agent", "i18n", "mocks"],
-  supabase: ["sync", "data", "domain", "mocks"],
+  supabase: ["sync", "agent", "data", "domain", "mocks"],
   sync: ["data", "domain"],
   data: ["ledger", "domain", "mocks"],
   agent: ["ledger", "domain"],
@@ -135,15 +135,23 @@ function checkManifest({ key, manifest }: Workspace): string[] {
   return problems;
 }
 
+/** An Edge Function runs in Deno, which reads the deno.json next to it. It cannot see the workspace. */
+function declaredFor(manifest: Manifest, file: string): { list: string; declared: ReadonlySet<string> } {
+  const denoFile = join(dirname(file), "deno.json");
+  if (existsSync(denoFile)) {
+    const { imports }: { imports: Record<string, string> } = JSON.parse(readFileSync(denoFile, "utf8"));
+    return { list: "deno.json", declared: new Set(Object.keys(imports)) };
+  }
+  const { dependencies, peerDependencies, devDependencies } = manifest;
+  const all = { ...dependencies, ...peerDependencies, ...devDependencies };
+  return { list: "package.json", declared: new Set(Object.keys(all)) };
+}
+
 function checkFile(root: string, workspace: Workspace, file: string): string[] {
   const { key, manifest, dir } = workspace;
   const path = relative(root, file).split(sep).join("/");
   const isTest = TEST_FILE.test(file) || path.includes("/tests/");
-  const declared = new Set([
-    ...Object.keys(manifest.dependencies ?? {}),
-    ...Object.keys(manifest.peerDependencies ?? {}),
-    ...Object.keys(manifest.devDependencies ?? {}),
-  ]);
+  const { list, declared } = declaredFor(manifest, file);
   const problems: string[] = [];
   const report = (message: string) => problems.push(`${path}: ${message}`);
 
@@ -176,7 +184,7 @@ function checkFile(root: string, workspace: Workspace, file: string): string[] {
 
     // Tests get Vitest from the shared preset. Everything else must be listed, because hoisting hides missing entries.
     const fromPreset = name === "vitest" && declared.has(`${SCOPE}vitest-config`);
-    if (!declared.has(name) && !fromPreset) report(`${name} is missing from package.json`);
+    if (!declared.has(name) && !fromPreset) report(`${name} is missing from ${list}`);
   }
   return problems;
 }

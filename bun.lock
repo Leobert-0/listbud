@@ -222,6 +222,7 @@
       "name": "@listbud/supabase",
       "devDependencies": {
         "@electric-sql/pglite": "0.6.4",
+        "@listbud/agent": "workspace:*",
         "@listbud/data": "workspace:*",
         "@listbud/domain": "workspace:*",
         "@listbud/mocks": "workspace:*",
@@ -229,6 +230,7 @@
         "@listbud/tsconfig": "workspace:*",
         "@listbud/vitest-config": "workspace:*",
         "fake-indexeddb": "6.2.9",
+        "zod": "4.6.7",
       },
     },
     "tooling/typescript": {

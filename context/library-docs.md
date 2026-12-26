@@ -622,27 +622,16 @@ The API returns at most 1,000 rows by default, so always page. `since` is the sa
 ### Edge Function
 
 ```ts
-// supabase/functions/ask/index.ts
-import { withSupabase } from "npm:@supabase/server@1";
-import { askRequestSchema } from "./schemas.ts";
-import { askModel } from "./provider.ts";
-
+// supabase/functions/ask/index.ts, shortened
 export default {
-  fetch: withSupabase({ auth: "user" }, async (request, ctx) => {
-    const parsed = askRequestSchema.safeParse(await request.json());
-    if (!parsed.success) return Response.json({ error: "invalid-request" }, { status: 400 });
-
-    const { data: allowed } = await ctx.supabase.rpc("use_ask_quota");
-    if (!allowed) return Response.json({ error: "daily-limit" }, { status: 429 });
-
-    const reply = await askModel(parsed.data, AbortSignal.timeout(20_000));
-    return Response.json(reply); // { kind: "lookups", calls } or { kind: "answer", answer }
-  }),
+  fetch: withSupabase({ auth: "user" }, (request, { supabase }) => handleAsk(request, { askModel, mayAsk, log })),
 };
 ```
 
-This outline follows the Supabase guide for functions that need a signed-in user. It has not been run; check it against the guide in item 54.
-
+- `@supabase/server` 1.10 answers `OPTIONS`, adds the CORS headers and refuses with 401 by itself.
+- Each function has its own `deno.json` with the exact versions. Imports inside a function need the ending `.ts`.
+- To check it: copy the folder somewhere outside the repository, so that Deno does not read our `package.json`, and run `deno check index.ts`.
+- To put it online: `bunx supabase functions deploy ask`, after `bunx supabase secrets set`. Both always act on the linked online project.
 - `ctx.supabase` obeys the caller's access rules. `ctx.supabaseAdmin` does not; this function never uses it.
 - Leave `verify_jwt` at its default of `true`.
 - Call it with `supabase.functions.invoke("ask", { body })`. The session is added for you.
