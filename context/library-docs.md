@@ -685,37 +685,7 @@ This outline follows the Supabase guide for functions that need a signed-in user
 - Call it with `supabase.functions.invoke("ask", { body })`. The session is added for you.
 - The function logs the status and the time it took, never the question or the answer.
 
-```sql
--- supabase/migrations/0006_ask_usage.sql
-create table public.ask_usage (
-  user_id uuid not null references auth.users (id) on delete cascade,
-  day date not null,
-  calls integer not null default 0,
-  primary key (user_id, day)
-);
-alter table public.ask_usage enable row level security; -- no policies: only the function below touches it
-
-create function public.use_ask_quota() returns boolean
-language plpgsql security definer set search_path = ''
-as $$
-declare
-  caller uuid := (select auth.uid());
-  daily_limit constant integer := 100;
-  allowed boolean;
-begin
-  if caller is null then
-    return false;
-  end if;
-  insert into public.ask_usage as usage (user_id, day, calls)
-    values (caller, (now() at time zone 'Asia/Manila')::date, 1)
-    on conflict (user_id, day) do update set calls = usage.calls + 1 where usage.calls < daily_limit
-    returning true into allowed;
-  return coalesce(allowed, false);
-end
-$$;
-revoke execute on function public.use_ask_quota() from public, anon;
-grant execute on function public.use_ask_quota() to authenticated;
-```
+The daily limit is `use_ask_quota()` in `supabase/migrations/0008_ask_usage.sql`.
 
 ---
 
@@ -1102,22 +1072,11 @@ The code is in `packages/receipts/src/prepareImage.ts`.
 
 ### Testing access rules without Docker
 
-```ts
-import { PGlite } from "@electric-sql/pglite";
+`supabase/tests/openTestDb.ts` builds the database from the migrations in PGlite, on top of the parts of a Supabase project that they need: the roles, `auth.users`, `auth.uid()` and the generous default rights. `actAs(db, userId, work)` does something as one person.
 
-const db = new PGlite();
-await db.exec(authStub);       // roles, auth.users and an auth.uid() that reads a setting
-await db.exec(migrationSql);
-
-async function as(userId: string, sql: string) {
-  await db.exec(`set request.uid = '${userId}'; set role authenticated;`);
-  try {
-    return (await db.query(sql)).rows;
-  } finally {
-    await db.exec("reset role");
-  }
-}
-```
+- PGlite has one connection, so two people at the same moment cannot be tested there.
+- `returning` on a changed row needs the policy for reading as well.
+- When you change a rule, break it once on purpose and see a test fail.
 
 Quick enough to run on every save. The same tests run against the local Supabase stack before a release, because the stub is not the real auth schema.
 

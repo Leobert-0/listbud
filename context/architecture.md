@@ -1167,7 +1167,7 @@ Supabase, built in Phases 8 to 10. Nothing in earlier phases depends on it.
 | Auth | Email and password accounts |
 | PostgreSQL | One table per synced entity |
 | Row Level Security | Every access rule |
-| Database functions | `create_household`, `create_invite`, `join_household`, `remove_member`, `use_ask_quota` |
+| Database functions | `create_household`, `create_invite`, `join_household`, `set_member_role`, `remove_member`, `use_ask_quota` |
 | Storage | Private bucket `receipts` |
 | Edge Function `ask` | Calls the AI model |
 
@@ -1191,6 +1191,8 @@ The SQL is in `supabase/migrations` and is not repeated here. `0003_expenses.sql
 | `0004_receipts.sql` | What is known about a photo |
 | `0005_categories_and_budgets.sql` | Custom categories, changes to built-in ones, budgets |
 | `0006_invites.sql` | Invite codes. Only database functions touch them |
+| `0007_household_functions.sql` | Making, joining, inviting, roles, removing |
+| `0008_ask_usage.sql` | The daily count of questions |
 
 - `packages/sync/src/tables.ts` says which table and columns belong to each record. `toRow()` makes the row. A test compares them with the real columns, so a field cannot be forgotten on one side.
 - An object in the app is a few columns on the server: `recurrence`, `usage` and `linkedTo`.
@@ -1198,31 +1200,31 @@ The SQL is in `supabase/migrations` and is not repeated here. `0003_expenses.sql
 - `category_preferences` has the ID `{householdId}_{builtInId}`, so two phones make the same row.
 - Supabase gives new tables every right by default. Each migration takes them back with `revoke all` and grants what is needed.
 
-```sql
--- supabase/migrations/0003_household_functions.sql
-create function public.create_household(p_id text, p_name text, p_display_name text) returns void
-language plpgsql security definer set search_path = ''
-as $$
-declare
-  caller uuid := (select auth.uid());
-begin
-  if caller is null then
-    raise exception 'Sign in first' using errcode = '42501';
-  end if;
-  insert into public.households (id, name, created_by) values (p_id, p_name, caller)
-    on conflict (id) do nothing;
-  -- Safe to retry for the creator. Anyone else who guesses the ID is refused.
-  if not exists (select 1 from public.households where id = p_id and created_by = caller) then
-    raise exception 'This household ID is taken' using errcode = '42501';
-  end if;
-  insert into public.household_members (household_id, user_id, display_name, role)
-    values (p_id, caller, p_display_name, 'owner')
-    on conflict do nothing;
-end
-$$;
-revoke execute on function public.create_household(text, text, text) from public, anon;
-grant execute on function public.create_household(text, text, text) to authenticated;
-```
+### Who may do what
+
+| | Owner | Member | Viewer | Anyone else |
+|---|---|---|---|---|
+| Read the household and its records | yes | yes | yes | no |
+| Add and change records | yes | yes | no | no |
+| Add and change budgets | yes | no | no | no |
+| Erase a row | no | no | no | no |
+| Invite, remove, change roles | yes | no | no | no |
+| Leave | yes, when another owner stays | yes | yes | |
+
+The tables of households, members, invite codes and `ask_usage` cannot be written by the app at all. These functions do it:
+
+| Function | Notes |
+|---|---|
+| `create_household(id, name, display_name)` | Safe to send twice. Refuses an ID that is taken, also for the person who made it and has left |
+| `create_invite(household_id)` | Returns a code of 10 letters and digits. It works once, for 7 days |
+| `join_household(code, display_name)` | Returns the household ID. Somebody who is in already keeps their role and does not use up the code |
+| `set_member_role(household_id, user_id, role)` | A household always keeps one owner |
+| `remove_member(household_id, user_id)` | Also for leaving. Open invite codes stop working |
+| `use_ask_quota()` | False after 100 questions in a day, Philippine time |
+
+A removed person cannot come back with a code they used or have seen. Errors: `42501` not allowed, `P0002` not valid or not found, `P0001` the household needs an owner.
+
+`supabase/tests/access.test.ts` tries reading, adding, changing and erasing on every table as an owner, a member, a viewer, a stranger, somebody without a household and somebody who is not signed in. It fails when a table has no Row Level Security, or when a new table is not in its list.
 
 ### Receipt storage
 
@@ -1246,67 +1248,10 @@ create policy "Owners and members add receipts" on storage.objects for insert to
 
 There is no update or delete policy for the bucket. Files do not change, and clean-up of deleted receipts is a later server job.
 
-### Invites
-
-```sql
--- supabase/migrations/0005_invites.sql
-create table public.household_invites (
-  code text primary key,
-  household_id text not null references public.households (id) on delete cascade,
-  created_by uuid not null references auth.users (id) on delete cascade,
-  expires_at timestamptz not null default now() + interval '7 days',
-  used_by uuid references auth.users (id) on delete set null
-);
-alter table public.household_invites enable row level security; -- no policies: only the functions below read it
-
-create function public.create_invite(p_household_id text) returns text
-language plpgsql security definer set search_path = ''
-as $$
-declare
-  new_code text;
-begin
-  if private.household_role(p_household_id) is distinct from 'owner' then
-    raise exception 'Only the owner can invite people' using errcode = '42501';
-  end if;
-  new_code := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 10));
-  insert into public.household_invites (code, household_id, created_by)
-    values (new_code, p_household_id, (select auth.uid()));
-  return new_code;
-end
-$$;
-
-create function public.join_household(p_code text, p_display_name text) returns text
-language plpgsql security definer set search_path = ''
-as $$
-declare
-  caller uuid := (select auth.uid());
-  target text;
-begin
-  if caller is null then
-    raise exception 'Sign in first' using errcode = '42501';
-  end if;
-  -- One statement claims the code, so two people cannot use it at the same moment.
-  update public.household_invites set used_by = caller
-    where code = upper(p_code) and expires_at > now() and (used_by is null or used_by = caller)
-    returning household_id into target;
-  if target is null then
-    raise exception 'This code is not valid any more' using errcode = 'P0002';
-  end if;
-  insert into public.household_members (household_id, user_id, display_name, role)
-    values (target, caller, p_display_name, 'member')
-    on conflict do nothing;
-  return target;
-end
-$$;
-
-revoke execute on function public.create_invite(text), public.join_household(text, text) from public, anon;
-grant execute on function public.create_invite(text), public.join_household(text, text) to authenticated;
-```
-
 ### Edge Function: ask
 
 1. `withSupabase({ auth: "user" })` rejects anyone who is not signed in.
-2. `use_ask_quota` adds one to today's count and refuses above 100. The function is in `library-docs.md`.
+2. `use_ask_quota` adds one to today's count and refuses above 100. The function is in `0008_ask_usage.sql`.
 3. The function sends the system prompt, the lookup definitions and the conversation to the model.
 4. It returns either lookups for the app to run or a final answer. It stores nothing.
 
