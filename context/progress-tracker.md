@@ -9,7 +9,7 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 **Phase:** 8 (Supabase Foundation)
 **Last completed:** Item 42 Drafts from chat (2026-12-26), the last one of Phase 7. Phase 6 still needs one night on a real phone: see item 37
 **In progress:** Item 43 Supabase project and CLI: the part in the repository is done (feat/43-supabase-setup). Item 44 still needs the generated types
-**Next:** Item 46 Receipt storage bucket
+**Next:** Item 47 Accounts
 **Blocked:** The online project of item 43 needs the owner of a Supabase account. The steps are in `supabase/README.md`
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -130,7 +130,7 @@ Fill this in as items install packages. The planning references are in `library-
 - [ ] 43 Supabase project and CLI
 - [x] 44 Database schema (2026-12-26, feat/44-database-schema)
 - [x] 45 Access rules and tests (2026-12-26, feat/45-access-rules)
-- [ ] 46 Receipt storage bucket
+- [x] 46 Receipt storage bucket (2026-12-26, feat/46-receipt-storage)
 - [ ] 47 Accounts (M-02, M-03)
 
 ### Phase 9: Sync and Sharing
@@ -543,3 +543,4 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-26: For item 47: before anyone signs in, a member has a ULID as `userId`, and `paidBy` uses it. The server wants the ID of the account. Signing in has to replace it in the members, the payments and the expenses.
 - 2026-12-26: Item 45: six rules were broken on purpose (a table everybody reads, a viewer who writes, a member who sets budgets, default rights left on, no Row Level Security, a used code that works again), and tests failed for each. Two owners who leave at the same moment are kept apart by a lock that PGlite cannot test. Try it on the real stack.
 - 2026-12-26: For item 47: when `create_household` says that the ID is taken, the records on the device came from a household that this person is not in. They need new IDs before they can be sent.
+- 2026-12-26: Item 46 was tested in PGlite with a small copy of the storage tables, so the rules are checked but the storage service is not. Its limits for size and type have to be tried on the real project: a file of 6 MB, a PNG, and the same path twice.
