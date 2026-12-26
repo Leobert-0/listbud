@@ -699,17 +699,22 @@ The model never sees the database. It asks for a lookup by name, the app runs it
 | `get_budget` | Budget, spent and left per category | "How much is left for eating out?" |
 | `find_expenses` | Up to 10 matching expenses | "When did we last buy cooking gas?" |
 
-All four are read-only and are built on `@listbud/ledger`, so Ask and the screens give the same numbers.
+All four are read-only and are built on `@listbud/ledger`, so Ask and the screens give the same numbers. `runLookup(request, records)` checks a request and runs it. `AskRecords` holds everything that Ask can look at.
+
+- **Totals** are about everything that was found. The rows stop at 20 bills and 10 expenses.
+- **Search** takes a bill with that name or company first. Only when there is none, it takes every bill of a category that is called so.
+- **Never in a result:** reference numbers, account labels, notes and who paid.
+- **A category that does not exist** is refused. "Nothing was spent" would not be true.
 
 ### Input and output schemas
 
 ```ts
 // packages/agent/src/schemas.ts
+import { entityNameSchema, localDateSchema, monthSchema } from "@listbud/domain";
 import { z } from "zod";
 
-const localDate = z.iso.date();
-const recordRef = z.object({
-  entity: z.enum(["bill", "bill-period", "payment", "expense", "receipt"]),
+const recordRefSchema = z.object({
+  entity: entityNameSchema.extract(["bills", "billPeriods", "payments", "expenses", "receipts"]),
   id: z.string(),
 });
 
@@ -719,23 +724,23 @@ export const askToolCallSchema = z.discriminatedUnion("name", [
     args: z.object({
       status: z.enum(["upcoming", "due-soon", "overdue", "paid"]).optional(),
       search: z.string().optional(),
-      from: localDate.optional(),
-      to: localDate.optional(),
+      from: localDateSchema.optional(),
+      to: localDateSchema.optional(),
     }),
   }),
   z.object({
     name: z.literal("get_spending"),
     args: z.object({
-      from: localDate,
-      to: localDate,
+      from: localDateSchema,
+      to: localDateSchema,
       categoryId: z.string().optional(),
       groupBy: z.enum(["none", "category", "month"]).default("none"),
     }),
   }),
-  z.object({ name: z.literal("get_budget"), args: z.object({ month: z.string().regex(/^\d{4}-\d{2}$/) }) }),
+  z.object({ name: z.literal("get_budget"), args: z.object({ month: monthSchema }) }),
   z.object({
     name: z.literal("find_expenses"),
-    args: z.object({ search: z.string(), from: localDate.optional(), to: localDate.optional() }),
+    args: z.object({ search: z.string(), from: localDateSchema.optional(), to: localDateSchema.optional() }),
   }),
 ]);
 export type AskToolCall = z.infer<typeof askToolCallSchema>;
@@ -746,20 +751,20 @@ export const askDraftSchema = z.discriminatedUnion("kind", [
     name: z.string().min(1),
     categoryId: z.string(),
     amountCentavos: z.number().int().positive().nullable(),
-    dueOn: localDate.nullable(),
+    dueOn: localDateSchema.nullable(),
   }),
   z.object({
     kind: z.literal("expense"),
     merchant: z.string(),
     categoryId: z.string(),
     amountCentavos: z.number().int().positive().nullable(),
-    spentOn: localDate.nullable(),
+    spentOn: localDateSchema.nullable(),
   }),
 ]);
 
 export const askAnswerSchema = z.object({
   text: z.string().min(1).max(600),
-  records: z.array(recordRef).max(10), // what the answer is based on; shown as tappable rows
+  records: z.array(recordRefSchema).max(10), // what the answer is based on; shown as tappable rows
   draft: askDraftSchema.nullable(), // shown as a form; nothing is saved until the person taps Save
   suggestions: z.array(z.string()).max(3),
 });
@@ -797,21 +802,14 @@ When a question fits two bills, Ask lists both and lets the person pick. It does
 - **Privacy.** Receipt photos, member emails and reference numbers are never sent. Conversations stay on the device.
 - **Limits.** One hundred model calls per person per day, counted on the server. One question uses one to five calls. Offline answers are not counted.
 
-```ts
-// packages/agent/src/guardrails/amountCheck.ts
-import { parsePesos } from "@listbud/domain";
+`acceptAnswer()` in `packages/agent/src/guardrails/acceptAnswer.ts` is the only way for an answer to reach a screen, from the model and from a template. It returns null, or an answer with these properties:
 
-const PESO_AMOUNT = /(?:₱|PHP|Php|P)\s?\d[\d,]*(?:\.\d{1,2})?/g;
+- It has the form of `askAnswerSchema`.
+- `amountsAreGrounded()` is true for the text and every suggestion. An amount is a number with ₱, P or PHP in front, with "pesos" or "piso" behind it, or written like 2,450 or 12.50.
+- The amount of a draft was typed by the person. An amount from the records does not count there.
+- Every record in it came from a lookup. Others are left out.
 
-/** Every peso amount in the answer must come from a tool result or from what the person typed. */
-export function amountsAreGrounded(answer: string, allowed: ReadonlySet<number>): boolean {
-  const written = answer.match(PESO_AMOUNT) ?? [];
-  return written.every((text) => {
-    const centavos = parsePesos(text.replace(/^(?:₱|PHP|Php|P)\s?/, ""));
-    return centavos !== null && allowed.has(centavos);
-  });
-}
-```
+When it returns null, `plainAnswer()` says what the lookup found, in fixed words.
 
 ### System prompt (draft v0 for the Edge Function)
 

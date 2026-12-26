@@ -71,6 +71,9 @@ export const errors = {
     failed: "Hindi na-set ang mga paalala. Subukan ulit.",
     browser: "Sa loob ng app lalabas ang mga paalala kapag browser ang gamit mo",
   },
+  ask: {
+    failed: "Hindi mahanap sa mga tala mo. Subukang itanong sa ibang paraan.",
+  },
   network: {
     unknown: "Hindi matingnan ang koneksyon",
   },
