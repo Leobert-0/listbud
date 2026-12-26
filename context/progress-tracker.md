@@ -593,3 +593,4 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-26: `scrollTo()` returns a promise in new versions of Chrome. An effect must not return it: `useEffect(() => element.scrollTo(...))` stops the app when it cleans up.
 - 2026-12-26: jsdom has no width. A test of the wide layout calls `installWidth()` and `setWidth(1440)` from `src/test/setWidth.ts`.
 - 2026-12-26: Item 57 was checked in Chrome at 390, 1024, 1280 and 1440 px, and at 360, 1024, 1280 and 1440 px in Filipino with larger text. It was not checked on a tablet or on the emulator.
+- 2026-12-26: In the wide layout the list stays on the screen while a form saves. `useRefresh({ whenShown: true })` leaves the reading to the next screen on a phone, but reads at once when it is wide.

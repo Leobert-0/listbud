@@ -79,6 +79,16 @@ describe("the side panel", () => {
     expect(screen.getByRole<HTMLInputElement>("radio", { name: "Paid" }).checked).toBe(true);
   });
 
+  it("shows a new expense in the list beside it at once", async () => {
+    const app = openApp("/expenses", "/expenses/new");
+    await app.user.type(await screen.findByLabelText(/^Amount/), "321");
+    await app.user.click(screen.getByRole("radio", { name: "Groceries" }));
+    await app.user.type(screen.getByLabelText(/^Shop/), "Tindahan");
+    await app.user.click(screen.getByRole("button", { name: "Save expense" }));
+    await waitFor(() => expect(app.path()).toBe("/expenses"));
+    await screen.findByText("Tindahan");
+  });
+
   it("keeps a half-filled form when a tablet is turned", async () => {
     const app = openApp("/expenses", "/expenses/new");
     const shop = await screen.findByLabelText<HTMLInputElement>(/^Shop/);
