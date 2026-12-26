@@ -1,5 +1,6 @@
 export const settings = {
   title: "Settings",
+  general: "General",
   language: {
     label: "Language",
     en: "English",

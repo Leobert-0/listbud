@@ -128,6 +128,63 @@ describe("the Add button", () => {
   });
 });
 
+describe("the settings", () => {
+  it("have a list of sections beside the open one", async () => {
+    const app = openApp("/settings");
+    await screen.findByRole("heading", { level: 2, name: "General" });
+    const sections = within(screen.getByRole("navigation", { name: "Settings" }));
+    await app.user.click(await sections.findByRole("link", { name: "Reminders" }));
+    await screen.findByRole("heading", { level: 2, name: "Reminders" });
+    expect(sections.getByRole("link", { name: "Reminders" }).getAttribute("aria-current")).toBe("page");
+    expect(sections.getByRole("link", { name: "General" }).getAttribute("aria-current")).toBeNull();
+    await app.user.click(sections.getByRole("link", { name: "Categories" }));
+    await screen.findByRole("heading", { level: 2, name: "Categories" });
+    expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
+  });
+
+  it("show a viewer only what a viewer can open", async () => {
+    useSession.setState({ sampleRole: "viewer" });
+    openApp("/settings");
+    const sections = within(await screen.findByRole("navigation", { name: "Settings" }));
+    await sections.findByRole("link", { name: "Reminders" });
+    expect(sections.queryByRole("link", { name: "Export" })).toBeNull();
+  });
+});
+
+describe("the Ask panel", () => {
+  const askButton = () => screen.findByRole("button", { name: "Ask about your records" });
+  const panel = () => screen.queryByRole("complementary", { name: "Ask" });
+
+  it("stays beside the lists, and gives its place to a record", async () => {
+    const app = openApp("/");
+    await app.user.click(await askButton());
+    const field = await screen.findByLabelText("Your question");
+    expect(document.activeElement).toBe(field);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await app.user.keyboard("What's overdue?{Enter}");
+    const answer = await within(panel() as HTMLElement).findByRole("button", { name: /^Internet/ });
+    await app.user.click(within(await nav()).getByRole("link", { name: "Expenses" }));
+    await screen.findByRole("heading", { level: 1, name: "Expenses" });
+    expect(panel()).not.toBeNull();
+    await app.user.click(answer);
+    await screen.findByRole("heading", { level: 2, name: "Internet" });
+    await waitFor(() => expect(panel()).toBeNull());
+  });
+
+  it("closes with Escape, and a form behind it keeps what was typed", async () => {
+    const app = openApp("/bills", "/bills/new");
+    const name = await screen.findByLabelText<HTMLInputElement>(/^Name/);
+    await app.user.type(name, "Meralco");
+    await app.user.click(await askButton());
+    await screen.findByLabelText("Your question");
+    await app.user.keyboard("{Escape}");
+    await waitFor(() => expect(panel()).toBeNull());
+    expect(document.activeElement).toBe(await askButton());
+    expect(app.path()).toBe("/bills/new");
+    expect(name.isConnected && name.value).toBe("Meralco");
+  });
+});
+
 it("knows where every screen goes", () => {
   const kind = (path: string) => placeOf(path).kind;
   expect(["/", "/bills/", "/reports"].map(kind)).toEqual(["tab", "tab", "tab"]);

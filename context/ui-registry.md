@@ -188,6 +188,8 @@ Status `built`. See them at `/dev/shell/form`, `/dev/shell/photo` and `/dev/shel
 | Sidebar, AddMenu | `apps/web/src/layout/` | Only SidebarShell uses them. AddMenu is mint on a tab and slate beside a record, form or page |
 | BillsTable | `apps/web/src/screens/bills/BillsTable.tsx` | `label`, `summaries`, `columns`, `today`, `rowsShown`. DataTable with the bills. A row opens the bill, and the open one is marked |
 | ExpensesTable, ExpenseEntry | `apps/web/src/screens/expenses/` | The expenses with the total of the filter, and a row to add one after another. Enter saves |
+| SettingsSections | `apps/web/src/layout/SettingsSections.tsx` | W-07. The list of sections beside the open one. Only SidebarShell uses it |
+| AskPanel | `apps/web/src/screens/ask/AskPanel.tsx` | Ask in the 400 px panel, with SlidePanel. AskSheet is for phones |
 | ReceiptPanel | `apps/web/src/screens/receipts/ReceiptPanel.tsx` | W-05. The photo, Share, and the record in the side panel. ReceiptViewerScreen chooses it |
 | useRoom | `apps/web/src/layout/room.ts` | The width of the list in rem. `TABLE_ROOM` says from where a list is a table |
 | PhotoShell | `apps/web/src/layout/PhotoShell.tsx` | `title`, `action` (one, such as a menu), `photo`, `controls`, `footer`. Turns the status bar icons light |
