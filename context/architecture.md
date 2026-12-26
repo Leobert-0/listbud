@@ -1193,6 +1193,7 @@ The SQL is in `supabase/migrations` and is not repeated here. `0003_expenses.sql
 | `0006_invites.sql` | Invite codes. Only database functions touch them |
 | `0007_household_functions.sql` | Making, joining, inviting, roles, removing |
 | `0008_ask_usage.sql` | The daily count of questions |
+| `0009_receipt_storage.sql` | The bucket for photos and its rules |
 
 - `packages/sync/src/tables.ts` says which table and columns belong to each record. `toRow()` makes the row. A test compares them with the real columns, so a field cannot be forgotten on one side.
 - An object in the app is a few columns on the server: `recurrence`, `usage` and `linkedTo`.
@@ -1228,23 +1229,7 @@ A removed person cannot come back with a code they used or have seen. Errors: `4
 
 ### Receipt storage
 
-```sql
--- supabase/migrations/0004_receipt_storage.sql
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('receipts', 'receipts', false, 5242880, array['image/jpeg', 'application/pdf']);
-
--- Path: {household_id}/{year}/{receipt_id}.jpg. The first folder decides who may touch the file.
-create policy "Members read receipts" on storage.objects for select to authenticated
-  using (
-    bucket_id = 'receipts'
-    and (select private.household_role((storage.foldername(name))[1])) is not null
-  );
-create policy "Owners and members add receipts" on storage.objects for insert to authenticated
-  with check (
-    bucket_id = 'receipts'
-    and (select private.household_role((storage.foldername(name))[1])) in ('owner', 'member')
-  );
-```
+`0009_receipt_storage.sql` makes the private bucket `receipts`: 5 MB for each file, JPEG and PDF only. The path is `{household_id}/{year}/{receipt_id}.jpg`, or `.pdf`. The first folder decides who may touch the file, and any other shape of path is refused.
 
 There is no update or delete policy for the bucket. Files do not change, and clean-up of deleted receipts is a later server job.
 
