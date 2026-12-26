@@ -11,6 +11,8 @@ coverage/
 !.env.example
 *.keystore
 *.jks
+*.p12
+keystore.properties
 
 # Android build output
 **/android/.gradle/

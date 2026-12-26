@@ -287,6 +287,7 @@ routes/
 ├── reminders.tsx                 # M-20
 ├── ask.tsx                       # M-21
 ├── household.tsx                 # M-22
+├── privacy.tsx                   # the privacy notice; also at welcome/privacy, before there is a household
 ├── settings.tsx                  # M-23
 ├── sync.tsx                      # M-24
 ├── export.tsx                    # M-25
@@ -1285,7 +1286,7 @@ Secrets: `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, set with `supabase secrets 
 
 ## Internationalisation
 
-- Languages: English (`en`, default) and Filipino (`fil`). Keys are namespaced by area: `common`, `nav`, `home`, `bills`, `expenses`, `receipts`, `reports`, `budgets`, `reminders`, `ask`, `household`, `settings`, `sync`, `categories`, `errors`.
+- Languages: English (`en`, default) and Filipino (`fil`). Keys are namespaced by area: `common`, `nav`, `home`, `bills`, `expenses`, `receipts`, `reports`, `budgets`, `reminders`, `ask`, `household`, `settings`, `sync`, `categories`, `privacy`, `errors`.
 - Money: `₱2,450.75` in both languages.
 - Dates: `Dec 28, 2026` in English, `Dis 28, 2026` in Filipino, from `Intl.DateTimeFormat` with `en-PH` and `fil-PH`. Relative words for nearby days: today, tomorrow, in 3 days, 5 days overdue.
 - Filipino copy is written or reviewed by a native speaker on the team.
@@ -1301,6 +1302,7 @@ Secrets: `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, set with `supabase secrets 
 | `VITE_ENABLE_GALLERY` | web | Show `/dev/gallery` in non-development builds |
 | `VITE_SUPABASE_URL` | web | Project URL (Phase 8). Empty means device-only mode |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | web | Publishable key (Phase 8). The app stops at its start with any other kind of key |
+| `VITE_CONTACT_EMAIL` | web | In the privacy notice, for questions about somebody's data. A release needs it |
 | `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL` | Edge Function secrets | Ask |
 
 `VITE_` variables are built into the app and must never hold secrets.

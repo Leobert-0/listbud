@@ -49,6 +49,31 @@ Then open `http://localhost:5173`. This version uses an invented sample househol
 | `bun run check:deps` | Which package may use which |
 | `bun run android:run` | Build and open on a connected Android phone. Needs Android Studio |
 
+## Release
+
+Put these in `apps/web/.env.local`: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` and `VITE_CONTACT_EMAIL`. The version is in `apps/web/package.json`. `versionCode` in `apps/web/android/app/build.gradle` goes up by one with every APK that leaves the team.
+
+**APK.** Make the signing key once, and keep two copies in different places. Without it there are no more updates for people who have the app.
+
+```sh
+keytool -genkeypair -keystore listbud.jks -alias listbud -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Then write `apps/web/android/keystore.properties`. Git ignores both files.
+
+```properties
+storeFile=C:/safe/place/listbud.jks
+storePassword=...
+keyAlias=listbud
+keyPassword=...
+```
+
+`bun run release:android` builds the signed APK. It needs `JAVA_HOME` (Java 21) and `ANDROID_HOME`.
+
+**Browser version.** `bun run release:web` makes `apps/web/dist`. Put it on a host with HTTPS that answers every unknown path with `index.html`.
+
+The release gates are at the end of [the build plan](context/build-plan.md).
+
 ## Where things are
 
 | Folder | What is in it |

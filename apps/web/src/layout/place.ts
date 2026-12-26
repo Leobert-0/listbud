@@ -12,7 +12,7 @@ export const pages: readonly Page[] = [
   { to: "/household", name: "household", icon: UsersRound },
   { to: "/settings", name: "settings", icon: Settings },
 ];
-const settingsPages = ["/categories", "/export", "/reminders", "/sync"];
+const settingsPages = ["/categories", "/export", "/privacy", "/reminders", "/sync"];
 
 /**
  * Where a screen goes from 1024 px.

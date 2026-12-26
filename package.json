@@ -17,6 +17,8 @@
     "build": "turbo run build",
     "android:sync": "bun run --cwd apps/web build:android && bun run --cwd apps/web cap sync android",
     "android:run": "bun run android:sync && bun run --cwd apps/web cap run android",
+    "release:android": "bun infra/scripts/release.ts android",
+    "release:web": "bun infra/scripts/release.ts web",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "e2e": "bun run --cwd apps/web e2e",

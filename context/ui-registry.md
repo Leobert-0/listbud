@@ -300,6 +300,7 @@ Status `built` (items 41 and 42). All in `apps/web/src/screens/ask/`.
 | SyncProblems | `apps/web/src/screens/sync/SyncProblems.tsx`. A ListCard with what the server refused and why, and one "Try again" (slate) | M-24 |
 | SettingRow, SwitchRow | `packages/ui/src/components/setting-row/SettingRow.tsx`. A row that opens a screen, with a value and a chevron; and a row that is a switch, with an optional `helper`, whose whole height is the touch target | M-20, M-23 |
 | IconPicker | `packages/ui/src/components/icon-picker/IconPicker.tsx`. The 16 category pictures as radio buttons, each with a name for screen readers | M-19 |
+| AboutSettings, PrivacyScreen | `apps/web/src/screens/settings/AboutSettings.tsx`, `apps/web/src/screens/privacy/PrivacyScreen.tsx`. The version and the privacy notice. Without a project the parts about the server are left out | M-23 |
 | ReadingSettings | `apps/web/src/screens/settings/ReadingSettings.tsx`. Language, larger text, reduce motion | M-01, M-23 |
 | useChangeCategory, useAddCategory | `apps/web/src/lib/categoryQueries.ts`. A switch shows its change at once; a failure puts it back and says why | M-19 |
 
