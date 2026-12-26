@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 10 (Ask Online). Phase 9 is done, except on a real Supabase project
-**Last completed:** Item 55 Remote brain and lookup loop (2026-12-26). Item 54 is done except the AI provider. Phase 6 still needs one night on a real phone: see item 37
+**Last completed:** Item 56 Ask safety and quality pass, as far as it goes without a real model (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
 **In progress:** Item 43 Supabase project and CLI: the part in the repository is done (feat/43-supabase-setup). Item 44 still needs the generated types
-**Next:** Item 56 Ask safety and quality pass
+**Next:** Item 57 Sidebar shell and dashboard
 **Blocked:** The online project of item 43 needs the owner of a Supabase account. The steps are in `supabase/README.md`
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -146,7 +146,7 @@ Fill this in as items install packages. The planning references are in `library-
 
 - [ ] 54 Ask Edge Function: everything except the AI provider is done (2026-12-26, feat/54-ask-function). `provider.ts` waits for question 5
 - [x] 55 Remote brain and lookup loop (2026-12-26, feat/55-remote-brain). Tried with a scripted model, not with a real one
-- [ ] 56 Ask safety and quality pass
+- [ ] 56 Ask safety and quality pass: the 40 questions pass with a model that lies on purpose (2026-12-26, feat/56-ask-safety). The same questions with the real model wait for question 5
 
 ### Phase 11: Wide Layout
 
@@ -375,7 +375,8 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-26 | A form from the model always comes with our own words, never with those of the model | "I saved it" next to a form would be false | draftAnswer.ts |
 | 2026-12-26 | When the model fails after a lookup, that lookup is shown in fixed words. When it fails before one, Ask says why and offers questions that work | The records are right even when the sentence was not | answerRemotely.ts |
 | 2026-12-26 | New error code `limit-reached` | "Try again later" is wrong advice when the day is used up | result.ts |
-
+| 2026-12-26 | What the model writes passes `isSafeModelText()` before `acceptAnswer()`: amounts without a sign or in words, dates, claims to have saved or paid something, and advice. When in doubt the records are shown in fixed words | The prompt asks for all this, but only code can promise it. A sentence that is stopped without need costs little | modelText.ts, architecture.md |
+| 2026-12-26 | A name from the records does not vouch for an amount any more. In the text of a model it is left out of the checks only in quotes | A shop called "Rent is ₱5,000" would have made that sentence pass | amountCheck.ts, prompt.ts |
 
 ---
 
@@ -582,3 +583,4 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-26: The emulator reaches the stand-in project with `adb reverse tcp:54321 tcp:54321` and a build with `VITE_SUPABASE_URL=http://localhost:54321`. Android allows plain http to localhost in the WebView.
 - 2026-12-26: Item 54: `index.ts` was type-checked and started with Deno 2 (`npx deno`, outside the project). A session signed with the key of the project gets through, another key, an old session and no session get 401. The log had only the status and the time. **Needs a person:** the AI provider with its key and monthly limit (question 5), and `supabase functions deploy ask`.
 - 2026-12-26: Item 55 was tried in Chrome against `bun run fake:cloud --ask`, where a few fixed lines take the place of the model: an answer with its record, a made-up amount that did not reach the screen, no connection, and the switch in Settings. 360, 390 and 1024 px, English and Filipino with larger text.
+- 2026-12-26: Item 56: the 40 questions are in `apps/web/src/test/askQuestions.ts`, with answers read from the sample records by hand. `askSafety.test.ts` lets a model give each true answer, and 47 false ones to every question: none is shown. Two holes were found this way, both closed: names that contain an amount, and "I have paid Meralco" (the status "paid" counted as a name). **Needs a person:** the same questions with the real model, once there is one, and the Filipino word lists in `modelText.ts` need a native reader.
