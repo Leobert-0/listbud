@@ -26,6 +26,8 @@ The database, its access rules and the one server function of ListBud. The app w
    bunx supabase db push --remote
    ```
 
+7. For Ask, once an AI provider is chosen: write the call in `functions/ask/provider.ts`, set `LLM_PROVIDER`, `LLM_API_KEY` and `LLM_MODEL` with `bunx supabase secrets set`, and put the function online with `bunx supabase functions deploy ask`. Without this, Ask answers what the device can answer.
+
 Never run `db reset --remote`: it erases the online database.
 
 ## Without Docker and without a project

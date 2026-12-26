@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 10 (Ask Online). Phase 9 is done, except on a real Supabase project
-**Last completed:** Item 53 Household sharing (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
+**Last completed:** Item 53 Household sharing (2026-12-26). Item 54 is done except the AI provider. Phase 6 still needs one night on a real phone: see item 37
 **In progress:** Item 43 Supabase project and CLI: the part in the repository is done (feat/43-supabase-setup). Item 44 still needs the generated types
-**Next:** Item 54 Ask Edge Function
+**Next:** Item 55 Remote brain and lookup loop
 **Blocked:** The online project of item 43 needs the owner of a Supabase account. The steps are in `supabase/README.md`
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -144,7 +144,7 @@ Fill this in as items install packages. The planning references are in `library-
 
 ### Phase 10: Ask Online
 
-- [ ] 54 Ask Edge Function
+- [ ] 54 Ask Edge Function: everything except the AI provider is done (2026-12-26, feat/54-ask-function). `provider.ts` waits for question 5
 - [ ] 55 Remote brain and lookup loop
 - [ ] 56 Ask safety and quality pass
 
@@ -369,6 +369,8 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-26 | A phone clears a household only when the server answers that this account, which was in it, is not any more. The person reads it first, and the message counts what was never sent | A lost connection, a session that ended or another account on the same phone must not clear anything | architecture.md |
 | 2026-12-26 | Leaving first sends what waits, and does not happen without a connection | What somebody typed belongs to the household, also after they are gone | architecture.md |
 | 2026-12-26 | An invite code goes from the screen when the members change, and "Copied" stands on the button, not in a toast | The code is used up or cancelled then. The toast lay over Share on a phone | ui-registry.md |
+| 2026-12-26 | `openModel()` in `provider.ts` returns null until a provider is chosen. The function then answers "not-ready", before it counts, and Ask keeps to what the device can answer | Everything else can be built and tested without a key | architecture.md, library-docs.md |
+| 2026-12-26 | The schemas of Ask are in the function a second time, and a test compares them with `@listbud/agent`. The tests of `supabase` may import `agent` for that | Deno cannot resolve the packages of the workspace | architecture.md, check-deps.ts |
 
 ---
 
@@ -571,3 +573,4 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-26: Item 53 was tried with two people in Chrome and with the emulator and Chrome together, against `bun run fake:cloud`: invite, copy, share, join, change a role, remove, leave. After a removal and after leaving, the database of the phone was empty and Android had no reminders left. **Needs a person:** the same on the real project.
 - 2026-12-26: Bug found in item 53, older than it: after "Clear this device" the reminders of the household stayed planned, because clearing the query cache does not read again what stays on the screen. Fixed in `useAfterSignIn.ts` (`resetQueries`).
 - 2026-12-26: The emulator reaches the stand-in project with `adb reverse tcp:54321 tcp:54321` and a build with `VITE_SUPABASE_URL=http://localhost:54321`. Android allows plain http to localhost in the WebView.
+- 2026-12-26: Item 54: `index.ts` was type-checked and started with Deno 2 (`npx deno`, outside the project). A session signed with the key of the project gets through, another key, an old session and no session get 401. The log had only the status and the time. **Needs a person:** the AI provider with its key and monthly limit (question 5), and `supabase functions deploy ask`.

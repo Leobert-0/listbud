@@ -1,4 +1,10 @@
 {
   "extends": "@listbud/tsconfig/base.json",
-  "include": ["tests", "vitest.config.ts"]
+  "compilerOptions": {
+    // Deno wants the ending of a file in an import.
+    "allowImportingTsExtensions": true
+  },
+  "include": ["functions", "tests", "vitest.config.ts"],
+  // Only Deno can run it: `npx deno check supabase/functions/ask/index.ts`.
+  "exclude": ["functions/*/index.ts"]
 }
