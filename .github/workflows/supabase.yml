@@ -1,13 +1,12 @@
 name: Verify Supabase migrations
 
 on:
-  push:
-    branches: [chore/43-supabase-verification]
   pull_request:
     branches: [dev]
     paths:
       - supabase/config.jsonc
       - supabase/migrations/**
+      - packages/sync/src/database.types.ts
       - .github/workflows/supabase.yml
 
 permissions:
@@ -28,12 +27,9 @@ jobs:
         run: |
           bunx supabase@3.8.0 start -x studio,logflare,vector,realtime,edge-runtime,imgproxy,supavisor > /dev/null
           bunx supabase@3.8.0 db reset
-      - name: Generate public schema types
+      - name: Check generated types against the public schema
         run: |
-          bunx supabase@3.8.0 gen types typescript --schema public > database.types.ts
-          grep -q 'export type Database' database.types.ts
-      - uses: actions/upload-artifact@v4
-        with:
-          name: schema-types
-          path: database.types.ts
-          retention-days: 1
+          file=packages/sync/src/database.types.ts
+          bunx supabase@3.8.0 gen types typescript --schema public > "$file"
+          bunx @biomejs/biome@2.6.12 format --write "$file"
+          git diff --exit-code -- "$file"

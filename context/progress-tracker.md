@@ -8,7 +8,7 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 
 **Phase:** 12 (Release). Online Ask is deferred. Phases 8 and 9 still need hosted verification.
 **Last completed:** Item 62 Screenshot pass (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
-**In progress:** Item 43 Supabase project and CLI: the part in the repository is done (feat/43-supabase-setup). Item 44 still needs the generated types
+**In progress:** Item 43 needs the hosted Singapore project on Supabase Free. Item 44 passed a full local rebuild on a GitHub runner and has generated client types.
 **Next:** The parts that need a person: a native speaker of Filipino (63), two real phones (64), the signing key, a contact email and the release gates (65)
 **Blocked:** The online project of item 43 needs the owner of a Supabase account. The steps are in `supabase/README.md`
 **Build target:** Version 1 (Phases 0 to 12)
@@ -128,7 +128,7 @@ Fill this in as items install packages. The planning references are in `library-
 ### Phase 8: Supabase Foundation
 
 - [ ] 43 Supabase project and CLI
-- [x] 44 Database schema (2026-12-26, feat/44-database-schema)
+- [x] 44 Database schema (2026-12-26, feat/44-database-schema and chore/43-supabase-verification)
 - [x] 45 Access rules and tests (2026-12-26, feat/45-access-rules)
 - [x] 46 Receipt storage bucket (2026-12-26, feat/46-receipt-storage)
 - [x] 47 Accounts (M-02, M-03) (2026-12-26, feat/47-accounts)
@@ -619,9 +619,9 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-26: Item 41 was checked in Chrome at 360, 390, 430, 1024 and 1440 px in both languages and with larger text. The detector's one finding is the accepted "Sample data" badge. **Left for item 55:** the line about privacy on M-21 has no link yet, because the setting "Ask on this device only" comes with the remote answers. The line must change then too: it now says that everything stays on the device.
 - 2026-12-26: `AskProvider` is above the router, so nothing shows a loading screen for it. A text namespace that is not loaded yet would leave the page empty.
 - 2026-12-26: Item 42 was checked in Chrome at 360, 390, 430, 1024 and 1440 px in both languages and with larger text. `apps/web/src/lib/askDrafts.test.ts` has the sentences that become a form, and 18 that must not. A photo cannot be added on the form in the conversation; it can be added on the record afterwards.
-- 2026-12-26: **Item 43 needs a person:** the online project, with the steps in `supabase/README.md`. Docker is not on this computer, so `supabase start` and `supabase db reset` were not tried. `@supabase/supabase-js` and the client come with item 47, the first item that signs in.
+- 2026-12-26: The local Supabase stack ran on a GitHub runner because this computer lacks Docker. The hosted project requires a separate Supabase login.
 - 2026-12-26: The Supabase CLI offers an experimental local stack (`SUPABASE_EXPERIMENTAL_STACK_ENABLED=1`). Not turned on: it is a choice for the team.
-- 2026-12-26: Item 44 was checked in PGlite: every migration from zero, the columns against the domain schemas, and every record of the sample household. **Not done:** `supabase db reset` on the real stack, and `packages/sync/src/database.types.ts`, because `supabase gen types` needs Docker or the online project. Make it with `bunx supabase gen types --remote > packages/sync/src/database.types.ts` when the project exists.
+- 2026-12-26: Item 44 passed the PGlite tests and [a clean Supabase reset](https://github.com/Leobert-0/listbud/actions/runs/51961684436) on a disposable runner. Generated types cover 12 public tables. CI rebuilds and compares them on migration PRs. This does not verify the hosted project or a backup restore.
 - 2026-12-26: For item 47: before anyone signs in, a member has a ULID as `userId`, and `paidBy` uses it. The server wants the ID of the account. Signing in has to replace it in the members, the payments and the expenses.
 - 2026-12-26: Item 45: six rules were broken on purpose (a table everybody reads, a viewer who writes, a member who sets budgets, default rights left on, no Row Level Security, a used code that works again), and tests failed for each. Two owners who leave at the same moment are kept apart by a lock that PGlite cannot test. Try it on the real stack.
 - 2026-12-26: For item 47: when `create_household` says that the ID is taken, the records on the device came from a household that this person is not in. They need new IDs before they can be sent.

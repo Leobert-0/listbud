@@ -28,9 +28,10 @@ let families = 0;
 
 export async function inviteFrom(owner: Phone): Promise<string> {
   const household = dataOf(await owner.records.households.current());
-  const { data, error } = await owner.supabase.rpc("create_invite", { p_household_id: household?.id });
+  if (!household) throw new Error("An invitation needs a household");
+  const { data, error } = await owner.supabase.rpc("create_invite", { p_household_id: household.id });
   if (error) throw error;
-  return String(data);
+  return data;
 }
 
 /** Two phones of one household, each with its own account. */

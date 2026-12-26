@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "./database.types";
 
 type SessionStorage = {
   getItem(key: string): Promise<string | null>;
@@ -16,8 +17,8 @@ type Options = {
 };
 
 /** The one client of the app. */
-export function openProject({ url, publishableKey, storage, fetch }: Options): SupabaseClient {
-  return createClient(url, publishableKey, {
+export function openProject({ url, publishableKey, storage, fetch }: Options): SupabaseClient<Database> {
+  return createClient<Database>(url, publishableKey, {
     auth: { storage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
     // Reading would try again for 7 seconds before it says that there is no connection. Sync has its own waiting times.
     db: { retry: false },

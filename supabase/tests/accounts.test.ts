@@ -1,6 +1,7 @@
 import "fake-indexeddb/auto";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createFakeProject, EMAIL_CODE, type FakeProject } from "./fakeProject";
+import { inviteFrom } from "./family";
 import { dataOf, openPhone, type Phone } from "./openPhone";
 
 let project: FakeProject;
@@ -49,13 +50,6 @@ async function startOnDevice(phone: Phone, name = "Reyes") {
 const kindOf = async (phone: Phone) => dataOf(await phone.connection.check()).kind;
 const errorOf = async (result: Promise<{ ok: boolean; error?: { messageKey: string } }>) =>
   (await result).error?.messageKey;
-
-async function invite(owner: Phone) {
-  const household = dataOf(await owner.records.households.current());
-  const { data, error } = await owner.supabase.rpc("create_invite", { p_household_id: household?.id });
-  if (error) throw error;
-  return String(data);
-}
 
 describe("an account", () => {
   it("is made, left and opened again, and says what is wrong", async () => {
@@ -200,7 +194,7 @@ describe("a household that is online already", () => {
     await startOnDevice(owner, "Santos");
     await owner.account.createAccount({ ...ana, email: `owner${people}@example.com` });
     await owner.connection.putOnline();
-    return invite(owner);
+    return inviteFrom(owner);
   }
 
   it("opens on a new phone with a code, and again after signing in there", async () => {
@@ -259,7 +253,7 @@ describe("a household that is online already", () => {
     await startOnDevice(phone);
     await phone.account.createAccount(ana);
     dataOf(await phone.connection.putOnline());
-    const code = await invite(phone);
+    const code = await inviteFrom(phone);
     const paidBy = async () => dataOf(await phone.records.expenses.list({}))[0]?.paidBy;
     const liza = await paidBy();
     dataOf(await phone.account.signOut());
