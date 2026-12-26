@@ -1297,6 +1297,8 @@ Secrets: `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, set with `supabase secrets 
 
 ## Environment Variables
 
+Vite mode `demo` uses the sample household and mock devices, ignores local environment files and disables developer screens, account setup and sync. The release scripts use separate builds and never select this mode.
+
 | Variable | Where | Purpose |
 |---|---|---|
 | `VITE_DATA_MODE` | web | `sample`, `local`. Not set: `sample` while developing, `local` in a build |

@@ -49,6 +49,12 @@ Then open `http://localhost:5173`. This version uses an invented sample househol
 | `bun run check:deps` | Which package may use which |
 | `bun run android:run` | Build and open on a connected Android phone. Needs Android Studio |
 
+## Public demo
+
+[Try ListBud with fictional records](https://listbud-demo.vercel.app). Reloading restores the sample household. Use made-up information only. Accounts and sync are disabled.
+
+Run `bun run build:demo` for this version. To update the demo, copy only the contents of `apps/web/node_modules/.cache/listbud-demo` and `infra/vercel-demo/vercel.json` to an empty folder. Deploy that folder as a static site to the existing `listbud-demo` project on Vercel Hobby. Keep the release on a separate origin.
+
 ## Release
 
 Put these in `apps/web/.env.local`: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` and `VITE_CONTACT_EMAIL`. The version is in `apps/web/package.json`. `versionCode` in `apps/web/android/app/build.gradle` goes up by one with every APK that leaves the team.

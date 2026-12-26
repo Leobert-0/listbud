@@ -9,7 +9,7 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 **Phase:** 12 (Release). Online Ask is deferred. Phases 8 and 9 still need hosted verification.
 **Last completed:** Item 62 Screenshot pass (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
 **In progress:** Item 43 Supabase project and CLI: the part in the repository is done (feat/43-supabase-setup). Item 44 still needs the generated types
-**Next:** The parts that need a person: a native speaker of Filipino (63), two real phones (64), the signing key, hosting and the release gates (65)
+**Next:** The parts that need a person: a native speaker of Filipino (63), two real phones (64), the signing key, a contact email and the release gates (65)
 **Blocked:** The online project of item 43 needs the owner of a Supabase account. The steps are in `supabase/README.md`
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -161,7 +161,7 @@ Fill this in as items install packages. The planning references are in `library-
 - [x] 62 Screenshot pass (2026-12-26, feat/62-screenshots)
 - [ ] 63 Accessibility and Impeccable pass: everything except the native speaker is done (2026-12-26, feat/63-accessibility)
 - [ ] 64 Device QA: done on the emulator (2026-12-26, feat/64-device-qa). Two real phones and one night wait for a person; the list is under the Device QA Log
-- [ ] 65 Release build: version 1.0.0, signing, the privacy notice and the release script are done (2026-12-26, feat/65-release-build). The real key, the address of the browser version and the gates below wait for a person
+- [ ] 65 Release build: version 1.0.0, signing, the privacy notice and the release script are done (2026-12-26, feat/65-release-build). The real key, the production site and contact inbox and the gates below wait for a person
 
 ### After Version 1 (Phases 13 to 16)
 
@@ -419,7 +419,6 @@ These were made while writing the context files. Each can still change cheaply b
 | 3 | Which other Android phones will be used for testing? Since 2026-12-25 the everyday checks use an emulator, at the owner's request. A real phone, best a low-end one, is still needed for speed, the real camera and overnight reminders | Team | Item 04 |
 | 4 | Is Dexie accepted as the local database, or does the project require SQLite? Item 22 is built with Dexie, as decided below. Another database would replace `packages/data/src/local/` and the `repository.ts` files; the screens would not change | Team, adviser | As early as possible |
 | 6 | SMTP provider for account emails | Team | Item 47 |
-| 7 | Where the browser version is hosted, and its address | Team | Item 65 |
 | 9 | Budgets, export and the viewer role are additions to the brief. Keep them in version 1? | Team | Items 34, 35, 53 |
 | 10 | Which families will try the app, and how is their consent recorded? | Team | Phase 12 |
 | 11 | Check the two survey figures in `project-overview.md` against the PSA release | Team | Before any paper or pitch |
@@ -431,6 +430,8 @@ These were made while writing the context files. Each can still change cheaply b
 ---
 
 ## Filipino Strings Needing Native Review
+
+- Review the public demo notice in `home.demo` (2026-12-26).
 
 - Review the new on-device wording in `privacy.ask.text` (2026-12-26).
 
@@ -511,6 +512,8 @@ On two real Android phones, one of them cheap. Add a row above for each phone.
 ---
 
 ## Notes
+
+- 2026-12-26: [Public demo](https://listbud-demo.vercel.app) on Vercel Hobby (question 7). Fictional records only, no cloud sign-in or sync. The release is separate and needs a contact inbox and the remaining gates.
 
 - 2026-12-26: Items 41–65 merged into `dev` in order through PRs #13–#37. The tree matched `ee48d1d`. The remaining release checks still apply.
 

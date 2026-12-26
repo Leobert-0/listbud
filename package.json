@@ -15,6 +15,7 @@
     "dev": "turbo run dev --filter=@listbud/web",
     "fake:cloud": "bun supabase/tests/serve.ts",
     "build": "turbo run build",
+    "build:demo": "bun run --cwd apps/web vite build --mode demo --outDir node_modules/.cache/listbud-demo",
     "android:sync": "bun run --cwd apps/web build:android && bun run --cwd apps/web cap sync android",
     "android:run": "bun run android:sync && bun run --cwd apps/web cap run android",
     "release:android": "bun infra/scripts/release.ts android",

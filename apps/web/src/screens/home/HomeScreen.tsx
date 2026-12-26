@@ -13,6 +13,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { appEnv } from "@/lib/appEnv";
 import { useCategoryLookup, useCurrentMember, useHome } from "@/lib/queries";
 import { useIsWide } from "@/lib/useIsWide";
 import { useToday } from "@/lib/useToday";
@@ -130,9 +131,11 @@ export function HomeScreen() {
       />
     );
 
+  const demoNotice = appEnv.publicDemo ? <p className="text-body text-ink-muted">{t("demo")}</p> : null;
   if (isWide) {
     return (
       <>
+        {demoNotice}
         {/* Two columns as soon as the table fits in the left one. */}
         <div className="grid items-start gap-8 @min-[55rem]:grid-cols-12">
           <div className="grid gap-8 @min-[55rem]:col-span-7">
@@ -152,6 +155,7 @@ export function HomeScreen() {
   }
   return (
     <>
+      {demoNotice}
       {nextDue}
       {reminders}
       {bills}

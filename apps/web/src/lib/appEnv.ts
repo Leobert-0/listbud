@@ -5,6 +5,7 @@ export type DataMode = (typeof DATA_MODES)[number];
 export type DeviceMode = (typeof DEVICE_MODES)[number];
 export type CloudEnv = { url: string; publishableKey: string };
 export type AppEnv = {
+  publicDemo: boolean;
   dataMode: DataMode;
   deviceMode: DeviceMode;
   showDevScreens: boolean;
@@ -15,6 +16,7 @@ export type AppEnv = {
 };
 
 type RawEnv = {
+  readonly MODE?: string;
   readonly DEV: boolean;
   readonly VITE_DATA_MODE?: string | undefined;
   readonly VITE_DEVICE_MODE?: string | undefined;
@@ -48,7 +50,18 @@ function readCloud(url: string | undefined, publishableKey: string | undefined):
 }
 
 export function readAppEnv(env: RawEnv): AppEnv {
+  if (env.MODE === "demo") {
+    return {
+      publicDemo: true,
+      dataMode: "sample",
+      deviceMode: "mock",
+      showDevScreens: false,
+      cloud: null,
+      contactEmail: null,
+    };
+  }
   return {
+    publicDemo: false,
     dataMode: pick("VITE_DATA_MODE", env.VITE_DATA_MODE, DATA_MODES, env.DEV ? "sample" : "local"),
     deviceMode: pick("VITE_DEVICE_MODE", env.VITE_DEVICE_MODE, DEVICE_MODES, env.DEV ? "mock" : "auto"),
     showDevScreens: env.DEV || env.VITE_ENABLE_GALLERY === "true",

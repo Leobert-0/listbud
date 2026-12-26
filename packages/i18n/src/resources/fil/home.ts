@@ -1,5 +1,6 @@
 export const home = {
   title: "Home",
+  demo: "Babalik sa simula ang demo kapag ni-reload. Gumamit lang ng kathang-isip na mga tala.",
   empty: {
     noBills: "Idagdag ang una mong bill para makita kung ano ang susunod na babayaran.",
     noExpenses: "Dito lalabas ang mga gastos mo, una ang pinakabago.",

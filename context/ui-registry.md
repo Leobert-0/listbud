@@ -198,7 +198,8 @@ Status `built`. See them at `/dev/shell/form`, `/dev/shell/photo` and `/dev/shel
 | ActionBand | `apps/web/src/layout/ActionBand.tsx` | Main button as the child, `secondary` text button |
 | TabBar, AddButton, AddSheet | `apps/web/src/layout/` | Only AppShell uses them |
 | UnsavedChangesGuard | `apps/web/src/layout/UnsavedChangesGuard.tsx` | `when`, `onLeave`. Goes inside a form; turn it off before leaving after a save |
-| RootLayout | `apps/web/src/layout/RootLayout.tsx` | The one Toaster and the Android back button |
+| RootLayout | `apps/web/src/layout/RootLayout.tsx` | The one Toaster and the Android back button. The public demo skips the reminder prompt |
+| HomeScreen | `apps/web/src/screens/home/HomeScreen.tsx` | In the public demo, Home and the wide dashboard explain that records reset on reload and ask for fictional data only |
 
 ### Brand (item 11)
 
