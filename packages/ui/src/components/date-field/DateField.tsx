@@ -17,6 +17,10 @@ type Props = {
   onChange: (value: LocalDate) => void;
   /** Off for a date that is mostly in the future, such as a first due date. */
   quickDays?: boolean;
+  /** Only the field, without the label, for a row of a table. */
+  inRow?: boolean;
+  /** The ID of a form that this is not inside of. */
+  form?: string;
   min?: LocalDate;
   max?: LocalDate;
   helper?: string | undefined;
@@ -24,7 +28,19 @@ type Props = {
 };
 
 /** Today and Yesterday, and the phone's own date picker. */
-export function DateField({ label, value, today, onChange, quickDays = true, min, max, helper, error }: Props) {
+export function DateField({
+  label,
+  value,
+  today,
+  onChange,
+  inRow = false,
+  form,
+  quickDays = !inRow,
+  min,
+  max,
+  helper,
+  error,
+}: Props) {
   const { t } = useTranslation("common");
   const { addDays } = useDomainHelpers();
   const messageId = useId();
@@ -38,6 +54,7 @@ export function DateField({ label, value, today, onChange, quickDays = true, min
   const picker = (
     <Input
       type="date"
+      form={form}
       aria-label={quickDays ? t("form.chooseDate") : label}
       aria-invalid={Boolean(error)}
       aria-describedby={error || helper ? messageId : undefined}
@@ -47,7 +64,7 @@ export function DateField({ label, value, today, onChange, quickDays = true, min
       onChange={(event) => type(event.target.value)}
       // An unfinished date goes back to the last real one.
       onBlur={() => setTyped(null)}
-      className="w-auto min-w-40 rounded-full px-4 tabular"
+      className={inRow ? "min-w-36 tabular" : "w-auto min-w-40 rounded-full px-4 tabular"}
     />
   );
 
@@ -67,9 +84,11 @@ export function DateField({ label, value, today, onChange, quickDays = true, min
         </ChipGroup>
       ) : (
         <>
-          <span aria-hidden className="mb-1 block text-caption font-medium text-ink">
-            {label}
-          </span>
+          {inRow ? null : (
+            <span aria-hidden className="mb-1 block text-caption font-medium text-ink">
+              {label}
+            </span>
+          )}
           {picker}
         </>
       )}

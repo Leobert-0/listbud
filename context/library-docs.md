@@ -101,7 +101,7 @@ The newest versions on npm on 25 December 2026. Pin exact versions when an item 
     "format": "biome check --write .",
     "check:deps": "bun infra/scripts/check-deps.ts",
     "check:design": "npx impeccable detect http://localhost:5173",
-    "screenshots": "bun run --cwd apps/web playwright test tests/screenshots"
+    "screenshots": "bun run --cwd apps/web screenshots"
   },
   "devDependencies": {
     "turbo": "2.11.17",
@@ -398,6 +398,7 @@ function toBase64(blob: Blob): Promise<string> {
 - `Directory.Data` needs no permission. `Directory.Documents` does on older phones; do not use it for receipts.
 - `writeFile` takes base64 for binary data and has a size cost of one third in memory. Shrink the photo first.
 - Show files with `Capacitor.convertFileSrc()`, never by reading them back as base64.
+- On a full phone the message has `ENOSPC`, or the code is `OS-PLUG-FILE-0011` when the folder could not be made. The first part of the file stays, so delete it.
 
 ### Share
 
@@ -519,6 +520,7 @@ await db.billPeriods
 - A schema change is a new `db.version(n)` with `.upgrade()` when data must change. Never edit a version that has shipped.
 - `null` and `undefined` are not indexed. `where("deletedAt").equals(null)` throws. Filter deleted records in code.
 - Ask for persistent storage once: `await navigator.storage?.persist()`. A browser that says yes keeps the database when space is low. The Android WebView said no in item 25, so on Android this protects nothing. `system.keepRecords()` in `@listbud/device` asks. Show the result in Settings.
+- A full phone closes the database. The first error is an `UnknownError` with `FILE_ERROR_NO_SPACE` in its message, the next ones are a `QuotaExceededError`. When opening again fails, Dexie 4.4 gives that error to everything until `db.close({ disableAutoOpen: false })`. `openDb()` does this.
 - `vite preview` runs once per project. A second one on another port stops with "Found another Vite preview process".
 - In tests, import `fake-indexeddb/auto` first and open each database with its own name.
 

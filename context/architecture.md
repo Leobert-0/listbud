@@ -28,7 +28,7 @@ How ListBud is built: stack, monorepo layout, package boundaries, data flow, the
 | Local database | **Dexie** over IndexedDB | The same code in the browser and in the Android WebView |
 | Local files | **@capacitor/filesystem** on Android; blobs in Dexie in a browser | Behind one `FileStore` interface |
 | Backend | **Supabase** | PostgreSQL, Auth, Storage, one Edge Function |
-| AI model | Provider to be decided | Called only from the `ask` Edge Function |
+| AI model | Deferred | Scripted tests only in version 1 |
 | Internationalisation | **i18next** plus **react-i18next** | English (`en`) default, Filipino (`fil`) |
 | Fonts | **Inter**, **Space Grotesk**, **Space Mono** | Self-hosted from Fontsource packages |
 | Toasts | **sonner** | Through the shadcn wrapper |
@@ -259,7 +259,7 @@ routes/
 │   └── household.tsx             # M-03
 ├── sign-in.tsx                   # M-02
 ├── sign-in_.records.tsx          # M-02: what happens to the records on this device
-├── _tabs.tsx                     # AppShell on phones, SidebarShell from 1024 px
+├── _tabs.tsx                     # AppShell on phones; from 1024 px SidebarShell in RootLayout
 ├── _tabs/
 │   ├── index.tsx                 # M-04 Home, W-02
 │   ├── bills.index.tsx           # M-05, W-03
@@ -287,6 +287,7 @@ routes/
 ├── reminders.tsx                 # M-20
 ├── ask.tsx                       # M-21
 ├── household.tsx                 # M-22
+├── privacy.tsx                   # the privacy notice; also at welcome/privacy, before there is a household
 ├── settings.tsx                  # M-23
 ├── sync.tsx                      # M-24
 ├── export.tsx                    # M-25
@@ -651,6 +652,8 @@ export function sumCentavos(amounts: readonly Centavos[]): Centavos {
 
 ## Ask
 
+**Version 1** runs on the device only. All app adapters set `supportsOnlineAsk` to false, regardless of sign-in and saved preferences. The remote flow below describes the deferred implementation exercised with scripted tests.
+
 ### Purpose
 
 Ask answers questions about the household's own records and turns a sentence into a filled-in form. It is the fastest way to a fact, not a character. It has no name beyond "Ask", no face and no small talk.
@@ -822,6 +825,17 @@ The code is in `packages/agent/src/brain/`. `answerLocally(question, records, wo
 - The amount of a draft was typed by the person. An amount from the records does not count there.
 - Every record in it came from a lookup. Others are left out.
 
+What a model wrote passes `isSafeModelText()` in `modelText.ts` first. It stops:
+
+- an amount without a sign, in words or as a percentage: "5000", "5k", "five thousand pesos", "12% more". Numbers up to 31 are left alone;
+- a date that is not in a lookup, in the question, or next to today;
+- a claim that something was saved, paid, changed or deleted, or will be;
+- advice, and opinions about how much the family spends.
+
+A name from the records is skipped only in quotes, because anybody in the family can call a shop "Rent is ₱5,000". The word lists are short and in both languages. They stop some true sentences too, and then the records are shown in fixed words. With a form, the words are always ours.
+
+The 40 questions of item 56 are in `apps/web/src/test/askQuestions.ts`. Run them again after every change of the prompt, the word lists or the model.
+
 When it returns null, `plainAnswer()` says what the lookup found, in fixed words.
 
 ### System prompt (draft v0 for the Edge Function)
@@ -958,7 +972,7 @@ export async function noteChange(
 
 1. The text goes to `askMachine`. `LocalBrain` tries first.
 2. If it answers, the text and the record rows are shown.
-3. If not, and the person is online and signed in, `answerRemotely()` sends the question, the language, the names of the categories and the last 10 turns, without their records, to the `ask` function.
+3. In version 1, an unsupported question gets local examples. Only in tests with online Ask enabled can `answerRemotely()` pass the question and context to the scripted service.
 4. The function returns lookups. `runTool()` checks each with `askToolCallSchema`, runs it on local data, and sends the results back. At most four rounds.
 5. The final answer is parsed with `askAnswerSchema` and checked by `amountsAreGrounded()`.
 6. The turn is saved to the local conversation. `track("ask_answered")` records the brain and the intent, not the text.
@@ -1251,7 +1265,7 @@ Secrets: `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, set with `supabase secrets 
 
 ## Wide Layout Architecture
 
-- Same app, same routes, same components. `_tabs.tsx` renders `AppShell` below 1024 px and `SidebarShell` from 1024 px.
+- Same app, same routes, same components. Below 1024 px `_tabs.tsx` renders `AppShell`. From 1024 px `SidebarShell`, in `RootLayout`, draws the sidebar, the top row and the list of the tab, and puts the open route in the side panel or the content. `layout/place.ts` decides which.
 - Lists become tables through `DataTable`, which takes the same rows as `ListCard`.
 - Opening a row on a wide screen shows the detail in a side panel. The URL changes the same way, so links work in both layouts.
 - Ask opens as a right-hand panel, 400 px wide.
@@ -1265,7 +1279,7 @@ Secrets: `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, set with `supabase secrets 
 - **Least data.** No full account or card numbers. No contacts. No location. GPS data is removed from photos.
 - **Access.** Row Level Security on every table and on Storage. Each rule has a test with a stranger, a viewer and a member.
 - **Secrets.** Only the publishable key and the project URL are in the app.
-- **AI.** Questions and lookup results go to the model provider only when the local brain cannot answer. Settings explains this and has a switch that keeps Ask on the device. Pick a provider that does not train on the data, and name it in the privacy notice.
+- **Ask.** Questions and lookup results stay on the device. Revisit consent, provider terms and the notice before any future online use.
 - **Logs.** No names, amounts, notes, shop names or questions in logs.
 - **Signing out** asks whether to keep or remove the records on the device, and warns when changes have not been sent.
 - **Account deletion** must be possible from inside the app before a Play Store release.
@@ -1274,7 +1288,7 @@ Secrets: `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, set with `supabase secrets 
 
 ## Internationalisation
 
-- Languages: English (`en`, default) and Filipino (`fil`). Keys are namespaced by area: `common`, `nav`, `home`, `bills`, `expenses`, `receipts`, `reports`, `budgets`, `reminders`, `ask`, `household`, `settings`, `sync`, `categories`, `errors`.
+- Languages: English (`en`, default) and Filipino (`fil`). Keys are namespaced by area: `common`, `nav`, `home`, `bills`, `expenses`, `receipts`, `reports`, `budgets`, `reminders`, `ask`, `household`, `settings`, `sync`, `categories`, `privacy`, `errors`.
 - Money: `₱2,450.75` in both languages.
 - Dates: `Dec 28, 2026` in English, `Dis 28, 2026` in Filipino, from `Intl.DateTimeFormat` with `en-PH` and `fil-PH`. Relative words for nearby days: today, tomorrow, in 3 days, 5 days overdue.
 - Filipino copy is written or reviewed by a native speaker on the team.
@@ -1283,6 +1297,8 @@ Secrets: `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, set with `supabase secrets 
 
 ## Environment Variables
 
+Vite mode `demo` uses the sample household and mock devices, ignores local environment files and disables developer screens, account setup and sync. The release scripts use separate builds and never select this mode.
+
 | Variable | Where | Purpose |
 |---|---|---|
 | `VITE_DATA_MODE` | web | `sample`, `local`. Not set: `sample` while developing, `local` in a build |
@@ -1290,6 +1306,7 @@ Secrets: `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, set with `supabase secrets 
 | `VITE_ENABLE_GALLERY` | web | Show `/dev/gallery` in non-development builds |
 | `VITE_SUPABASE_URL` | web | Project URL (Phase 8). Empty means device-only mode |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | web | Publishable key (Phase 8). The app stops at its start with any other kind of key |
+| `VITE_CONTACT_EMAIL` | web | In the privacy notice, for questions about somebody's data. A release needs it |
 | `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL` | Edge Function secrets | Ask |
 
 `VITE_` variables are built into the app and must never hold secrets.

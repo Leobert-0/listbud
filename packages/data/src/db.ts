@@ -63,5 +63,24 @@ export function openDb(name = "listbud"): ListBudDb {
     conflicts: "id, createdAt",
     syncState: "key",
   });
+  tryAgainAfterFailure(db);
   return db;
+}
+
+/**
+ * A full phone closes the database, and it cannot be opened again until there is space. Dexie keeps that first error
+ * for every later read and save, so "free some space, then try again" would never work.
+ */
+function tryAgainAfterFailure(db: ListBudDb): void {
+  const open = db.open.bind(db);
+  db.open = () => {
+    const opening = open();
+    // Later, because what waits for this opening has to get the error first, and not open it again at once.
+    opening.catch(() => setTimeout(() => forgetFailure(db), 0));
+    return opening;
+  };
+}
+
+function forgetFailure(db: ListBudDb): void {
+  if (db.hasFailed() && !db.hasBeenClosed()) db.close({ disableAutoOpen: false });
 }

@@ -6,6 +6,8 @@ import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig(({ mode }) => ({
+  // The public demo has no project, email address or developer settings.
+  ...(mode === "demo" && { envDir: false }),
   plugins: [
     tanstackRouter({ target: "react", autoCodeSplitting: true }), // must come before react()
     react(),

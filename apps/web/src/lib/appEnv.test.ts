@@ -2,6 +2,26 @@ import { describe, expect, it } from "vitest";
 import { readAppEnv } from "./appEnv";
 
 describe("readAppEnv", () => {
+  it("isolates the public demo from local settings and cloud accounts", () => {
+    expect(
+      readAppEnv({
+        DEV: false,
+        MODE: "demo",
+        VITE_DATA_MODE: "local",
+        VITE_DEVICE_MODE: "real",
+        VITE_ENABLE_GALLERY: "true",
+        VITE_SUPABASE_URL: "https://example.supabase.co",
+        VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_example",
+      }),
+    ).toEqual({
+      publicDemo: true,
+      dataMode: "sample",
+      deviceMode: "mock",
+      showDevScreens: false,
+      cloud: null,
+      contactEmail: null,
+    });
+  });
   it("uses sample data and mock devices in development", () => {
     expect(readAppEnv({ DEV: true })).toMatchObject({ dataMode: "sample", deviceMode: "mock" });
   });

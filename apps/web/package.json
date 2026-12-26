@@ -1,5 +1,6 @@
 {
   "name": "@listbud/web",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +10,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
     "test": "vitest run",
-    "e2e": "playwright test tests/e2e",
+    "e2e": "playwright test",
+    "screenshots": "playwright test --config playwright.screenshots.config.ts",
     "cap": "cap"
   },
   "dependencies": {

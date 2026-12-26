@@ -20,11 +20,13 @@ type Props = {
   isPdf?: boolean;
   /** What the sync is doing with the photo. */
   transfer?: "uploading" | "downloading";
+  /** It is open in the side panel. */
+  isOpen?: boolean;
   onPress?: () => void;
 };
 
 /** One photo in the grid of receipts. The photo shows the top, where the name of the shop is. */
-export function ReceiptTile({ name, amount, takenOn, url, isPdf = false, transfer, onPress }: Props) {
+export function ReceiptTile({ name, amount, takenOn, url, isPdf = false, transfer, isOpen = false, onPress }: Props) {
   const { t } = useTranslation("receipts");
   const { formatLocalDate } = useDomainHelpers();
   const language = useLanguage();
@@ -68,7 +70,12 @@ export function ReceiptTile({ name, amount, takenOn, url, isPdf = false, transfe
   return (
     <li className="relative min-w-0">
       {onPress ? (
-        <button type="button" onClick={onPress} className="block w-full rounded-sm text-left">
+        <button
+          type="button"
+          onClick={onPress}
+          aria-current={isOpen || undefined}
+          className={cn("block w-full rounded-sm text-left", isOpen && "outline-2 outline-ink outline-offset-4")}
+        >
           {content}
         </button>
       ) : (

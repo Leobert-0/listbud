@@ -6,10 +6,10 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 
 ## Current Status
 
-**Phase:** 10 (Ask Online). Phase 9 is done, except on a real Supabase project
-**Last completed:** Item 55 Remote brain and lookup loop (2026-12-26). Item 54 is done except the AI provider. Phase 6 still needs one night on a real phone: see item 37
+**Phase:** 12 (Release). Online Ask is deferred. Phases 8 and 9 still need hosted verification.
+**Last completed:** Item 62 Screenshot pass (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
 **In progress:** Item 43 Supabase project and CLI: the part in the repository is done (feat/43-supabase-setup). Item 44 still needs the generated types
-**Next:** Item 56 Ask safety and quality pass
+**Next:** The parts that need a person: a native speaker of Filipino (63), two real phones (64), the signing key, a contact email and the release gates (65)
 **Blocked:** The online project of item 43 needs the owner of a Supabase account. The steps are in `supabase/README.md`
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -144,24 +144,24 @@ Fill this in as items install packages. The planning references are in `library-
 
 ### Phase 10: Ask Online
 
-- [ ] 54 Ask Edge Function: everything except the AI provider is done (2026-12-26, feat/54-ask-function). `provider.ts` waits for question 5
+- [ ] 54 Ask Edge Function. Live provider and deployment deferred beyond version 1.
 - [x] 55 Remote brain and lookup loop (2026-12-26, feat/55-remote-brain). Tried with a scripted model, not with a real one
-- [ ] 56 Ask safety and quality pass
+- [ ] 56 Ask safety checks pass with a scripted provider. Live model tests deferred beyond version 1.
 
 ### Phase 11: Wide Layout
 
-- [ ] 57 Sidebar shell and dashboard (W-01, W-02)
-- [ ] 58 Bills and expenses tables (W-03, W-04)
-- [ ] 59 Receipts and reports (W-05, W-06)
-- [ ] 60 Household and settings (W-07)
+- [x] 57 Sidebar shell and dashboard (W-01, W-02) (2026-12-26, feat/57-sidebar-shell)
+- [x] 58 Bills and expenses tables (W-03, W-04) (2026-12-26, feat/58-tables)
+- [x] 59 Receipts and reports (W-05, W-06) (2026-12-26, feat/59-receipts-reports)
+- [x] 60 Household and settings (W-07) (2026-12-26, feat/60-settings-ask-panel)
 
 ### Phase 12: Release
 
-- [ ] 61 Sample household
-- [ ] 62 Screenshot pass
-- [ ] 63 Accessibility and Impeccable pass
-- [ ] 64 Device QA
-- [ ] 65 Release build
+- [x] 61 Sample household (2026-12-26, feat/61-sample-household)
+- [x] 62 Screenshot pass (2026-12-26, feat/62-screenshots)
+- [ ] 63 Accessibility and Impeccable pass: everything except the native speaker is done (2026-12-26, feat/63-accessibility)
+- [ ] 64 Device QA: done on the emulator (2026-12-26, feat/64-device-qa). Two real phones and one night wait for a person; the list is under the Device QA Log
+- [ ] 65 Release build: version 1.0.0, signing, the privacy notice and the release script are done (2026-12-26, feat/65-release-build). The real key, the production site and contact inbox and the gates below wait for a person
 
 ### After Version 1 (Phases 13 to 16)
 
@@ -182,7 +182,7 @@ One row per feature from the project brief. Status values: `planned`, `ui`, `loc
 | Track monthly bills with due dates | 16 to 18, 23 | planned | Yes | |
 | Categories | 06, 21 | planned | Yes | 16 built in |
 | Capture or upload receipt photos | 27 to 31 | planned | Yes | |
-| Dashboard | 15, 57 | planned | Yes | Home on phones, Dashboard on wide screens |
+| Dashboard | 15, 57 | built | Yes | Home on phones, Dashboard on wide screens |
 | Expense summaries and trends | 24, 32, 33 | planned | Yes | |
 | Budgets | 34 | planned | Yes | Added to the brief; confirm (question 9) |
 | Payment reminders | 36 to 38 | built, not yet tried on a real phone overnight | Yes | Android notifications; inside the app in a browser |
@@ -233,6 +233,7 @@ These were made while writing the context files. Each can still change cheaply b
 
 | Date | Decision | Reason | Files |
 |---|---|---|---|
+| 2026-12-26 | Free services only. Email sign-in, no Google, no online Ask, household deletion in item 73 | Owner decision on questions 5, 8, 16 and 17. The old Ask preference cannot send a question online. Review consent again before any future provider. | project-overview.md, architecture.md, build-plan.md, ui-rules.md, ui-registry.md |
 | 2026-12-25 | Bun uses the `hoisted` layout and exact versions (`bunfig.toml`) | New Bun workspaces default to `isolated`. The Android project that Capacitor generates points into `node_modules` | bunfig.toml |
 | 2026-12-25 | Biome skips Markdown, `.claude/` and `.impeccable/` | Its formatter rewrites the context files and `DESIGN.md`, which must not be edited | biome.json |
 | 2026-12-25 | `.claude/` is not committed; `.impeccable/config.json` is | The skill and its hook are installed per machine with `npx impeccable install`. The font exceptions are shared | .gitignore |
@@ -375,7 +376,37 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-26 | A form from the model always comes with our own words, never with those of the model | "I saved it" next to a form would be false | draftAnswer.ts |
 | 2026-12-26 | When the model fails after a lookup, that lookup is shown in fixed words. When it fails before one, Ask says why and offers questions that work | The records are right even when the sentence was not | answerRemotely.ts |
 | 2026-12-26 | New error code `limit-reached` | "Try again later" is wrong advice when the day is used up | result.ts |
-
+| 2026-12-26 | What the model writes passes `isSafeModelText()` before `acceptAnswer()`: amounts without a sign or in words, dates, claims to have saved or paid something, and advice. When in doubt the records are shown in fixed words | The prompt asks for all this, but only code can promise it. A sentence that is stopped without need costs little | modelText.ts, architecture.md |
+| 2026-12-26 | A name from the records does not vouch for an amount any more. In the text of a model it is left out of the checks only in quotes | A shop called "Rent is ₱5,000" would have made that sentence pass | amountCheck.ts, prompt.ts |
+| 2026-12-26 | `SidebarShell` is in `RootLayout`, not in `_tabs.tsx`, and draws the list of a tab itself | The routes of records and forms are beside `_tabs.tsx`, not inside it. Only the root can show a list and a record together. The open route keeps one place in the page, so turning a tablet keeps a half-filled form | architecture.md | Item 57 |
+| 2026-12-26 | In the wide layout forms open in the side panel, and pages from Settings in the content | A form is about a record of the list beside it. The panel has the width of a phone, so the forms need no second design | architecture.md, ui-registry.md | Item 57 |
+| 2026-12-26 | Add is slate while a panel or a page is open | There is one mint button on a screen, and then it is the one of the record or the form | ui-registry.md | Item 57 |
+| 2026-12-26 | The dashboard has two columns from about 1230 px, and one below. A panel takes the whole content when the list has no room beside it | With larger text at 1024 px, names broke into single letters. The limits follow the text size | ui-registry.md | Item 57 |
+| 2026-12-26 | New breakpoint `xl`, 1280 px | The 64 px gutters need more room than 1024 px has | ui-tokens.md | Item 57 |
+| 2026-12-26 | A list is a table from 36 rem of room, measured on the list and not on the window | With the side panel open, or with larger text, a wide window can have little room. Below it the rows of a phone stay | ui-registry.md | Item 58 |
+| 2026-12-26 | The tables are flat, without month or day headings | The headings of the columns sort all rows, and a sorted table has no months to group by. The first order is the one of the phone list | None | Item 58 |
+| 2026-12-26 | The entry row and the form in the side panel share one draft, and only one of them is on the screen | What was typed in one is in the other, and nothing is lost | None | Item 58 |
+| 2026-12-26 | Opening a record moves the focus to its title, and Escape or Close moves it back to its row | Without a mouse, a panel at the other side of the page would need many Tabs | ui-registry.md | Item 58 |
+| 2026-12-26 | A category opens in the side panel, beside the bars. Its month and the month of the list are one | "Categories beside their records" with the address and the screen that the phone has already | None | Item 59 |
+| 2026-12-26 | The photo in the side panel opens over the whole window, with zoom and rotate | 400 px is enough to know a receipt, and not to read a faded one | ui-registry.md | Item 59 |
+| 2026-12-26 | The section list of W-07 has General, Reminders, Categories, Export and Sync. Household and Budgets are pages of the sidebar | They have a row in the sidebar already. Two ways to one page, side by side, only make people wonder | None | Item 60 |
+| 2026-12-26 | One side panel at a time. Ask hides an open record or form without closing it, and a record opened from an answer takes the place of Ask | ui-rules.md has one panel of 400 px. What was typed in a form stays | ui-registry.md | Item 60 |
+| 2026-12-26 | The Ask panel stays open while going from list to list | "It pushes the content": the page beside it is there to be used | None | Item 60 |
+| 2026-12-26 | "Six months" is this calendar month and the five before it, counted from today. "From March" in the electricity story became: higher for four months, then down | With dates counted from today, a fixed month would leave the window | packages/mocks | Item 61 |
+| 2026-12-26 | The month in which groceries pass their budget is this month from the 20th, and the month before until then | A month that has just begun cannot be over, and exactly one month has to be | packages/mocks/src/expenses.ts | Item 61 |
+| 2026-12-26 | The sample conflict is an expense at a hardware shop. It shows on Sync after signing in, which takes any email in sample mode | Sync asks for an account first, as in the real app | None | Item 61 |
+| 2026-12-26 | `bun run screenshots` has its own Playwright config, and builds the sample household into `node_modules/.cache`, not into `dist` | An APK made after it must not get invented records | apps/web/playwright.screenshots.config.ts | Item 62 |
+| 2026-12-26 | The pictures go to `apps/web/screenshots/<language>/<size>/` and are not committed | They are made again in about a minute, and generated output stays out of Git | .gitignore | Item 62 |
+| 2026-12-26 | Ask reads the records directly for every question, not through `fetchQuery()` | A question asked just after the start failed in 4 of 72 tries: the first read was cancelled when the next bills were planned | apps/web/src/lib/askQueries.ts | Found in item 62 |
+| 2026-12-26 | A focused control keeps 4.5 rem free above it and 9 rem below it, in windows at least 28 rem high | With the Tab key, rows went under the title bar, the tab bar and the Save button | packages/ui/src/styles/base.css |
+| 2026-12-26 | In the wide layout the page and its panel are one `main`, and the title bar of a panel is not a second banner | A screen reader lists these parts, and two of the same kind say nothing | layout/StackShell.tsx |
+| 2026-12-26 | The large amount field shows focus as a thicker line under it, not as an outline | It has no box, and the line is what makes it a field. It does not move the layout | AmountField.tsx |
+| 2026-12-26 | After a failed opening, the database is closed so that the next read or save opens it again | A full phone closes it, and Dexie kept that error until a restart. "Free some space, then try again" did not work | packages/data/src/db.ts |
+| 2026-12-26 | A row of a list puts its amount below the name when the longest word and the amount do not fit side by side | At 130 percent text a name broke inside a word: "Supermarke-t". Nothing changes at the usual sizes | ListRow.tsx |
+| 2026-12-26 | The version is only in `apps/web/package.json`. Gradle and Settings read it there | Two places would differ one day | android/app/build.gradle, AboutSettings.tsx |
+| 2026-12-26 | A release is built with `bun run release:android` or `release:web`. The script sets the modes itself and refuses without a project, a contact address or a key | An `.env.local` copied from the example would put sample data in a release | infra/scripts/release.ts |
+| 2026-12-26 | The contact address of the privacy notice is `VITE_CONTACT_EMAIL` | The repository is public, and the address is not chosen yet | architecture.md |
+| 2026-12-26 | The privacy notice says that deleted records stay on the server, marked as deleted | It is how sync works. Item 73 erases them from inside the app | packages/i18n/src/resources/en/privacy.ts |
 
 ---
 
@@ -387,10 +418,7 @@ These were made while writing the context files. Each can still change cheaply b
 | 2 | Team members and adviser for `project-overview.md` | Team | Before any submission |
 | 3 | Which other Android phones will be used for testing? Since 2026-12-25 the everyday checks use an emulator, at the owner's request. A real phone, best a low-end one, is still needed for speed, the real camera and overnight reminders | Team | Item 04 |
 | 4 | Is Dexie accepted as the local database, or does the project require SQLite? Item 22 is built with Dexie, as decided below. Another database would replace `packages/data/src/local/` and the `repository.ts` files; the screens would not change | Team, adviser | As early as possible |
-| 5 | AI provider and monthly budget for Ask. It must support tool calls and not train on the data | Team | Item 54 |
 | 6 | SMTP provider for account emails | Team | Item 47 |
-| 7 | Where the browser version is hosted, and its address | Team | Item 65 |
-| 8 | Sign in with Google as well as email? It needs a deep link back into the APK | Team | Item 47 |
 | 9 | Budgets, export and the viewer role are additions to the brief. Keep them in version 1? | Team | Items 34, 35, 53 |
 | 10 | Which families will try the app, and how is their consent recorded? | Team | Phase 12 |
 | 11 | Check the two survey figures in `project-overview.md` against the PSA release | Team | Before any paper or pitch |
@@ -398,12 +426,14 @@ These were made while writing the context files. Each can still change cheaply b
 | 13 | Must an expense show who added it? `ui-rules.md` (M-11) lists "added by", but the record only has "paid by". Adding it changes the data model, so decide before item 22 if possible | Team | Item 22 |
 | 14 | Two cases of editing a bill where the rules may surprise someone. (a) An overdue, unpaid due date that was simply entered wrong stays after the date is corrected, because past periods are kept; today the way out is to delete the bill. (b) An amount typed for 28 December does not move along when the due date becomes 30 December. Should an edit replace a past period that is unpaid, and carry a typed amount to the new date of the same month? | Team | Before the family trial (Phase 12) |
 | 15 | On Android, records that are only on the phone have no protection when the phone runs out of space: the WebView refuses persistent storage, so Android may clear the database. Choices: (a) keep Dexie and rely on sync, which protects only families with an account; (b) Dexie plus a copy of the records in the app's own files, which Android does not clear; (c) SQLite, which needs a new native plugin. Recommended: (b), before any real family uses the app. Goes together with question 4 | Team, adviser | Before Phase 12, best before Phase 9 |
-| 16 | "Delete the household" is on the screen list of M-22 in `ui-rules.md` and in the roles table, but not in item 53 of the build plan. Item 73, after version 1, deletes an account and all household data. It cannot be undone for a whole family, and the photos need a job on the server, so it was left out. Is it needed in version 1? | Team | Item 62 |
-| 17 | Ask may send a question and the names, dates and amounts it needs to an AI service once somebody is signed in. This is on by default, as `architecture.md` says, with a line on the Ask screen and a switch in Settings. Should ListBud ask for permission before the first time instead? | Team | Before an AI provider is connected |
 
 ---
 
 ## Filipino Strings Needing Native Review
+
+- Review the public demo notice in `home.demo` (2026-12-26).
+
+- Review the new on-device wording in `privacy.ask.text` (2026-12-26).
 
 _List i18n keys whose Filipino value is missing or machine-drafted. Remove them once reviewed._
 
@@ -438,6 +468,10 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 - `common:spoken`, `common:form`, `common:method`, `common:search`, `bills:repeat`, `bills:reminder` (item 10)
 - **All of `packages/i18n/src/resources/fil/`** (item 07, machine-drafted). Look first at `errors.ts`, at `common.ts` under `day`, at "Sambahayan" for household, and at "pa ang kulang" for the balance
 - `settings:account.askHere`, `settings:account.askHereHelp`, `ask:privacyOnline`, `ask:cannot.failed`, `ask:cannot.limit` (item 55)
+- `bills:table` (item 57): Bill, Kategorya, Bayaran, Halaga, Kulang pa, Lagay
+- `expenses:form.saveShort`, `expenses:table.total` (item 58): I-save, Kabuuan
+- `settings:general` (item 60): Pangkalahatan
+- `privacy`, `settings:about` (item 65). The privacy notice also needs somebody who knows RA 10173
 
 ---
 
@@ -445,6 +479,9 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 
 | Date | Phone model | Android | Item | Camera and picker | Notifications | Notes |
 |---|---|---|---|---|---|---|
+| 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 65 | Take a photo, use it, still there after a restart | Five planned with Android at 09:00 on the right days, after notifications were allowed with adb | Release build, minified, 4 MB, signed with a throwaway key. Cold start 1.2 to 2.0 s in three tries. Household, expense, a bill through Ask, Privacy and Settings. No developer tools. Installed over itself, the records stayed |
+| 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 64 | Take a photo and save it; the picker opens and Back closes it | Not tried this time, see 37 and 38 | WebView, debug build. Clean install, and an update that kept every record. Cold start 2.1 to 2.5 s in five tries. Android text at 130 percent in both languages: nothing wider than the screen on 15 screens. Two devices with Chrome and the stand-in project: records made without a connection on both sides were on both afterwards, none twice. Full phone: three faults found and fixed, see the notes |
+| 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 63 | Not tried | Not tried | TalkBack 17, in English: swiped through parts of Home, Bills, Add a bill, Reports, Expenses, Receipts, Reminders, Ask, Household, Settings, Budgets and Categories, and read what it says in its log. Rows, chips, switches and amounts have a name and a role. Not done with a finger, by a person who uses it, or in Filipino |
 | 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 43 to 53 | Not tried | After leaving a household, Android had no reminders planned | Filipino, larger text, with the stand-in project. Create an account, put the household online, invite. Copy reaches the clipboard, Share opens the sheet with the code. A second person joined from Chrome |
 | 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 42 | Not tried | Not tried | Airplane mode, Filipino, larger text. A sentence filled in an expense. The shop that was typed was still there after the app was closed by force. Saved from the sheet. Fixed: a sheet that opened with the keyboard stayed short after it closed |
 | 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 41 | Not tried | Not tried | Airplane mode, Filipino, larger text. The Ask button opens the sheet with the keyboard; field and Send stay above it. Sent with the key of the keyboard. Back closes the keyboard, then the sheet |
@@ -458,9 +495,27 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 | 2026-12-25 | Emulator, 720 x 1560, 2 GB | 17 | 16 to 21 | Not tried | Not tried | Airplane mode, Filipino, larger text. Larger text survives a restart. Back closes the keyboard, the sheet, then the screen |
 | 2026-12-25 | vivo V2038 (6 GB) | 13 | 04 | Works: take, choose, cancel, and take or cancel after Android closed the app | Arrived within seconds of its time | WebView 159. File write, read and delete work. Network shows Wi-Fi; offline not tried on the phone |
 
+### Item 64: What a Person Still Has to Check
+
+On two real Android phones, one of them cheap. Add a row above for each phone.
+
+- [ ] Install the APK. Note the time from the tap on the icon to Home.
+- [ ] Airplane mode: add a bill, a payment and an expense, close the app from the list of recent apps, open it again.
+- [ ] Camera with a real receipt: the text can be read after zooming in. Then the photo picker.
+- [ ] Reminders: set one for the next morning, lock the phone, and leave it for the night. Note when it came. This also finishes item 37.
+- [ ] Phones that stop apps in the background (vivo, Oppo, Xiaomi, realme): the same after swiping the app away.
+- [ ] Back button on a form, a sheet and a photo.
+- [ ] The largest text of Android, and "Larger text" in Settings.
+- [ ] Filipino on every tab.
+- [ ] Both phones in one household, on the real project: one on mobile data with "Send photos on Wi-Fi only" turned on.
+
 ---
 
 ## Notes
+
+- 2026-12-26: [Public demo](https://listbud-demo.vercel.app) on Vercel Hobby (question 7). Fictional records only, no cloud sign-in or sync. The release is separate and needs a contact inbox and the remaining gates.
+
+- 2026-12-26: Items 41–65 merged into `dev` in order through PRs #13–#37. The tree matched `ee48d1d`. The remaining release checks still apply.
 
 _Add notes here as the build progresses: workarounds, patterns, anything that differs from the context files._
 
@@ -582,3 +637,29 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-26: The emulator reaches the stand-in project with `adb reverse tcp:54321 tcp:54321` and a build with `VITE_SUPABASE_URL=http://localhost:54321`. Android allows plain http to localhost in the WebView.
 - 2026-12-26: Item 54: `index.ts` was type-checked and started with Deno 2 (`npx deno`, outside the project). A session signed with the key of the project gets through, another key, an old session and no session get 401. The log had only the status and the time. **Needs a person:** the AI provider with its key and monthly limit (question 5), and `supabase functions deploy ask`.
 - 2026-12-26: Item 55 was tried in Chrome against `bun run fake:cloud --ask`, where a few fixed lines take the place of the model: an answer with its record, a made-up amount that did not reach the screen, no connection, and the switch in Settings. 360, 390 and 1024 px, English and Filipino with larger text.
+- 2026-12-26: Item 56: the 40 questions are in `apps/web/src/test/askQuestions.ts`, with answers read from the sample records by hand. `askSafety.test.ts` lets a model give each true answer, and 47 false ones to every question: none is shown. Two holes were found this way, both closed: names that contain an amount, and "I have paid Meralco" (the status "paid" counted as a name). **Needs a person:** the same questions with the real model, once there is one, and the Filipino word lists in `modelText.ts` need a native reader.
+- 2026-12-26: `scrollTo()` returns a promise in new versions of Chrome. An effect must not return it: `useEffect(() => element.scrollTo(...))` stops the app when it cleans up.
+- 2026-12-26: jsdom has no width. A test of the wide layout calls `installWidth()` and `setWidth(1440)` from `src/test/setWidth.ts`.
+- 2026-12-26: Item 57 was checked in Chrome at 390, 1024, 1280 and 1440 px, and at 360, 1024, 1280 and 1440 px in Filipino with larger text. It was not checked on a tablet or on the emulator.
+- 2026-12-26: In the wide layout the list stays on the screen while a form saves. `useRefresh({ whenShown: true })` leaves the reading to the next screen on a phone, but reads at once when it is wide.
+- 2026-12-26: Item 58 was checked in Chrome at 390, 1024, 1200, 1280 and 1440 px, in both languages and with larger text. Three expenses, opening one and going back were done with the keyboard only, on a build without a connection. Not checked: a tablet, and a screen reader.
+- 2026-12-26: **Correction about the detector, again.** The runs for Reminders and Home, for item 41 and for item 57 were given an address, so they scanned Welcome only: that is where the "Sample data" badge is. The real screens were scanned now through `--cdp`: 16 at 1440 px and 10 at 390 px. It found nothing but its hint about heading sizes on Receipts and Reminders. A sample build needs `VITE_DATA_MODE=sample`.
+- 2026-12-26: On the very first visit the service worker does not control the page yet. Opening a screen without a connection then reloads the page once. Records and drafts stay, because they are on the device.
+- 2026-12-26: Item 59 was checked in Chrome at 390, 1024, 1280 and 1440 px, in English and in Filipino with larger text. The photo of a form now has Rotate as well, because it is the same view.
+- 2026-12-26: Item 60 was checked in Chrome at 390, 1024, 1100 and 1440 px, in English, and in Filipino with larger text at 1024 px. The Sync section was not seen: it needs somebody who is signed in.
+- 2026-12-26: Item 61: the six months were checked in Chrome at 390 px in both languages (Home, Reports, Electricity, Budgets, Receipts, Sync) and at 1440 px in English. A script made the household for 288 days in 2026 to 2028: groceries were over in exactly one month each time.
+- 2026-12-26: Electricity shows ₱0.00 "spent so far" and its line falls to zero while the bill of this month is not paid. Reports count what was paid. This follows the rule, but may read as "no bill"; worth asking a tester.
+- 2026-12-26: Item 62: 80 pictures were made and looked at: numbers 1 to 18 and 20 to 23, in both languages and sizes. The spec also fails on an error in the console and on a screen that is wider than its window. Number 19, the notification on the lock screen, was taken on the emulator by moving its clock. To take it again: `adb shell locksettings set-disabled false`, the clock as in the note of item 37, and `adb exec-out screencap -p`.
+- 2026-12-26: The wide Ask page had its Clear button and its question field at the width of a phone. `tailwind-merge` does not know `max-w-phone`, so a second `max-w-` beside it does not replace it.
+- 2026-12-26: On a lock screen the title "3 araw na lang bago ang bayaran ng Rent" is cut before the name of the bill. **Needs a native speaker:** a title that starts with the name.
+- 2026-12-26: Item 63 was checked by script on the sample build. axe-core (run from outside the project, not a dependency) on 34 screens at 390 px, at 360 px and 1024 px in Filipino with larger text, at 1440 px, and at 200 percent zoom in Filipino: no contrast, name or overflow failures. What it still reports appears only while a menu or dialog is open and the page behind it is hidden. A second script went through each screen with the Tab key at three sizes. The Impeccable detector ran on 20 screens at 390 and 1440 px.
+- 2026-12-26: Accepted detector finding: `flat-type-hierarchy` on Receipts and Reminders. The sizes 16, 18 and 20 px come from `DESIGN.md`.
+- 2026-12-26: Fixed in item 63: focused rows under the bars, sort buttons narrower than 48 px, an empty heading on the wide page for a draft, a second banner, buttons outside `main`, an English key name after "Notifications", and "1990 pesos over 7990 pesos" read without a pause on Budgets.
+- 2026-12-26: **Needs a native speaker:** every Filipino string, starting with the review list above. Item 63 is ticked after that.
+- 2026-12-26: Item 64, the full phone: the disk of the emulator was filled with an empty file. Fixed: (1) after "Your phone is full", saving failed until a restart, also with space again; (2) a photo that did not fit said "Try again" in place of "Your phone is full"; (3) such a photo left its first part behind, which the app would have shown as the whole one. Afterwards, on the emulator: the message, the typed amount and the photo stay, and the same button saves once there is space.
+- 2026-12-26: To fill the emulator: `adb shell fallocate -l <size> /data/local/tmp/fill`, and keep writing small files, because Android empties caches to make space. Delete them afterwards.
+- 2026-12-26: Airplane mode does not cut `adb reverse`. To try the app without the stand-in project, use `adb reverse --remove tcp:54321` as well.
+- 2026-12-26: A change from another device can take up to a minute to show while the app is open. It took 49 s once.
+- 2026-12-26: Item 65, the release gates. Checked: no secret key in the repository, the APK or the browser build (`check:secrets`, also on the unpacked APK); access tests pass, on PGlite and not yet on the real project; developer and sample tools do not show in the release build and `/dev` pages refuse; records survive an update. **Open:** the name of the AI provider in the privacy notice (question 5) and a legal read of it; SMTP (question 6); one restored backup of the real database; a native speaker; hosting (question 7); item 73 for the Play Store.
+- 2026-12-26: The privacy notice says that the server is in Singapore. If the project is made in another region, change `privacy:server`.
+- 2026-12-26: `versionCode` is still 1. It goes up with every APK that leaves the team.

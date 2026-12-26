@@ -1,6 +1,8 @@
 import type { Centavos } from "@listbud/domain";
 import { useState } from "react";
+import { cn } from "../../lib/cn";
 import { type DomainHelpers, useDomainHelpers } from "../../lib/domainHelpers";
+import { fieldClasses } from "../../primitives/input";
 import { Field } from "../field/Field";
 
 type Props = {
@@ -14,10 +16,23 @@ type Props = {
   error?: string | undefined;
   /** The keypad is ready as soon as the form opens. */
   autoFocus?: boolean;
+  /** The size of other fields, without a label, for a row of a table. */
+  inRow?: boolean;
+  /** The ID of a form that this is not inside of. */
+  form?: string;
 };
 
 /** Accepts digits, commas and one point. It tidies the text when the person leaves, not while they type. */
-export function AmountField({ label, value, onChange, onBlur, autoFocus = false, ...field }: Props) {
+export function AmountField({
+  label,
+  value,
+  onChange,
+  onBlur,
+  autoFocus = false,
+  inRow = false,
+  form,
+  ...field
+}: Props) {
   const { formatPesos, parsePesos } = useDomainHelpers();
   const [text, setText] = useState(() => tidy(value, formatPesos));
 
@@ -32,13 +47,20 @@ export function AmountField({ label, value, onChange, onBlur, autoFocus = false,
   };
 
   return (
-    <Field label={label} {...field}>
+    <Field label={label} hideLabel={inRow} {...field}>
       {(control) => (
-        <div className="flex items-baseline gap-1 border-b border-slate-edge font-display text-stat-phone text-ink has-aria-invalid:border-danger has-focus-visible:border-ink">
+        <div
+          className={
+            inRow
+              ? cn(fieldClasses, "flex items-center gap-1 py-0 has-aria-invalid:border-danger")
+              : "relative flex items-baseline gap-1 border-b border-slate-edge font-display text-stat-phone text-ink after:absolute after:inset-x-0 after:-bottom-px after:hidden after:h-0.5 after:bg-ink has-aria-invalid:border-danger has-aria-invalid:after:bg-danger has-focus-visible:after:block"
+          }
+        >
           <span aria-hidden>₱</span>
           <input
             {...control}
             type="text"
+            form={form}
             inputMode="decimal"
             autoComplete="off"
             enterKeyHint="next"
@@ -51,7 +73,10 @@ export function AmountField({ label, value, onChange, onBlur, autoFocus = false,
               if (value !== null) setText(tidy(value, formatPesos));
               onBlur?.();
             }}
-            className="w-full min-w-0 border-0 bg-transparent font-display text-stat-phone text-ink outline-none tabular placeholder:text-mute"
+            className={cn(
+              "w-full min-w-0 border-0 bg-transparent tabular placeholder:text-mute",
+              inRow ? "self-stretch text-right" : "font-display text-stat-phone text-ink outline-none",
+            )}
           />
         </div>
       )}

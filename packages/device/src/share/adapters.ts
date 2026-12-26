@@ -1,6 +1,7 @@
 import { Directory, Filesystem } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
 import { err, logError, ok, type Result } from "@listbud/domain";
+import { isStorageFull } from "../files/fileErrors";
 import { toBase64 } from "../files/toBase64";
 
 /** What leaves the app, because the person asked for it. */
@@ -18,6 +19,9 @@ const FOLDER = "shared";
 
 function shareError(cause: unknown): Result<never> {
   logError("[device/share]", cause);
+  if (isStorageFull(cause)) {
+    return err({ code: "storage-full", messageKey: "errors:files.storageFull", cause, context: "[device/share]" });
+  }
   return err({ code: "unknown", messageKey: "errors:share.failed", cause, context: "[device/share]" });
 }
 

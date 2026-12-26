@@ -1,6 +1,7 @@
 import { cn } from "@listbud/ui";
 import type { ReactNode } from "react";
 import { useKeyboardOpen } from "@/lib/useKeyboardOpen";
+import { useSlot } from "./slot";
 
 type Props = {
   /** The main button, with w-full. */
@@ -13,14 +14,18 @@ type Props = {
 export function ActionBand({ children, secondary }: Props) {
   // Every line counts on a small phone with the keyboard open.
   const keyboardOpen = useKeyboardOpen();
+  const slot = useSlot();
+  const isPage = slot === "page" || slot === "top-page";
   return (
     <div
       className={cn(
-        "sticky bottom-0 z-sticky border-hairline border-t bg-surface px-4",
+        "sticky bottom-0 z-sticky border-hairline border-t bg-surface",
+        // In the content of the wide layout it starts where the form starts.
+        isPage ? "px-8 xl:px-16" : "px-4",
         keyboardOpen ? "py-2" : "pt-4 pb-[calc(var(--safe-bottom)+16px)]",
       )}
     >
-      <div className="mx-auto grid max-w-phone justify-items-center gap-2">
+      <div className={cn("grid justify-items-center gap-2", isPage ? "max-w-168" : "mx-auto max-w-phone")}>
         {children}
         {secondary}
       </div>

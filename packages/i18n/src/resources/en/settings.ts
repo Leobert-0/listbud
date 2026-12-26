@@ -1,5 +1,6 @@
 export const settings = {
   title: "Settings",
+  general: "General",
   language: {
     label: "Language",
     en: "English",
@@ -10,6 +11,8 @@ export const settings = {
   reduceMotion: "Reduce motion",
   reduceMotionHelp: "Changes appear at once, without moving.",
   records: "Records",
+  about: "About",
+  version: "ListBud {{version}}",
   account: {
     title: "Account",
     signIn: "Sign in",

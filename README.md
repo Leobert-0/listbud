@@ -4,7 +4,7 @@
 
 ListBud helps a family record what it spends, keep track of monthly bills, keep photos of receipts, and see what is due next. Everything is saved on the device first, so no screen waits for the internet. The app is in English and Filipino, and amounts are in Philippine pesos.
 
-> **Status: in development.** 53 of the items in the [build plan](context/build-plan.md) are done. The [progress tracker](context/progress-tracker.md) has the details.
+> **Status: in development.** 59 of the items in the [build plan](context/build-plan.md) are done. The [progress tracker](context/progress-tracker.md) has the details.
 
 ## What works now
 
@@ -12,6 +12,7 @@ ListBud helps a family record what it spends, keep track of monthly bills, keep 
 - **Expenses:** add, edit, search and filter, with totals by day.
 - **Receipts:** take, choose or drop a photo or a PDF, and link it to a new expense, a bill or a payment. Photos are made smaller, and their GPS position is removed.
 - **Reports:** what each month cost, by category, with the trend of a category and the usage of electricity and water.
+- **Wide screens:** a sidebar and a dashboard, tables for bills and expenses, and records and Ask that open beside their list. A month of expenses can be typed without the mouse.
 - **Budgets:** a monthly limit for a category or for all spending, and what is left of it.
 - **Export:** a spreadsheet (CSV) of any dates, and a backup file that can be restored into an empty household.
 - **Reminders:** Android notifications before a bill is due, at a time that you choose. In a browser they show inside the app.
@@ -22,7 +23,7 @@ ListBud helps a family record what it spends, keep track of monthly bills, keep 
 ## Planned
 
 - Accounts, a shared household and sync, with Supabase.
-- Ask: answers to harder questions, with a connection. The app and the server function are ready, and wait for the choice of an AI provider.
+- Online Ask is deferred. Version 1 keeps questions and answers on the device, including after email sign-in.
 
 ## Built with
 
@@ -47,6 +48,37 @@ Then open `http://localhost:5173`. This version uses an invented sample househol
 | `bun run lint` | Lint and format check |
 | `bun run check:deps` | Which package may use which |
 | `bun run android:run` | Build and open on a connected Android phone. Needs Android Studio |
+
+## Public demo
+
+[Try ListBud with fictional records](https://listbud-demo.vercel.app). Reloading restores the sample household. Use made-up information only. Accounts and sync are disabled.
+
+Run `bun run build:demo` for this version. To update the demo, copy only the contents of `apps/web/node_modules/.cache/listbud-demo` and `infra/vercel-demo/vercel.json` to an empty folder. Deploy that folder as a static site to the existing `listbud-demo` project on Vercel Hobby. Keep the release on a separate origin.
+
+## Release
+
+Put these in `apps/web/.env.local`: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` and `VITE_CONTACT_EMAIL`. The version is in `apps/web/package.json`. `versionCode` in `apps/web/android/app/build.gradle` goes up by one with every APK that leaves the team.
+
+**APK.** Make the signing key once, and keep two copies in different places. Without it there are no more updates for people who have the app.
+
+```sh
+keytool -genkeypair -keystore listbud.jks -alias listbud -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Then write `apps/web/android/keystore.properties`. Git ignores both files.
+
+```properties
+storeFile=C:/safe/place/listbud.jks
+storePassword=...
+keyAlias=listbud
+keyPassword=...
+```
+
+`bun run release:android` builds the signed APK. It needs `JAVA_HOME` (Java 21) and `ANDROID_HOME`.
+
+**Browser version.** `bun run release:web` makes `apps/web/dist`. Put it on a host with HTTPS that answers every unknown path with `index.html`.
+
+The release gates are at the end of [the build plan](context/build-plan.md).
 
 ## Where things are
 

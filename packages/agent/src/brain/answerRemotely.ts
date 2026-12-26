@@ -1,9 +1,11 @@
-import { err, ok, type Result } from "@listbud/domain";
+import { addDays, err, type LocalDate, ok, type Result } from "@listbud/domain";
 import type { Language } from "@listbud/i18n";
+import { firstDayOf, lastDayOf } from "@listbud/ledger";
 import { plainAnswer } from "../answers/plainAnswer";
 import type { AnswerWords } from "../answers/words";
 import type { AskTurn } from "../conversation/askMachine";
 import { acceptAnswer } from "../guardrails/acceptAnswer";
+import { isSafeModelText } from "../guardrails/modelText";
 import { type LookupResult, runLookup } from "../lookups/runLookup";
 import type { AskCategory, AskRecords } from "../records";
 import {
@@ -58,7 +60,8 @@ export async function answerRemotely(
     const reply = askReplySchema.safeParse(sent.data);
     if (!reply.success) break;
     if (reply.data.kind === "answer") {
-      const answer = check(reply.data.answer, { question, results, records, words });
+      const calls = rounds.flatMap((round) => round.map(({ call }) => call));
+      const answer = check(reply.data.answer, { question, results, records, words, calls });
       if (!answer) break;
       return ok({ intent: results.at(-1)?.name ?? (answer.draft ? "draft" : "none"), answer });
     }
@@ -76,13 +79,31 @@ export async function answerRemotely(
   return err({ code: "invalid-data", messageKey: "errors:ask.failed", context: "[agent/answerRemotely]" });
 }
 
-type Basis = { question: string; results: readonly LookupResult[]; records: AskRecords; words: AnswerWords };
+type Basis = {
+  question: string;
+  results: readonly LookupResult[];
+  calls: readonly AskToolCall[];
+  records: AskRecords;
+  words: AnswerWords;
+};
 
-function check(candidate: AskAnswer, { question, results, records, words }: Basis): AskAnswer | null {
-  if (!candidate.draft) return acceptAnswer(candidate, { question, results });
+function check(candidate: AskAnswer, { question, results, records, words, calls }: Basis): AskAnswer | null {
+  if (!candidate.draft) {
+    const { today } = records;
+    const dates = [addDays(today, -1), today, addDays(today, 1), ...calls.flatMap(datesOf)];
+    const isSafe = [candidate.text, ...candidate.suggestions].every((text) =>
+      isSafeModelText(text, { question, results, dates }),
+    );
+    return isSafe ? acceptAnswer(candidate, { question, results }) : null;
+  }
   const draft = withKnownCategory(candidate.draft, records.categories);
   const about = draft.kind === "bill" ? plain(draft.name) : "";
   return draftAnswer(draft, { question, about }, records, words);
+}
+
+function datesOf({ args }: AskToolCall): LocalDate[] {
+  if ("month" in args) return [firstDayOf(args.month), lastDayOf(args.month)];
+  return [args.from, args.to].filter((date) => date !== undefined);
 }
 
 /** The form asks for a category when this one is not there, or is one for the other kind of record. */

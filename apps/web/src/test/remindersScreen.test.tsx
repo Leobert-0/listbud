@@ -87,7 +87,8 @@ describe("the settings of reminders", () => {
       ),
     );
     expect(notifications.scheduled().some(({ body }) => body.includes("₱"))).toBe(true);
-    await user.click(screen.getByRole("switch", { name: /Hide amounts/ }));
+    // The page is there again once the sheet with the times has closed.
+    await user.click(await screen.findByRole("switch", { name: /Hide amounts/ }));
     await waitFor(() => expect(notifications.scheduled().some(({ body }) => body.includes("₱"))).toBe(false));
   });
 

@@ -14,6 +14,7 @@ export async function loadSampleHousehold(db: ListBudDb, seed: SampleSeed): Prom
     await db.expenses.bulkPut(sample.expenses);
     await db.receipts.bulkPut(sample.receipts);
     await db.budgets.bulkPut(sample.budgets);
+    await db.conflicts.bulkPut(sample.conflicts);
     await setHouseholdId(db, sample.household.id);
   });
 }

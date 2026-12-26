@@ -44,6 +44,15 @@ describe("the report of a month", () => {
   });
 });
 
+describe("a chart of twelve months", () => {
+  it("has a year, and every month of it can be chosen", () => {
+    const { months } = monthReport([], { month: "2026-12", today: TODAY, categoryIds, count: 12 });
+    expect(months.map((total) => total.month)).toEqual(reportMonths([], TODAY, 12).reverse());
+    expect(months).toHaveLength(12);
+    expect(months[0]?.month).toBe("2026-01");
+  });
+});
+
 describe("the months to choose from", () => {
   it("goes back to the first record, without leaving out an empty month", () => {
     expect(reportMonths([entry("2026-12-01", 1_00), entry("2026-05-31", 1_00)], TODAY)).toEqual(

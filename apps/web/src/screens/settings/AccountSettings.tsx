@@ -14,8 +14,9 @@ import {
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSlot } from "@/layout/slot";
 import { useHousehold } from "@/lib/queries";
-import { useConflicts, useSyncProgress } from "@/lib/syncQueries";
+import { useSyncWords } from "@/lib/useSyncWords";
 import { useIsSample } from "@/providers/DataProvider";
 import { useCloud } from "@/providers/SyncProvider";
 import { usePreferences } from "@/stores/preferences";
@@ -25,27 +26,31 @@ import { useSession } from "@/stores/session";
 export function AccountSettings() {
   const { t } = useTranslation(["settings", "sync", "household"]);
   const navigate = useNavigate();
-  const { isAvailable, sync } = useCloud();
+  const { isAvailable, supportsOnlineAsk, sync } = useCloud();
   const { uploadOnWifiOnly, setUploadOnWifiOnly, askOnDeviceOnly, setAskOnDeviceOnly } = usePreferences();
   const isSample = useIsSample();
   const account = useSession((state) => state.account);
   const household = useHousehold();
   const [leaving, setLeaving] = useState(false);
   const status = useSyncWords();
+  // In the wide layout the sidebar and the list of sections have these rows.
+  const isScreen = useSlot() === "screen";
   if (!isAvailable) return null;
   const isOnlyHere = !isSample && household.data?.createdBy === null;
   return (
     <section className="grid gap-3">
       <SectionHeading title={t("account.title")} />
       <ListCard label={t("account.title")}>
-        <SettingRow label={t("household:title")} onPress={() => void navigate({ to: "/household" })} />
+        {isScreen ? (
+          <SettingRow label={t("household:title")} onPress={() => void navigate({ to: "/household" })} />
+        ) : null}
         {account ? (
           <>
             {isOnlyHere ? (
               <SettingRow label={t("account.putOnline")} onPress={() => void navigate({ to: "/sign-in/records" })} />
-            ) : (
+            ) : isScreen ? (
               <SettingRow label={t("sync:title")} value={status} onPress={() => void navigate({ to: "/sync" })} />
-            )}
+            ) : null}
             <SwitchRow
               label={t("account.wifiOnly")}
               helper={t("account.wifiOnlyHelp")}
@@ -55,12 +60,14 @@ export function AccountSettings() {
                 if (!wifiOnly) void sync.now();
               }}
             />
-            <SwitchRow
-              label={t("account.askHere")}
-              helper={t("account.askHereHelp")}
-              checked={askOnDeviceOnly}
-              onChange={setAskOnDeviceOnly}
-            />
+            {supportsOnlineAsk ? (
+              <SwitchRow
+                label={t("account.askHere")}
+                helper={t("account.askHereHelp")}
+                checked={askOnDeviceOnly}
+                onChange={setAskOnDeviceOnly}
+              />
+            ) : null}
             <SettingRow label={t("account.signOut")} onPress={() => setLeaving(true)} />
           </>
         ) : (
@@ -73,18 +80,6 @@ export function AccountSettings() {
       <SignOutDialog open={leaving} onClose={() => setLeaving(false)} />
     </section>
   );
-}
-
-/** What needs attention, or what waits. Nothing when all is well. */
-function useSyncWords(): string {
-  const { t } = useTranslation("sync");
-  const conflicts = useConflicts().data?.length ?? 0;
-  const progress = useSyncProgress();
-  if (conflicts > 0) return t("short.compare", { count: conflicts });
-  if (!progress) return "";
-  if (progress.problems.length > 0) return t("short.problem");
-  const count = progress.records + progress.photos;
-  return count > 0 ? t("short.waiting", { count }) : "";
 }
 
 function SignOutDialog({ open, onClose }: { open: boolean; onClose: () => void }) {

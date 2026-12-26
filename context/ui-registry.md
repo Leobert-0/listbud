@@ -61,7 +61,7 @@ Status `built`, each with its own section in `/dev/gallery`. The full class stri
 |---|---|---|---|
 | Button | button.tsx | `primary`, `primary-on-dark`, `slate`, `slate-on-dark`, `danger`, `link`, `icon`, `icon-on-dark`; size `default`, `sm`; hover, pressed, focus, disabled, loading | `variant` is required. Icon buttons need an `aria-label`. `icon` is replaced by the loader after 300 ms. `asChild` for router links |
 | Dialog | dialog.tsx | `tone`: `default`, `danger` | `DialogTitle` and a cancel button always. A danger dialog ignores taps outside and opens with no button focused |
-| Drawer | drawer.tsx | `height`: `content` (up to three quarters of the screen), `full` | `DrawerTitle` always. Rows go in `DrawerBody`, which scrolls. Drag, tap outside or Escape closes it |
+| Drawer | drawer.tsx | `height`: `content` (up to three quarters of the screen), `full` | `DrawerTitle` always. Rows go in `DrawerBody`, which scrolls. Drag, tap outside or Escape closes it. `DrawerBody` scrolls to a button that gets the focus |
 | Input | input.tsx | Default, focus, error (`aria-invalid`), disabled, `icon` | `fieldClasses` is shared with Textarea and Select |
 | Textarea | textarea.tsx | Default, focus, error, disabled | Grows with its text |
 | Label | label.tsx | Default, `optional` (pass the translated word) | |
@@ -86,7 +86,7 @@ Status `built`, in the gallery sections Money and dates, Badges, List, Category 
 | Component | Props | Notes |
 |---|---|---|
 | Card | `as`, `className` | Cannot be tapped. A group that can is a ListRow |
-| ListCard / ListRow | `label`; `leading`, `title`, `subtitle`, `trailing`, `onPress`, `disabled` | One card per list. The whole row is the target |
+| ListCard / ListRow | `label`; `leading`, `title`, `subtitle`, `trailing`, `onPress`, `disabled` | One card per list. The whole row is the target. `trailing` goes below when it does not fit beside the longest word |
 | SectionHeading | `title`, `action` | A real `h2`, with no label above it |
 | StatusBadge | `status` | The only way to show a bill status. Wrap it in `Swap` where it can change |
 | LabelBadge | text | 10 px, for "Sample data" |
@@ -104,10 +104,10 @@ Status `built`, in the gallery sections Money and dates, Badges, List, Category 
 | ErrorNote | `message`, `onRetry` | Takes the place of the content |
 | OptionSheet | `label`, `placeholder`, `options`, `value`, `onChange` | In place of a dropdown on phones |
 | InitialsAvatar | `name` | 36 px |
-| DataTable | `label`, `columns`, `rows`, `rowId`, `selectedId`, `onSelect`, `initialSort` | Wide screens: W-02, W-03, W-04. Arrow keys and Enter. A column can have a `total` |
+| DataTable | `label`, `columns`, `rows`, `rowId`, `selectedId`, `onSelect`, `initialSort` | Wide screens: W-02, W-03, W-04. Arrow keys and Enter. A column can have a `total`. `rowsShown` for a long list, `startId` for the row the keyboard starts from, `entry` for a `tr` with fields |
 | Field | `label`, `optional`, `helper`, `error` | The child is a function that gets the `id` and `aria-` props |
-| AmountField | `label`, `value`, `onChange`, `error`, `autoFocus` | Centavos or null. Tidies its text on blur |
-| DateField | `label`, `value`, `today`, `onChange`, `quickDays`, `min`, `max`, `error` | `quickDays={false}` for a first due date. `value` may be null |
+| AmountField | `label`, `value`, `onChange`, `error`, `autoFocus`, `inRow` for a row of a table | Centavos or null. Tidies its text on blur. Focus is a 2 px line under it |
+| DateField | `label`, `value`, `today`, `onChange`, `quickDays`, `min`, `max`, `error`, `inRow` for a row of a table | `quickDays={false}` for a first due date. `value` may be null |
 | CategoryPicker | `label`, `categories`, `value`, `onChange`, `error` | Pass the most used first. The chosen one is always a chip |
 | MethodPicker | `label`, `value`, `onChange` | |
 | RepeatPicker | `label`, `value`, `onChange`, `nextDates` | The form gets the dates from `dueDatesUntil()` |
@@ -174,23 +174,32 @@ Status `built`.
 | PasswordForm, ConfirmEmailForm, ResetForm | `apps/web/src/screens/welcome/` | The forms of M-02. A code from an email finishes a new account and a new password |
 | JoinStep | `apps/web/src/screens/welcome/JoinStep.tsx` | The invite code, in M-03 and for a device that has records already |
 | RecordsChoiceScreen | `apps/web/src/screens/welcome/RecordsChoiceScreen.tsx` | `/sign-in/records`. What happens to the records on this device. Rows for the choices, a dialog before anything moves |
-| AccountSettings | `apps/web/src/screens/settings/AccountSettings.tsx` | The Account group of M-23, with the switches for photos on Wi-Fi and "Ask on this device only". Hidden in a build without a project |
+| AccountSettings | `apps/web/src/screens/settings/AccountSettings.tsx` | The Account group of M-23, with the Wi-Fi photo switch. Version 1 hides the online Ask switch. Hidden in a build without a project |
 
 ### Shells and navigation (item 12)
 
-Status `built`, except `SidebarShell` (item 57). See them at `/dev/shell/form`, `/dev/shell/photo` and `/dev/shell/plain`; the tab shell is every tab screen.
+Status `built`. See them at `/dev/shell/form`, `/dev/shell/photo` and `/dev/shell/plain`; the tab shell is every tab screen.
 
 | Part | Path | Notes |
 |---|---|---|
 | AppShell | `apps/web/src/layout/AppShell.tsx` | `tab`. The page itself scrolls. Each tab keeps its position, and its filters in the session store |
-| StackShell | `apps/web/src/layout/StackShell.tsx` | `title`, `action`, `footer` (an ActionBand) |
+| StackShell | `apps/web/src/layout/StackShell.tsx` | `title`, `action`, `footer` (an ActionBand). In the wide layout it reads its slot: a record has Close, a form has Back, and the title is an h2. Its `header` and `main` count only when it is the whole screen |
+| SidebarShell | `apps/web/src/layout/SidebarShell.tsx` | From 1024 px, around the outlet in RootLayout. `place.ts` says where each path goes: a tab, a record or form in the 400 px panel, a page, or the full screen |
+| Sidebar, AddMenu | `apps/web/src/layout/` | Only SidebarShell uses them. AddMenu is mint on a tab and slate beside a record, form or page |
+| BillsTable | `apps/web/src/screens/bills/BillsTable.tsx` | `label`, `summaries`, `columns`, `today`, `rowsShown`. DataTable with the bills. A row opens the bill, and the open one is marked |
+| ExpensesTable, ExpenseEntry | `apps/web/src/screens/expenses/` | The expenses with the total of the filter, and a row to add one after another. Enter saves |
+| SettingsSections | `apps/web/src/layout/SettingsSections.tsx` | W-07. The list of sections beside the open one. Only SidebarShell uses it |
+| AskPanel | `apps/web/src/screens/ask/AskPanel.tsx` | Ask in the 400 px panel, with SlidePanel. AskSheet is for phones |
+| ReceiptPanel | `apps/web/src/screens/receipts/ReceiptPanel.tsx` | W-05. The photo, Share, and the record in the side panel. ReceiptViewerScreen chooses it |
+| useRoom | `apps/web/src/layout/room.ts` | The width of the list in rem. `TABLE_ROOM` says from where a list is a table |
 | PhotoShell | `apps/web/src/layout/PhotoShell.tsx` | `title`, `action` (one, such as a menu), `photo`, `controls`, `footer`. Turns the status bar icons light |
 | CaptureScreen | `apps/web/src/screens/capture/CaptureScreen.tsx` | M-12. A sheet, and from 1024 px (`useIsWide()`) a dialog with a `FileDrop`. Errors show below the choices |
 | PlainShell | `apps/web/src/layout/PlainShell.tsx` | `actions` at the bottom |
 | ActionBand | `apps/web/src/layout/ActionBand.tsx` | Main button as the child, `secondary` text button |
 | TabBar, AddButton, AddSheet | `apps/web/src/layout/` | Only AppShell uses them |
 | UnsavedChangesGuard | `apps/web/src/layout/UnsavedChangesGuard.tsx` | `when`, `onLeave`. Goes inside a form; turn it off before leaving after a save |
-| RootLayout | `apps/web/src/layout/RootLayout.tsx` | The one Toaster and the Android back button |
+| RootLayout | `apps/web/src/layout/RootLayout.tsx` | The one Toaster and the Android back button. The public demo skips the reminder prompt |
+| HomeScreen | `apps/web/src/screens/home/HomeScreen.tsx` | In the public demo, Home and the wide dashboard explain that records reset on reload and ask for fictional data only |
 
 ### Brand (item 11)
 
@@ -271,7 +280,7 @@ Status `built` (items 41 and 42). All in `apps/web/src/screens/ask/`.
 | Component | Notes | Used by |
 |---|---|---|
 | Ask button | Header icon button, `message-square-text`, named "Ask about your records". Part of AppShell | AppShell, SidebarShell |
-| AskSheet | Drawer at full height with the conversation, "Full screen" and a close icon. On the canvas colour, so record cards look as on M-21. In the root layout; `useAsk().setOpen(true)` opens it. It closes when the screen changes. Before the first question it says that questions may go to an AI service, when they may | Any screen |
+| AskSheet | Drawer at full height with the conversation, "Full screen" and a close icon. On the canvas colour, so record cards look as on M-21. In the root layout; `useAsk().setOpen(true)` opens it. It closes when the screen changes. Version 1 keeps all questions on the device | Any screen |
 | AskConversation | Questions, answers, records, suggestions, waiting and failure; a `log`, so new answers are announced. The last question scrolls to the top | M-21, AskSheet, SidePanel |
 | Answer | `turn`, `records`, `isLatestDraft`. The text, the records and the form of one answer. After Save or Discard it moves into view and takes the focus | AskConversation |
 | AnswerRecords | `refs`, `records`. Bills, payments and expenses as normal rows, receipts as small photos. Shows them as they are now, and leaves out deleted ones | AskConversation |
@@ -292,6 +301,7 @@ Status `built` (items 41 and 42). All in `apps/web/src/screens/ask/`.
 | SyncProblems | `apps/web/src/screens/sync/SyncProblems.tsx`. A ListCard with what the server refused and why, and one "Try again" (slate) | M-24 |
 | SettingRow, SwitchRow | `packages/ui/src/components/setting-row/SettingRow.tsx`. A row that opens a screen, with a value and a chevron; and a row that is a switch, with an optional `helper`, whose whole height is the touch target | M-20, M-23 |
 | IconPicker | `packages/ui/src/components/icon-picker/IconPicker.tsx`. The 16 category pictures as radio buttons, each with a name for screen readers | M-19 |
+| AboutSettings, PrivacyScreen | `apps/web/src/screens/settings/AboutSettings.tsx`, `apps/web/src/screens/privacy/PrivacyScreen.tsx`. The version and privacy notice explain on-device Ask, including after sign-in. Without a project the parts about the server are left out | M-23 |
 | ReadingSettings | `apps/web/src/screens/settings/ReadingSettings.tsx`. Language, larger text, reduce motion | M-01, M-23 |
 | useChangeCategory, useAddCategory | `apps/web/src/lib/categoryQueries.ts`. A switch shows its change at once; a failure puts it back and says why | M-19 |
 

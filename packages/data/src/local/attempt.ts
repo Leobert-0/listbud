@@ -29,9 +29,10 @@ export async function attempt<T>(context: string, work: () => PromiseLike<T>): P
   }
 }
 
-/** Some browsers hide the real reason inside an AbortError. */
+/** Some browsers hide the real reason inside an AbortError. Android first says UnknownError, with the reason in words. */
 function isStorageFull(cause: unknown): boolean {
   if (typeof cause !== "object" || cause === null) return false;
   if ("name" in cause && cause.name === "QuotaExceededError") return true;
+  if ("message" in cause && String(cause.message).includes("FILE_ERROR_NO_SPACE")) return true;
   return "inner" in cause && isStorageFull(cause.inner);
 }

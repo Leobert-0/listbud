@@ -15,8 +15,11 @@
     "dev": "turbo run dev --filter=@listbud/web",
     "fake:cloud": "bun supabase/tests/serve.ts",
     "build": "turbo run build",
+    "build:demo": "bun run --cwd apps/web vite build --mode demo --outDir node_modules/.cache/listbud-demo",
     "android:sync": "bun run --cwd apps/web build:android && bun run --cwd apps/web cap sync android",
     "android:run": "bun run android:sync && bun run --cwd apps/web cap run android",
+    "release:android": "bun infra/scripts/release.ts android",
+    "release:web": "bun infra/scripts/release.ts web",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "e2e": "bun run --cwd apps/web e2e",
@@ -25,7 +28,7 @@
     "check:deps": "bun infra/scripts/check-deps.ts",
     "check:secrets": "bun infra/scripts/check-secrets.ts",
     "check:design": "npx impeccable detect http://localhost:5173",
-    "screenshots": "bun run --cwd apps/web playwright test tests/screenshots"
+    "screenshots": "bun run --cwd apps/web screenshots"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",

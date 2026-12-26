@@ -4,7 +4,7 @@ const PORT = 4173;
 
 /** The built app, because only a build has the service worker that opens it without a connection. */
 export default defineConfig({
-  testDir: "tests",
+  testDir: "tests/e2e",
   testMatch: "**/*.spec.ts",
   forbidOnly: Boolean(process.env.CI),
   reporter: "list",

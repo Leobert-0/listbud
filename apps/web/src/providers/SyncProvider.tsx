@@ -2,6 +2,7 @@ import type { ListBudDb } from "@listbud/data";
 import { type Cloud, createCloud } from "@listbud/sync";
 import { useQueryClient } from "@tanstack/react-query";
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
+import { appEnv } from "@/lib/appEnv";
 import { createPhotoStore } from "@/lib/photoStore";
 import { createMissingCloud, createSampleCloud } from "@/lib/standInClouds";
 import { supabase } from "@/lib/supabase";
@@ -36,6 +37,7 @@ export function SyncProvider({ db, cloud, children }: Props) {
   const { network } = useDevice();
   const [value] = useState((): CloudContextValue => {
     if (cloud) return { ...cloud, isAvailable: true };
+    if (appEnv.publicDemo) return { ...createMissingCloud(), isAvailable: false };
     if (!db) return { ...createSampleCloud(), isAvailable: true };
     if (!supabase) return { ...createMissingCloud(), isAvailable: false };
     const photos = createPhotoStore(files);

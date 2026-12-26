@@ -49,6 +49,14 @@ export const bills = {
     saved: "Bill saved",
   },
   paidOn: "Paid {{date}}",
+  table: {
+    name: "Bill",
+    category: "Category",
+    due: "Due",
+    amount: "Amount",
+    left: "Left to pay",
+    status: "Status",
+  },
   toPay: {
     left: "<amount/> still to pay in {{month}}",
     nothing: "Nothing left to pay in {{month}}",

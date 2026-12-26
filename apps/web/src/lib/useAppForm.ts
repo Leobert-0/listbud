@@ -68,7 +68,9 @@ export function useAppForm<Input extends FieldValues, Output>({
 /** The first one on the screen, which is not always the first that was registered. */
 function focusFirstError(errors: FieldErrors, event?: { target?: unknown }): void {
   if (!(event?.target instanceof HTMLFormElement)) return;
-  const fields = event.target.querySelectorAll<HTMLElement>("[data-field], input[name], textarea[name]");
+  // In a row of a table the fields are beside the form element, because a form cannot be around a row.
+  const area = event.target.closest("tr") ?? event.target;
+  const fields = area.querySelectorAll<HTMLElement>("[data-field], input[name], textarea[name]");
   const field = [...fields].find((element) => get(errors, element.dataset.field ?? element.getAttribute("name") ?? ""));
   const control = field?.dataset.field ? field.querySelector<HTMLElement>("input, button") : field;
   control?.focus({ preventScroll: true });

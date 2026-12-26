@@ -37,6 +37,9 @@ describe("Bills with the sample household", () => {
       "February 2027",
       "November",
       "October",
+      "September",
+      "August",
+      "July",
     ]);
     expect(rowsOf("December")[0]?.textContent).toContain("Internet");
   });

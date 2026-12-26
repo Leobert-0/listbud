@@ -13,6 +13,7 @@
     },
     "apps/web": {
       "name": "@listbud/web",
+      "version": "1.0.0",
       "dependencies": {
         "@capacitor/android": "9.2.1",
         "@capacitor/app": "9.0.3",

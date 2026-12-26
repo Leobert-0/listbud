@@ -1,5 +1,6 @@
 export const home = {
   title: "Home",
+  demo: "This demo resets on reload. Use made-up records only.",
   empty: {
     noBills: "Add your first bill to see what is due next.",
     noExpenses: "What you spend will show here, latest first.",

@@ -120,7 +120,7 @@ describe("one category", () => {
   });
 
   it("has no usage for other categories, and says when a month is empty", async () => {
-    openApp("/reports/groceries?month=2026-08");
+    openApp("/reports/insurance?month=2026-08");
     await screen.findByText("No payments or expenses in August.");
     expect(screen.queryByText(/kWh/)).toBeNull();
   });

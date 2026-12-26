@@ -8,6 +8,8 @@ type ControlProps = { id: string; "aria-invalid": boolean; "aria-describedby": s
 type Props = {
   label: string;
   optional?: boolean;
+  /** Where a heading says it already, such as in a table. Screen readers still read the label. */
+  hideLabel?: boolean;
   helper?: string | undefined;
   /** Already translated. It says what to do. */
   error?: string | undefined;
@@ -15,13 +17,17 @@ type Props = {
   children: (control: ControlProps) => ReactNode;
 };
 
-export function Field({ label, optional = false, helper, error, children }: Props) {
+export function Field({ label, optional = false, hideLabel = false, helper, error, children }: Props) {
   const { t } = useTranslation("common");
   const id = useId();
   const messageId = `${id}-message`;
   return (
     <div>
-      <Label htmlFor={id} {...(optional ? { optional: t("optional") } : {})}>
+      <Label
+        htmlFor={id}
+        {...(hideLabel && { className: "sr-only" })}
+        {...(optional ? { optional: t("optional") } : {})}
+      >
         {label}
       </Label>
       {children({

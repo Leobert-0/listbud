@@ -54,15 +54,29 @@ describe("Ask", () => {
     ]);
   });
 
+  it("answers a question from before the records were read, while the app reads them again", async () => {
+    const { queryClient } = openApp("/ask");
+    const field = await screen.findByLabelText("Your question");
+    fireEvent.change(field, { target: { value: "What's overdue?" } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Send" }));
+      // As when the bills of the next months are planned, just after the start.
+      await queryClient.cancelQueries();
+      await queryClient.invalidateQueries();
+    });
+    await within(log()).findByText(/^Internet is 5 days overdue/);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("does not guess, and says what it needs", async () => {
     const app = openApp("/ask");
     await ask(app, "Why is it so high?");
     await screen.findByText("I can only answer common questions about your records. These work now:");
-    // Without an account a connection would not help.
+    // Signing in while offline does not make this a question for a server.
     act(() => useSession.setState({ account: { userId: "sample", email: "ana@example.com" } }));
     act(() => app.network.set({ connected: false, connection: "none" }));
     await ask(app, "Why is it so high?");
-    await screen.findByText("I need a connection for that one. These work now:");
+    await waitFor(() => expect(screen.getAllByText(/^I can only answer common questions/)).toHaveLength(2));
     expect(screen.getAllByRole("button", { name: /\?$/ })).toHaveLength(3);
   });
 
@@ -165,7 +179,9 @@ describe("the Ask sheet", () => {
     // jsdom has no animations, so a closed sheet stays in the page.
     await waitFor(() => expect(sheet.dataset.state).toBe("closed"));
     await app.pressBack();
-    await app.user.click(await screen.findByRole("button", { name: "Ask about your records" }));
+    await waitFor(() => expect(app.path()).toBe("/"));
+    // For the same reason the page behind it stays marked as hidden. A browser takes the mark away.
+    await app.user.click(await screen.findByRole("button", { name: "Ask about your records", hidden: true }));
     await app.user.click(await screen.findByRole("button", { name: "Close" }));
     await waitFor(() => expect(screen.getByRole("dialog").dataset.state).toBe("closed"));
     await app.user.click(screen.getByRole("button", { name: "Ask about your records", hidden: true }));
@@ -246,13 +262,23 @@ it("keeps the conversation on the device, and uses new records at once", async (
 describe("a question for the server", () => {
   const question = "Is Meralco dearer than before?";
   const reply = (text: string) => ok({ kind: "answer", answer: { text, records: [], draft: null, suggestions: [] } });
-  function openWithServer() {
+  function openWithServer(onlineAsk = true) {
     const cloud = createFakeCloud({ kind: "ready" });
+    cloud.supportsOnlineAsk = onlineAsk;
     cloud.ask.mockResolvedValue(reply("It is the same as in November."));
     const app = openAppWith(createMemoryHistory({ initialEntries: ["/ask"] }), { cloud });
     act(() => useSession.setState({ account: { userId: "sample", email: "ana@example.com" } }));
     return { ...app, cloud };
   }
+
+  it("keeps unsupported questions local in version 1 even with an account and the old preference", async () => {
+    usePreferences.setState({ askOnDeviceOnly: false });
+    const app = openWithServer(false);
+    await screen.findByText("Questions and answers stay on this device.");
+    await ask(app, question);
+    await screen.findByText(/^I can only answer common questions/);
+    expect(app.cloud.ask).not.toHaveBeenCalled();
+  });
 
   it("goes there only when this device cannot answer it", async () => {
     const app = openWithServer();

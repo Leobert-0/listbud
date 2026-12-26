@@ -43,9 +43,12 @@ describe("a bill", () => {
     screen.getByText("5 days overdue, was due Dec 20");
     screen.getByText("Payments for this bill will show here.");
     const earlier = within(screen.getByRole("list", { name: "Earlier bills" }));
-    expect(earlier.getAllByRole("listitem")).toHaveLength(2);
-    const trend = within(screen.getByRole("table", { name: "Last 3 bills" }));
+    expect(earlier.getAllByRole("listitem")).toHaveLength(5);
+    const trend = within(screen.getByRole("table", { name: "Last 6 bills" }));
     expect(trend.getAllByRole("row").map((row) => row.textContent)).toEqual([
+      "Jul₱1,699.00",
+      "Aug₱1,699.00",
+      "Sep₱1,699.00",
       "Oct₱1,699.00",
       "Nov₱1,699.00",
       "Dec₱1,699.00",

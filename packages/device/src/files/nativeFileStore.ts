@@ -22,6 +22,8 @@ export const nativeFileStore: FileStore = {
       });
       return ok(undefined);
     } catch (cause) {
+      // On a full phone the first part of the photo is there, and url() would take it for the whole one.
+      await nativeFileStore.delete(id);
       return fileError(cause, "[device/files.put]");
     }
   },

@@ -11,6 +11,8 @@ coverage/
 !.env.example
 *.keystore
 *.jks
+*.p12
+keystore.properties
 
 # Android build output
 **/android/.gradle/
@@ -24,6 +26,7 @@ coverage/
 # Playwright
 test-results/
 playwright-report/
+apps/web/screenshots/
 
 # Tools installed per machine. Reinstall Impeccable with: npx impeccable install
 .claude/

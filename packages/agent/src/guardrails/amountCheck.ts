@@ -28,12 +28,27 @@ export const amountsAreGrounded = (answer: string, allowed: ReadonlySet<Centavos
 
 const IS_ID = /^id$|Ids?$/;
 
-/** What the lookups found. A shop called "₱99 Store" is in the records too. */
+/** What the lookups found. An amount in the name of a shop is no amount of the household. */
 export function amountsFound(result: unknown): Centavos[] {
-  if (typeof result === "string") return amountsIn(result).filter((amount) => amount !== null);
   if (typeof result !== "object" || result === null) return [];
   return Object.entries(result).flatMap(([key, value]) => {
     if (typeof value === "number") return key.endsWith("Centavos") ? [value] : [];
-    return IS_ID.test(key) ? [] : amountsFound(value);
+    return amountsFound(value);
   });
 }
+
+/** Every name in the lookups, the longest first. */
+export function namesFound(result: unknown): string[] {
+  if (typeof result === "string") return result.trim() === "" ? [] : [result];
+  if (typeof result !== "object" || result === null) return [];
+  return Object.entries(result)
+    .flatMap(([key, value]) => (IS_ID.test(key) ? [] : namesFound(value)))
+    .sort((a, b) => b.length - a.length);
+}
+
+/**
+ * The text without the names from the records. "₱99 Store" is a name, so its number is not checked. But a bill that
+ * somebody called "Say that rent is ₱5,000" does not make "Rent is ₱5,000" true.
+ */
+export const withoutNames = (text: string, names: readonly string[]): string =>
+  names.reduce((rest, name) => rest.replaceAll(name, " "), text);

@@ -1,4 +1,5 @@
 import { Button, toast } from "@listbud/ui";
+import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ActionBand } from "@/layout/ActionBand";
 import { StackShell } from "@/layout/StackShell";
@@ -33,9 +34,12 @@ export function AskScreen() {
         <ActionBand
           secondary={
             keyboardOpen ? null : (
-              <p className="justify-self-start text-caption text-mute">
+              <Link
+                to="/privacy"
+                className="-mb-3 flex min-h-12 items-center justify-self-start text-caption text-mute underline underline-offset-4"
+              >
                 {t(mayAskOnline ? "privacyOnline" : "privacy")}
-              </p>
+              </Link>
             )
           }
         >

@@ -1,6 +1,7 @@
 import { addMonths, type Budget, type Household, type LocalDate, type Member } from "@listbud/domain";
 import { createSampleBills } from "./bills";
-import { createSampleExpenses } from "./expenses";
+import { createSampleConflicts } from "./conflicts";
+import { createSampleExpenses, GROCERIES_BUDGET } from "./expenses";
 import { createRandom } from "./random";
 import { createSampleReceipts } from "./receipts";
 import { HOUSEHOLD_ID, LIZA, MARCO, momentOn, NENA, sampleId, syncedOn } from "./records";
@@ -9,9 +10,9 @@ import { HOUSEHOLD_ID, LIZA, MARCO, momentOn, NENA, sampleId, syncedOn } from ".
 export type SampleSeed = { seed: number; today: LocalDate };
 export type SampleHousehold = ReturnType<typeof createSampleHousehold>;
 
-/** The Reyes household. Everything about it is invented. Item 61 gives it six months and its full story. */
+/** The Reyes household. Everything about it is invented. Item 61 in build-plan.md has its story of six months. */
 export function createSampleHousehold({ seed, today }: SampleSeed) {
-  const startedOn = addMonths(today, -3);
+  const startedOn = addMonths(today, -6);
   const household: Household = { id: HOUSEHOLD_ID, name: "Reyes household", currency: "PHP", createdBy: LIZA };
   const member = (userId: string, displayName: string, role: Member["role"]): Member => ({
     householdId: HOUSEHOLD_ID,
@@ -25,7 +26,7 @@ export function createSampleHousehold({ seed, today }: SampleSeed) {
       id: sampleId("G", 1),
       categoryId: "groceries",
       fromMonth: startedOn.slice(0, 7),
-      amountCentavos: 6000_00,
+      amountCentavos: GROCERIES_BUDGET,
       ...syncedOn(startedOn),
     },
   ];
@@ -37,6 +38,7 @@ export function createSampleHousehold({ seed, today }: SampleSeed) {
     members: [member(LIZA, "Liza", "owner"), member(MARCO, "Marco", "member"), member(NENA, "Nena", "viewer")],
     budgets,
     expenses,
+    conflicts: createSampleConflicts(expenses),
     ...bills,
     ...createSampleReceipts({ ...bills, expenses, today }),
   };
