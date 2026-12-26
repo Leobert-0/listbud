@@ -22,6 +22,7 @@ export function createSampleStore(seed: SampleSeed) {
   const householdId = () => current.household.id;
   return {
     current,
+    conflicts: new Map(sample.conflicts.map((conflict) => [conflict.id, conflict])),
     preferences: new Map<string, CategoryPreference>(),
     bills: createSampleTable({ name: "bills", schema: billSchema, rows: sample.bills, householdId }),
     billPeriods: createSampleTable({

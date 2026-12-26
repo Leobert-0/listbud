@@ -1,6 +1,7 @@
 import {
   type Conversation,
   conversationSchema,
+  type Expense,
   ok,
   type Reminder,
   type Result,
@@ -8,6 +9,7 @@ import {
   type SyncConflict,
 } from "@listbud/domain";
 import type { ConflictRepository, ConversationRepository, ReminderRepository } from "../repositories";
+import type { SampleStore } from "../sample/sampleStore";
 import { notFound, validate } from "../validate";
 
 /** Records that never leave the device, so they have no household and no revision. */
@@ -44,8 +46,26 @@ export function createSampleConversations(): ConversationRepository {
   };
 }
 
-/** Sample data never syncs, so nothing can conflict yet. Item 61 adds one example. */
-export function createSampleConflicts(): ConflictRepository {
-  const none = async (): Promise<Result<void>> => notFound("[data/sample.conflicts]");
-  return { list: async (): Promise<Result<SyncConflict[]>> => ok([]), keepTheirs: none, useMine: none };
+/** The sample household never syncs. It has one example, about an expense, to settle. */
+export function createSampleConflicts({ conflicts, expenses }: SampleStore): ConflictRepository {
+  const isHere = ({ entityId }: SyncConflict) => expenses.find(entityId).ok;
+  const settle = (id: string): Result<SyncConflict> => {
+    const found = conflicts.get(id);
+    if (!found || !isHere(found)) return notFound("[data/sample.conflicts]");
+    conflicts.delete(id);
+    return ok(found);
+  };
+  return {
+    list: async () => ok([...conflicts.values()].filter(isHere)),
+    async keepTheirs(id) {
+      const settled = settle(id);
+      return settled.ok ? ok(undefined) : settled;
+    },
+    async useMine(id) {
+      const settled = settle(id);
+      if (!settled.ok) return settled;
+      const saved = expenses.save(settled.data.mine as Expense);
+      return saved.ok ? ok(undefined) : saved;
+    },
+  };
 }

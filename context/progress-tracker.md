@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 12 (Release). Phase 10 waits for the choice of an AI provider, and Phase 8 and 9 for a real Supabase project
-**Last completed:** Item 60 Household and settings, and Ask as a panel (2026-12-26). Phase 11 is done. Phase 6 still needs one night on a real phone: see item 37
+**Last completed:** Item 61 Sample household (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
 **In progress:** Item 43 Supabase project and CLI: the part in the repository is done (feat/43-supabase-setup). Item 44 still needs the generated types
-**Next:** Item 61 Sample household
+**Next:** Item 62 Screenshot pass
 **Blocked:** The online project of item 43 needs the owner of a Supabase account. The steps are in `supabase/README.md`
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -157,7 +157,7 @@ Fill this in as items install packages. The planning references are in `library-
 
 ### Phase 12: Release
 
-- [ ] 61 Sample household
+- [x] 61 Sample household (2026-12-26, feat/61-sample-household)
 - [ ] 62 Screenshot pass
 - [ ] 63 Accessibility and Impeccable pass
 - [ ] 64 Device QA
@@ -391,6 +391,9 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-26 | The section list of W-07 has General, Reminders, Categories, Export and Sync. Household and Budgets are pages of the sidebar | They have a row in the sidebar already. Two ways to one page, side by side, only make people wonder | None | Item 60 |
 | 2026-12-26 | One side panel at a time. Ask hides an open record or form without closing it, and a record opened from an answer takes the place of Ask | ui-rules.md has one panel of 400 px. What was typed in a form stays | ui-registry.md | Item 60 |
 | 2026-12-26 | The Ask panel stays open while going from list to list | "It pushes the content": the page beside it is there to be used | None | Item 60 |
+| 2026-12-26 | "Six months" is this calendar month and the five before it, counted from today. "From March" in the electricity story became: higher for four months, then down | With dates counted from today, a fixed month would leave the window | packages/mocks | Item 61 |
+| 2026-12-26 | The month in which groceries pass their budget is this month from the 20th, and the month before until then | A month that has just begun cannot be over, and exactly one month has to be | packages/mocks/src/expenses.ts | Item 61 |
+| 2026-12-26 | The sample conflict is an expense at a hardware shop. It shows on Sync after signing in, which takes any email in sample mode | Sync asks for an account first, as in the real app | None | Item 61 |
 
 ---
 
@@ -610,3 +613,5 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-26: On the very first visit the service worker does not control the page yet. Opening a screen without a connection then reloads the page once. Records and drafts stay, because they are on the device.
 - 2026-12-26: Item 59 was checked in Chrome at 390, 1024, 1280 and 1440 px, in English and in Filipino with larger text. The photo of a form now has Rotate as well, because it is the same view.
 - 2026-12-26: Item 60 was checked in Chrome at 390, 1024, 1100 and 1440 px, in English, and in Filipino with larger text at 1024 px. The Sync section was not seen: it needs somebody who is signed in.
+- 2026-12-26: Item 61: the six months were checked in Chrome at 390 px in both languages (Home, Reports, Electricity, Budgets, Receipts, Sync) and at 1440 px in English. A script made the household for 288 days in 2026 to 2028: groceries were over in exactly one month each time.
+- 2026-12-26: Electricity shows ₱0.00 "spent so far" and its line falls to zero while the bill of this month is not paid. Reports count what was paid. This follows the rule, but may read as "no bill"; worth asking a tester.

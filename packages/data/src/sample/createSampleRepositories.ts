@@ -27,7 +27,7 @@ export function createSampleRepositories(seed: SampleSeed, wait: () => Promise<v
     budgets: withDelay(createSampleBudgets(store), wait),
     reminders: withDelay(createSampleReminders(), wait),
     conversations: withDelay(createSampleConversations(), wait),
-    conflicts: withDelay(createSampleConflicts(), wait),
+    conflicts: withDelay(createSampleConflicts(store), wait),
     backups: withDelay(createSampleBackups(store), wait),
   };
 }
