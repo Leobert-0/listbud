@@ -1126,8 +1126,8 @@ Adding an index or a table means a new `db.version(n)`. A version that has shipp
 - **Model.** Local first. Each save writes the record and an outbox entry in the same transaction.
 - **One entry per record.** A new edit reuses a waiting entry that has never been sent, because the entry sends the newest version of the record. An entry that has been sent once is never reused, since the server may already have applied it.
 - **Order.** By kind: custom categories, bills, periods, payments, expenses, budgets, changed categories, then receipts, because a payment needs its period on the server. Within a kind the oldest first. A record has one entry on its way at a time.
-- **Insert.** `upsert` with `ignoreDuplicates` and `last_mutation_id`. When no row comes back, the ID already exists and the app reads the server row. If `last_mutation_id` is this entry's ID, an earlier attempt worked. If not, another phone created the same bill period first: a local period nobody has edited takes the server's version, and one with an amount or usage goes through the update path below. The second phone's amount is never dropped.
-- **Update.** Applied only when the server's `rev` equals the `rev` this device last saw. If no row matches, the app reads the server row. When `last_mutation_id` is this entry's ID, the first attempt did succeed. Otherwise it is a conflict.
+- **Insert.** `upsert` with `ignoreDuplicates` and `last_mutation_id`. When no row comes back, the ID already exists and the app reads the server row. If `last_mutation_id` is this entry's ID, an earlier attempt worked. If not, another phone created the same bill period first: a local period nobody has edited takes the server's version, and one with an amount or usage goes through the update path below. The second phone's amount is never dropped. New records of one kind go together, up to 100 in a request; when the server refuses the request, they go one by one.
+- **Update.** Applied only when the server's `rev` equals the `rev` this device last saw. If no row matches, the app reads the server row. When `last_mutation_id` is this entry's ID, the first attempt did succeed. When the server's `rev` did not move, nobody was faster: the person may not change the record, and the entry waits with that reason. Otherwise it is a conflict, unless both versions say the same.
 - **Delete.** Sets `deleted_at`. Other devices need to learn about it, so rows are never removed by the app.
 - **Pull.** Rows with `updated_at` after the saved cursor minus 2 minutes, in pages of 500, ordered by `updated_at` then `id`. The overlap catches rows that were being saved during the last pull. Applying the same row twice changes nothing.
 - **Local edits are protected.** Pull skips a record that has a waiting outbox entry. The push that follows finds the conflict, if there is one.
@@ -1135,37 +1135,7 @@ Adding an index or a table means a new `db.version(n)`. A version that has shipp
 - **Images.** Uploaded after records, one at a time, only on Wi-Fi if that setting is on. "Already exists" counts as success. Other devices fetch thumbnails when they are shown and full images when opened.
 - **Failures.** Wait 5 seconds, then double up to 15 minutes. Without a connection the whole run waits like this, and nothing counts against an entry. An entry that the server refuses waits on its own and the others continue. After 10 refusals it is shown on M-24 with its reason. `createOutbox()` in `@listbud/data` and `createSyncRunner()` in `@listbud/sync` do this.
 
-```ts
-// packages/sync/src/pushUpdate.ts
-import type { SupabaseClient } from "@supabase/supabase-js";
-
-export type ServerRow = { id: string; rev: number; last_mutation_id: string | null } & Record<string, unknown>;
-export type PushOutcome = { kind: "applied"; rev: number } | { kind: "conflict"; theirs: ServerRow | null };
-
-/** Applies the edit only when nobody else changed the row since this device last saw it. */
-export async function pushUpdate(
-  supabase: SupabaseClient,
-  table: string,
-  edit: { mutationId: string; id: string; baseRev: number; fields: Record<string, unknown> },
-): Promise<PushOutcome> {
-  const updated = await supabase
-    .from(table)
-    .update({ ...edit.fields, last_mutation_id: edit.mutationId })
-    .eq("id", edit.id)
-    .eq("rev", edit.baseRev)
-    .select("rev")
-    .maybeSingle();
-  if (updated.error) throw updated.error;
-  if (updated.data) return { kind: "applied", rev: updated.data.rev };
-
-  // No row matched. Either our earlier attempt went through and the reply was lost, or someone else edited it.
-  const current = await supabase.from(table).select("*").eq("id", edit.id).maybeSingle();
-  if (current.error) throw current.error;
-  const theirs = current.data as ServerRow | null;
-  if (theirs?.last_mutation_id === edit.mutationId) return { kind: "applied", rev: theirs.rev };
-  return { kind: "conflict", theirs };
-}
-```
+`pushChanges()` in `packages/sync/src/push.ts` does the sending. `supabase/tests/push.test.ts` has a test for every case above, against the real SQL.
 
 ---
 

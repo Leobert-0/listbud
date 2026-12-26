@@ -164,6 +164,8 @@ describe("capturing a receipt", () => {
   it("sends a viewer home", async () => {
     useSession.setState({ sampleRole: "viewer" });
     const { path } = openApp("/capture");
-    await waitFor(() => expect(path()).toBe("/"));
+    // Waits for the screen and not only for its address: a test may not end while a screen loads.
+    await screen.findByRole("heading", { name: "Internet is 5 days overdue" });
+    expect(path()).toBe("/");
   });
 });
