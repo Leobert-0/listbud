@@ -167,15 +167,31 @@ describe("the local database", () => {
       expect(await db.payments.count()).toBe(0);
     });
 
-    it("says that the phone is full, also when the browser hides that in another error", async () => {
+    it.each([
+      Object.assign(new Error("aborted"), { name: "AbortError", inner: { name: "QuotaExceededError" } }),
+      Object.assign(new Error("IO error: 000056.log: FILE_ERROR_NO_SPACE"), { name: "UnknownError" }),
+    ])("says that the phone is full, also when it hides that in another error (%s)", async (full) => {
       await start();
-      const full = Object.assign(new Error("aborted"), { name: "AbortError", inner: { name: "QuotaExceededError" } });
       vi.spyOn(db.expenses, "put").mockImplementation(() => Dexie.Promise.reject(full));
       expect(await repositories.expenses.save(expense)).toMatchObject({
         ok: false,
         error: { code: "storage-full", messageKey: "errors:files.storageFull" },
       });
     });
+  });
+
+  it("works again after the phone was full, without a restart", async () => {
+    await start();
+    db.close({ disableAutoOpen: false });
+    const full = Object.assign(new Error("Encountered full disk"), { name: "QuotaExceededError" });
+    const open = vi.spyOn(indexedDB, "open").mockImplementation(() => {
+      throw full;
+    });
+    expect(await repositories.expenses.save(expense)).toMatchObject({ ok: false, error: { code: "storage-full" } });
+    open.mockRestore();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect((await repositories.expenses.save(expense)).ok).toBe(true);
+    expect(await db.expenses.count()).toBe(1);
   });
 
   it("saves no bill when its periods cannot be made", async () => {
