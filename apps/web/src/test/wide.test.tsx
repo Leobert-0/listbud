@@ -128,6 +128,15 @@ describe("the Add button", () => {
   });
 });
 
+it("has one banner and one main part for screen readers, also with a panel", async () => {
+  openApp("/bills", "/bills/new");
+  await screen.findByRole("heading", { level: 2, name: "Add a bill" });
+  expect(screen.getAllByRole("banner")).toHaveLength(1);
+  const main = within(screen.getByRole("main"));
+  main.getByRole("heading", { level: 2, name: "Add a bill" });
+  main.getByRole("button", { name: "Save bill" });
+});
+
 describe("the settings", () => {
   it("have a list of sections beside the open one", async () => {
     const app = openApp("/settings");

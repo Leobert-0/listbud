@@ -20,11 +20,11 @@ export function Sidebar({ place }: { place: Place }) {
   const isHere = (to: string) => isTop && to === current;
 
   return (
-    <div className="on-dark flex flex-col gap-6 overflow-y-auto bg-navy p-4 text-on-dark">
+    <nav aria-label={t("main")} className="on-dark flex flex-col gap-6 overflow-y-auto bg-navy p-4 text-on-dark">
       <p className="wrap-anywhere min-h-12 content-center px-3 text-body-strong text-on-dark">
         {household.data?.name ?? ""}
       </p>
-      <nav aria-label={t("main")} className="grid gap-6">
+      <div className="grid gap-6">
         <ul className="grid gap-1">
           {tabs.map(({ to, name, icon }) => (
             <Row
@@ -47,8 +47,8 @@ export function Sidebar({ place }: { place: Place }) {
             </Row>
           ))}
         </ul>
-      </nav>
-    </div>
+      </div>
+    </nav>
   );
 }
 

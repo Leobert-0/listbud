@@ -52,8 +52,8 @@ export function AmountField({
         <div
           className={
             inRow
-              ? cn(fieldClasses, "flex items-center gap-1 has-aria-invalid:border-danger")
-              : "flex items-baseline gap-1 border-b border-slate-edge font-display text-stat-phone text-ink has-aria-invalid:border-danger has-focus-visible:border-ink"
+              ? cn(fieldClasses, "flex items-center gap-1 py-0 has-aria-invalid:border-danger")
+              : "relative flex items-baseline gap-1 border-b border-slate-edge font-display text-stat-phone text-ink after:absolute after:inset-x-0 after:-bottom-px after:hidden after:h-0.5 after:bg-ink has-aria-invalid:border-danger has-aria-invalid:after:bg-danger has-focus-visible:after:block"
           }
         >
           <span aria-hidden>₱</span>
@@ -75,7 +75,7 @@ export function AmountField({
             }}
             className={cn(
               "w-full min-w-0 border-0 bg-transparent tabular placeholder:text-mute",
-              inRow ? "text-right" : "font-display text-stat-phone text-ink outline-none",
+              inRow ? "self-stretch text-right" : "font-display text-stat-phone text-ink outline-none",
             )}
           />
         </div>

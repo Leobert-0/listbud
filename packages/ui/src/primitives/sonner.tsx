@@ -15,7 +15,8 @@ type Props = {
 export function Toaster({ label, bottom = "calc(var(--safe-bottom) + 16px)" }: Props) {
   return (
     <SonnerToaster
-      containerAriaLabel={label}
+      // The other label adds the name of a key, in English.
+      customAriaLabel={label}
       position="bottom-center"
       offset={{ bottom }}
       mobileOffset={{ bottom, left: 16, right: 16 }}

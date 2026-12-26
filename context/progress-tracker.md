@@ -9,7 +9,7 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 **Phase:** 12 (Release). Phase 10 waits for the choice of an AI provider, and Phase 8 and 9 for a real Supabase project
 **Last completed:** Item 62 Screenshot pass (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
 **In progress:** Item 43 Supabase project and CLI: the part in the repository is done (feat/43-supabase-setup). Item 44 still needs the generated types
-**Next:** Item 63 Accessibility and Impeccable pass
+**Next:** Item 64 Device QA. Item 63 waits for a native speaker of Filipino
 **Blocked:** The online project of item 43 needs the owner of a Supabase account. The steps are in `supabase/README.md`
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -159,7 +159,7 @@ Fill this in as items install packages. The planning references are in `library-
 
 - [x] 61 Sample household (2026-12-26, feat/61-sample-household)
 - [x] 62 Screenshot pass (2026-12-26, feat/62-screenshots)
-- [ ] 63 Accessibility and Impeccable pass
+- [ ] 63 Accessibility and Impeccable pass: everything except the native speaker is done (2026-12-26, feat/63-accessibility)
 - [ ] 64 Device QA
 - [ ] 65 Release build
 
@@ -397,6 +397,9 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-26 | `bun run screenshots` has its own Playwright config, and builds the sample household into `node_modules/.cache`, not into `dist` | An APK made after it must not get invented records | apps/web/playwright.screenshots.config.ts | Item 62 |
 | 2026-12-26 | The pictures go to `apps/web/screenshots/<language>/<size>/` and are not committed | They are made again in about a minute, and generated output stays out of Git | .gitignore | Item 62 |
 | 2026-12-26 | Ask reads the records directly for every question, not through `fetchQuery()` | A question asked just after the start failed in 4 of 72 tries: the first read was cancelled when the next bills were planned | apps/web/src/lib/askQueries.ts | Found in item 62 |
+| 2026-12-26 | A focused control keeps 4.5 rem free above it and 9 rem below it, in windows at least 28 rem high | With the Tab key, rows went under the title bar, the tab bar and the Save button | packages/ui/src/styles/base.css |
+| 2026-12-26 | In the wide layout the page and its panel are one `main`, and the title bar of a panel is not a second banner | A screen reader lists these parts, and two of the same kind say nothing | layout/StackShell.tsx |
+| 2026-12-26 | The large amount field shows focus as a thicker line under it, not as an outline | It has no box, and the line is what makes it a field. It does not move the layout | AmountField.tsx |
 
 ---
 
@@ -469,6 +472,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 
 | Date | Phone model | Android | Item | Camera and picker | Notifications | Notes |
 |---|---|---|---|---|---|---|
+| 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 63 | Not tried | Not tried | TalkBack 17, in English: swiped through parts of Home, Bills, Add a bill, Reports, Expenses, Receipts, Reminders, Ask, Household, Settings, Budgets and Categories, and read what it says in its log. Rows, chips, switches and amounts have a name and a role. Not done with a finger, by a person who uses it, or in Filipino |
 | 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 43 to 53 | Not tried | After leaving a household, Android had no reminders planned | Filipino, larger text, with the stand-in project. Create an account, put the household online, invite. Copy reaches the clipboard, Share opens the sheet with the code. A second person joined from Chrome |
 | 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 42 | Not tried | Not tried | Airplane mode, Filipino, larger text. A sentence filled in an expense. The shop that was typed was still there after the app was closed by force. Saved from the sheet. Fixed: a sheet that opened with the keyboard stayed short after it closed |
 | 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 41 | Not tried | Not tried | Airplane mode, Filipino, larger text. The Ask button opens the sheet with the keyboard; field and Send stay above it. Sent with the key of the keyboard. Back closes the keyboard, then the sheet |
@@ -621,3 +625,7 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-26: Item 62: 80 pictures were made and looked at: numbers 1 to 18 and 20 to 23, in both languages and sizes. The spec also fails on an error in the console and on a screen that is wider than its window. Number 19, the notification on the lock screen, was taken on the emulator by moving its clock. To take it again: `adb shell locksettings set-disabled false`, the clock as in the note of item 37, and `adb exec-out screencap -p`.
 - 2026-12-26: The wide Ask page had its Clear button and its question field at the width of a phone. `tailwind-merge` does not know `max-w-phone`, so a second `max-w-` beside it does not replace it.
 - 2026-12-26: On a lock screen the title "3 araw na lang bago ang bayaran ng Rent" is cut before the name of the bill. **Needs a native speaker:** a title that starts with the name.
+- 2026-12-26: Item 63 was checked by script on the sample build. axe-core (run from outside the project, not a dependency) on 34 screens at 390 px, at 360 px and 1024 px in Filipino with larger text, at 1440 px, and at 200 percent zoom in Filipino: no contrast, name or overflow failures. What it still reports appears only while a menu or dialog is open and the page behind it is hidden. A second script went through each screen with the Tab key at three sizes. The Impeccable detector ran on 20 screens at 390 and 1440 px.
+- 2026-12-26: Accepted detector finding: `flat-type-hierarchy` on Receipts and Reminders. The sizes 16, 18 and 20 px come from `DESIGN.md`.
+- 2026-12-26: Fixed in item 63: focused rows under the bars, sort buttons narrower than 48 px, an empty heading on the wide page for a draft, a second banner, buttons outside `main`, an English key name after "Notifications", and "1990 pesos over 7990 pesos" read without a pause on Budgets.
+- 2026-12-26: **Needs a native speaker:** every Filipino string, starting with the review list above. Item 63 is ticked after that.

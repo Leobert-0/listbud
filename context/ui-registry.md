@@ -61,7 +61,7 @@ Status `built`, each with its own section in `/dev/gallery`. The full class stri
 |---|---|---|---|
 | Button | button.tsx | `primary`, `primary-on-dark`, `slate`, `slate-on-dark`, `danger`, `link`, `icon`, `icon-on-dark`; size `default`, `sm`; hover, pressed, focus, disabled, loading | `variant` is required. Icon buttons need an `aria-label`. `icon` is replaced by the loader after 300 ms. `asChild` for router links |
 | Dialog | dialog.tsx | `tone`: `default`, `danger` | `DialogTitle` and a cancel button always. A danger dialog ignores taps outside and opens with no button focused |
-| Drawer | drawer.tsx | `height`: `content` (up to three quarters of the screen), `full` | `DrawerTitle` always. Rows go in `DrawerBody`, which scrolls. Drag, tap outside or Escape closes it |
+| Drawer | drawer.tsx | `height`: `content` (up to three quarters of the screen), `full` | `DrawerTitle` always. Rows go in `DrawerBody`, which scrolls. Drag, tap outside or Escape closes it. `DrawerBody` scrolls to a button that gets the focus |
 | Input | input.tsx | Default, focus, error (`aria-invalid`), disabled, `icon` | `fieldClasses` is shared with Textarea and Select |
 | Textarea | textarea.tsx | Default, focus, error, disabled | Grows with its text |
 | Label | label.tsx | Default, `optional` (pass the translated word) | |
@@ -106,7 +106,7 @@ Status `built`, in the gallery sections Money and dates, Badges, List, Category 
 | InitialsAvatar | `name` | 36 px |
 | DataTable | `label`, `columns`, `rows`, `rowId`, `selectedId`, `onSelect`, `initialSort` | Wide screens: W-02, W-03, W-04. Arrow keys and Enter. A column can have a `total`. `rowsShown` for a long list, `startId` for the row the keyboard starts from, `entry` for a `tr` with fields |
 | Field | `label`, `optional`, `helper`, `error` | The child is a function that gets the `id` and `aria-` props |
-| AmountField | `label`, `value`, `onChange`, `error`, `autoFocus`, `inRow` for a row of a table | Centavos or null. Tidies its text on blur |
+| AmountField | `label`, `value`, `onChange`, `error`, `autoFocus`, `inRow` for a row of a table | Centavos or null. Tidies its text on blur. Focus is a 2 px line under it |
 | DateField | `label`, `value`, `today`, `onChange`, `quickDays`, `min`, `max`, `error`, `inRow` for a row of a table | `quickDays={false}` for a first due date. `value` may be null |
 | CategoryPicker | `label`, `categories`, `value`, `onChange`, `error` | Pass the most used first. The chosen one is always a chip |
 | MethodPicker | `label`, `value`, `onChange` | |
@@ -183,7 +183,7 @@ Status `built`. See them at `/dev/shell/form`, `/dev/shell/photo` and `/dev/shel
 | Part | Path | Notes |
 |---|---|---|
 | AppShell | `apps/web/src/layout/AppShell.tsx` | `tab`. The page itself scrolls. Each tab keeps its position, and its filters in the session store |
-| StackShell | `apps/web/src/layout/StackShell.tsx` | `title`, `action`, `footer` (an ActionBand). In the wide layout it reads its slot: a record has Close, a form has Back, and the title is an h2 |
+| StackShell | `apps/web/src/layout/StackShell.tsx` | `title`, `action`, `footer` (an ActionBand). In the wide layout it reads its slot: a record has Close, a form has Back, and the title is an h2. Its `header` and `main` count only when it is the whole screen |
 | SidebarShell | `apps/web/src/layout/SidebarShell.tsx` | From 1024 px, around the outlet in RootLayout. `place.ts` says where each path goes: a tab, a record or form in the 400 px panel, a page, or the full screen |
 | Sidebar, AddMenu | `apps/web/src/layout/` | Only SidebarShell uses them. AddMenu is mint on a tab and slate beside a record, form or page |
 | BillsTable | `apps/web/src/screens/bills/BillsTable.tsx` | `label`, `summaries`, `columns`, `today`, `rowsShown`. DataTable with the bills. A row opens the bill, and the open one is marked |

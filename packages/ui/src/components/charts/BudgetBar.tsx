@@ -33,6 +33,8 @@ export function BudgetBar({ name, spent, limit, left, over, state, onPress }: Pr
             i18nKey={isOver ? "use.over" : "use.left"}
             components={{ amount: <Money amount={isOver ? over : left} /> }}
           />
+          {/* Without a pause, "1990 pesos over 7990 pesos" sounds like one amount. */}
+          <span className="sr-only">,</span>
         </span>
       </span>
       <Track share={spent / limit} fill={fills[state]} />
