@@ -55,6 +55,19 @@ export function budgetAnswer(
 }
 
 /** "When did we last buy cooking gas?" */
+export function lastBoughtAnswer(found: ExpensesFound, words: AnswerWords): AskAnswer {
+  const [latest] = found.rows;
+  const [record] = found.records;
+  if (!latest || !record) return answer([words.t("answer.expenses.none")]);
+  const amount = formatPesos(latest.amountCentavos);
+  const date = dateIn(words, latest.spentOn);
+  return answer(
+    [words.t("answer.expenses.last", { name: latest.merchant || latest.category, amount, date })],
+    [record],
+  );
+}
+
+/** Every expense that fits. */
 export function expensesAnswer(found: ExpensesFound, words: AnswerWords): AskAnswer {
   const { t } = words;
   const [latest] = found.rows;

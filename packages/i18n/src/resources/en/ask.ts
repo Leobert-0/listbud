@@ -16,6 +16,8 @@ export const ask = {
       after: "The next one is {{name}}, due {{date}}.",
       paid: "The {{name}} bill that was due {{date}} is paid.",
       nothing: "Nothing is due. Every bill is paid.",
+      between: "{{count}} bills are due {{when}}, {{amount}} in all.",
+      nothingBetween: "Nothing is due {{when}}.",
     },
     amount: {
       is: "The amount is {{amount}}.",
@@ -64,6 +66,14 @@ export const ask = {
       day: "on {{date}}",
       range: "from {{from}} to {{to}}",
     },
+    /** For what is still to come. Filipino has other words for it. */
+    dueWhen: {
+      today: "today",
+      tomorrow: "tomorrow",
+      month: "in {{month}}",
+      day: "on {{date}}",
+      range: "from {{from}} to {{to}}",
+    },
     budget: {
       left: "{{amount}} is left of the budget for {{category}} in {{month}}. {{spent}} of {{limit}} is spent.",
       over: "The budget for {{category}} in {{month}} is {{amount}} over. {{spent}} of {{limit}} is spent.",
@@ -75,6 +85,7 @@ export const ask = {
       noneCategory: "There is no budget for {{category}} in {{month}}.",
     },
     expenses: {
+      last: "The last one was {{name}} on {{date}}, for {{amount}}.",
       one: "{{amount}} was spent at {{name}} on {{date}}.",
       several: "{{count}} expenses fit, {{amount}} in all. The latest is from {{date}}.",
       none: "There is no expense like that.",

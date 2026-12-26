@@ -16,6 +16,8 @@ export const ask = {
       after: "Ang susunod ay {{name}}, sa {{date}}.",
       paid: "Bayad na ang bill ng {{name}} na dapat bayaran noong {{date}}.",
       nothing: "Walang babayaran. Bayad na ang lahat ng bill.",
+      between: "{{count}} bill ang babayaran {{when}}, {{amount}} lahat-lahat.",
+      nothingBetween: "Walang babayaran {{when}}.",
     },
     amount: {
       is: "{{amount}} ang halaga.",
@@ -64,6 +66,13 @@ export const ask = {
       day: "noong {{date}}",
       range: "mula {{from}} hanggang {{to}}",
     },
+    dueWhen: {
+      today: "ngayong araw",
+      tomorrow: "bukas",
+      month: "sa {{month}}",
+      day: "sa {{date}}",
+      range: "mula {{from}} hanggang {{to}}",
+    },
     budget: {
       left: "{{amount}} pa ang natitira sa budget sa {{category}} para sa {{month}}. {{spent}} na ang nagastos sa {{limit}}.",
       over: "Lagpas nang {{amount}} ang budget sa {{category}} para sa {{month}}. {{spent}} na ang nagastos sa {{limit}}.",
@@ -75,6 +84,7 @@ export const ask = {
       noneCategory: "Walang budget sa {{category}} para sa {{month}}.",
     },
     expenses: {
+      last: "{{name}} noong {{date}} ang huli, {{amount}}.",
       one: "{{amount}} ang nagastos sa {{name}} noong {{date}}.",
       several: "{{count}} gastos ang tugma, {{amount}} lahat-lahat. Noong {{date}} ang pinakahuli.",
       none: "Walang gastos na ganoon.",

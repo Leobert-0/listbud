@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 7 (Ask on the Device)
-**Last completed:** Item 39 Ask lookups and answer rules (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
+**Last completed:** Item 40 Local brain (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
 **In progress:** None
-**Next:** Item 40 Local brain
+**Next:** Item 41 Ask sheet and screen (M-21)
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -120,7 +120,7 @@ Fill this in as items install packages. The planning references are in `library-
 ### Phase 7: Ask on the Device
 
 - [x] 39 Ask lookups and answer rules (2026-12-26, feat/39-ask-lookups)
-- [ ] 40 Local brain
+- [x] 40 Local brain (2026-12-26, feat/40-local-brain)
 - [ ] 41 Ask sheet and screen (M-21)
 - [ ] 42 Drafts from chat
 
@@ -345,6 +345,8 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-26 | The records of an answer use the entity names of the domain (`billPeriods`, not `bill-period`) | A saved conversation is checked with those names. The sketch in architecture.md had others | architecture.md, packages/agent/src/schemas.ts |
 | 2026-12-26 | Templates pass the same check as the model: `acceptAnswer()` | "There is no way around them", also not for our own mistakes | packages/agent/src/guardrails |
 | 2026-12-26 | A total shows its records only when there are 5 or fewer | A part of a list looks like all of it | packages/agent/src/lookups |
+| 2026-12-26 | The local brain does not answer when the question has one word that it does not know | "How much did we spend on milk tea?" must not get the total of all spending | packages/agent/src/brain |
+| 2026-12-26 | Two more intents: `due-between` and `last-bought` | Their example questions are in architecture.md under Lookups, and neither was in the list of intents | architecture.md |
 
 ---
 
@@ -386,6 +388,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 - Tab labels: Home, Bills, Gastos, Resibo, Ulat
 - Example strings in `code-standards.md` (`bills.ts`)
 - Example questions for Ask in `architecture.md`
+- `ask:answer.due.between`, `ask:answer.dueWhen` and the Filipino words in `packages/agent/src/brain/rules.ts` (item 40)
 - `ask:answer` (item 39), `errors:ask.failed`
 - `reminders:off`, `reminders:settings`, `reminders:noneComing`, `reminders:coming` (item 38)
 - `reminders:request`, `reminders:notification` (item 37)

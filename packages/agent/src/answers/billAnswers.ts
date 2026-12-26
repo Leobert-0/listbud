@@ -1,7 +1,7 @@
-import { daysBetween, formatPesos, type Month } from "@listbud/domain";
+import { daysBetween, formatPesos, type LocalDate, type Month } from "@listbud/domain";
 import type { BillRow, BillsFound } from "../lookups/listBills";
 import type { AskAnswer, RecordRef } from "../schemas";
-import { type AnswerWords, answer, dateIn, monthIn } from "./words";
+import { type AnswerWords, answer, dateIn, dueWhenIn, monthIn } from "./words";
 
 const refOf = ({ id }: BillRow): RecordRef => ({ entity: "billPeriods", id });
 const isUnpaid = ({ status }: BillRow) => status !== "paid";
@@ -60,6 +60,25 @@ export function dueNextAnswer(found: BillsFound, words: AnswerWords): AskAnswer 
   if (sameDay.length === 1) return answer(dueAndAmount(first, words), [refOf(first)]);
   const sentence = t("answer.due.several", { count: sameDay.length, date: dateIn(words, first.dueOn) });
   return answer([sentence], sameDay.map(refOf));
+}
+
+/** "What is due this week?" From the bills of those days. */
+export function dueBetweenAnswer(
+  found: BillsFound,
+  { from, to }: { from: LocalDate; to: LocalDate },
+  words: AnswerWords,
+): AskAnswer {
+  const { t } = words;
+  const when = dueWhenIn(words, from, to);
+  const unpaid = found.rows.filter(isUnpaid);
+  const [first] = unpaid;
+  if (!first) return answer([t("answer.due.nothingBetween", { when })]);
+  if (unpaid.length === 1) return answer(dueAndAmount(first, words), [refOf(first)]);
+  const amount = formatPesos(found.leftCentavos);
+  return answer(
+    [t("answer.due.between", { count: unpaid.length, when, amount }), ...notCounted(found.withoutAmount, words)],
+    unpaid.map(refOf),
+  );
 }
 
 /** "When is my electricity bill due?" */

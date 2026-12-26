@@ -778,6 +778,7 @@ Fixed rules, no model, works offline. Matching uses each category's `searchWords
 | Intent | Example questions | Answer comes from |
 |---|---|---|
 | `due-next` | "What's due next?", "Ano ang susunod na bayarin?" | `list_bills` |
+| `due-between` | "What is due this week?", "Ano ang bayarin ngayong linggo?" | `list_bills` with dates |
 | `due-date` | "When is my electricity bill due?", "Kailan ang bayaran ng kuryente?" | `list_bills` with a category or name |
 | `overdue` | "What's overdue?", "May lagpas na ba?" | `list_bills` |
 | `amount-due` | "How much is the water bill?" | `list_bills` |
@@ -786,11 +787,18 @@ Fixed rules, no model, works offline. Matching uses each category's `searchWords
 | `spent-category` | "Magkano ang nagastos sa pamimili?" | `get_spending` |
 | `budget-left` | "How much is left in the grocery budget?" | `get_budget` |
 | `last-paid` | "When did we last pay Meralco?" | `list_bills`, status `paid` |
+| `last-bought` | "When did we last buy cooking gas?" | `find_expenses` |
 | `find-receipt` | "Show the receipt for the internet bill" | `list_bills` with receipts |
 | `add-bill` | "I have an electricity bill of 2,450 due on the 28th" | Draft form |
 | `add-expense` | "Bought groceries for 640 today" | Draft form |
 
 When a question fits two bills, Ask lists both and lets the person pick. It does not guess.
+
+The code is in `packages/agent/src/brain/`. `answerLocally(question, records, words)` takes the dates out of the question, then the bill or the category, and looks for the first rule in `rules.ts` that fits the rest. Rules are data: the words that must be there, the words that may be there, and what the question must be about.
+
+- **One unknown word is enough to stop.** "How much did we spend on milk tea?" is not answered with the total. Words that change nothing, such as "please" and "po", are in `smallWords.ts`.
+- **Dates.** A week is Monday to Sunday. The name of a month is the last one for spending, and the nearest one for bills. The answer always says which dates it used.
+- **To add a way to ask:** add its words to a rule, and the sentence to `apps/web/src/lib/askLocally.test.ts`.
 
 ### Guardrails
 
