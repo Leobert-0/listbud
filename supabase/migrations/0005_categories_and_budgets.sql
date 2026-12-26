@@ -71,13 +71,14 @@ create index budgets_pull_idx on public.budgets (household_id, updated_at, id);
 create trigger budgets_stamp before insert or update on public.budgets
   for each row execute function private.stamp_row();
 
+-- Unlike the other tables: a member reads the budgets, and only an owner sets them.
 alter table public.budgets enable row level security;
 create policy "Members read" on public.budgets for select to authenticated
   using ((select private.household_role(household_id)) is not null);
-create policy "Owners and members add" on public.budgets for insert to authenticated
-  with check ((select private.household_role(household_id)) in ('owner', 'member'));
-create policy "Owners and members edit" on public.budgets for update to authenticated
-  using ((select private.household_role(household_id)) in ('owner', 'member'))
-  with check ((select private.household_role(household_id)) in ('owner', 'member'));
+create policy "Owners add" on public.budgets for insert to authenticated
+  with check ((select private.household_role(household_id)) = 'owner');
+create policy "Owners edit" on public.budgets for update to authenticated
+  using ((select private.household_role(household_id)) = 'owner')
+  with check ((select private.household_role(household_id)) = 'owner');
 revoke all on public.budgets from anon, authenticated;
 grant select, insert, update on public.budgets to authenticated;

@@ -9,7 +9,7 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 **Phase:** 8 (Supabase Foundation)
 **Last completed:** Item 42 Drafts from chat (2026-12-26), the last one of Phase 7. Phase 6 still needs one night on a real phone: see item 37
 **In progress:** Item 43 Supabase project and CLI: the part in the repository is done (feat/43-supabase-setup). Item 44 still needs the generated types
-**Next:** Item 45 Access rules and tests
+**Next:** Item 46 Receipt storage bucket
 **Blocked:** The online project of item 43 needs the owner of a Supabase account. The steps are in `supabase/README.md`
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -129,7 +129,7 @@ Fill this in as items install packages. The planning references are in `library-
 
 - [ ] 43 Supabase project and CLI
 - [x] 44 Database schema (2026-12-26, feat/44-database-schema)
-- [ ] 45 Access rules and tests
+- [x] 45 Access rules and tests (2026-12-26, feat/45-access-rules)
 - [ ] 46 Receipt storage bucket
 - [ ] 47 Accounts (M-02, M-03)
 
@@ -352,6 +352,8 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-26 | Suggestions are tried on the records before they are offered | "Only questions Ask can answer" is then also true for a bill with an unusual name | packages/agent/src/brain/workingQuestions.ts |
 | 2026-12-26 | Clearing the conversation has Undo instead of a question. A question without an answer is not saved, and the last 100 turns are kept | Undo is what the rest of the app does. The conversation is a help, not a record | packages/agent/src/conversation/askMachine.ts |
 | 2026-12-26 | A draft may have no name and no category | "I have a bill of 500 due tomorrow" is worth a form. The form does not save without them | architecture.md, packages/agent/src/schemas.ts |
+| 2026-12-26 | A used invite code never works again, removing somebody cancels the open codes, and `create_household` does not make a creator who left the owner again | The first version of these functions let a removed person back in | 0007_household_functions.sql |
+| 2026-12-26 | The database lets only an owner write budgets | The same as the Budgets screen and project-overview.md | 0005_categories_and_budgets.sql |
 | 2026-12-26 | `supabase/` is a workspace, and its tests build the database from the migrations in PGlite | Docker is not on every computer, and these tests run with `bun run test` in 2 seconds | supabase/tests, check-deps.ts |
 | 2026-12-26 | `bun run check:secrets` looks for keys in every file that Git knows or would add, and the app refuses to start with a key that is not `sb_publishable_` | The repository is public, and one pasted secret key would open every household | infra/scripts/check-secrets.ts, AGENTS.md |
 | 2026-12-26 | Ask makes no draft of a payment. "I paid the electricity bill" gets the questions that work instead | A payment belongs on its bill, and M-08 has checks that a chat form does not have | packages/agent/src/brain/drafts |
@@ -539,3 +541,5 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-26: The Supabase CLI offers an experimental local stack (`SUPABASE_EXPERIMENTAL_STACK_ENABLED=1`). Not turned on: it is a choice for the team.
 - 2026-12-26: Item 44 was checked in PGlite: every migration from zero, the columns against the domain schemas, and every record of the sample household. **Not done:** `supabase db reset` on the real stack, and `packages/sync/src/database.types.ts`, because `supabase gen types` needs Docker or the online project. Make it with `bunx supabase gen types --remote > packages/sync/src/database.types.ts` when the project exists.
 - 2026-12-26: For item 47: before anyone signs in, a member has a ULID as `userId`, and `paidBy` uses it. The server wants the ID of the account. Signing in has to replace it in the members, the payments and the expenses.
+- 2026-12-26: Item 45: six rules were broken on purpose (a table everybody reads, a viewer who writes, a member who sets budgets, default rights left on, no Row Level Security, a used code that works again), and tests failed for each. Two owners who leave at the same moment are kept apart by a lock that PGlite cannot test. Try it on the real stack.
+- 2026-12-26: For item 47: when `create_household` says that the ID is taken, the records on the device came from a household that this person is not in. They need new IDs before they can be sent.

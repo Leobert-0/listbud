@@ -1,4 +1,4 @@
--- No policies and no grants: only the functions in 0008 read and write it.
+-- No policies and no grants: only the functions in 0007 read and write it.
 create table public.household_invites (
   code text primary key check (code ~ '^[A-Z0-9]{10}$'),
   household_id text not null references public.households (id) on delete cascade,
