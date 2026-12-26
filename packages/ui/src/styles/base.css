@@ -51,6 +51,17 @@
     outline-offset: 2px;
   }
 
+  /*
+   * Somebody who goes through a screen with a keyboard or a switch must see where they are. The title bar, the tab
+   * bar, the Add button and the button at the bottom lie over the page, so it scrolls a little further. Not above the
+   * keyboard of a phone, where that room does not exist.
+   */
+  @media (min-height: 28rem) {
+    :focus-visible {
+      scroll-margin-block: 4.5rem 9rem;
+    }
+  }
+
   /* Navy and slate panels, the sidebar and the receipt viewer carry .on-dark. */
   .on-dark :focus-visible {
     outline-color: var(--color-primary-glow);

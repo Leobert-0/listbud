@@ -79,7 +79,7 @@ export function DataTable<Row>({
                     <button
                       type="button"
                       onClick={() => toggle(column.id)}
-                      className="inline-flex min-h-12 items-center gap-1 focus-visible:-outline-offset-2"
+                      className="inline-flex min-h-12 min-w-12 items-center gap-1 focus-visible:-outline-offset-2"
                     >
                       {column.header}
                       <Arrow aria-hidden className={cn("size-4", !direction && "invisible")} />

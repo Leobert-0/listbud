@@ -50,12 +50,16 @@ export function StackShell({ title, action, footer, children }: Props) {
   return (
     <div
       ref={panel}
+      // Beside a list this is the main part of the page, together with its title.
+      role={isScreen ? undefined : "main"}
       {...(isPanel && { onKeyDown: closeWithEscape })}
       className={cn("flex flex-col bg-canvas", isScreen ? "min-h-dvh" : "min-h-full")}
     >
       {hasBar ? (
         <header
           ref={titleBar}
+          // Only the first bar of a page is its banner.
+          role={isScreen ? undefined : "none"}
           className={cn(
             "sticky top-0 z-sticky",
             isPage ? "bg-canvas px-6 xl:px-14" : "border-hairline border-b bg-surface",
@@ -68,13 +72,17 @@ export function StackShell({ title, action, footer, children }: Props) {
                 <ArrowLeft aria-hidden />
               </Button>
             )}
-            <Title
-              ref={heading}
-              {...(isPanel && { tabIndex: -1 })}
-              className={cn("min-w-0 flex-1 text-body-strong outline-none", slot === "record" && "pl-2")}
-            >
-              {slot === "top-page" ? null : title}
-            </Title>
+            {slot === "top-page" ? (
+              <span className="flex-1" />
+            ) : (
+              <Title
+                ref={heading}
+                {...(isPanel && { tabIndex: -1 })}
+                className={cn("min-w-0 flex-1 text-body-strong outline-none", slot === "record" && "pl-2")}
+              >
+                {title}
+              </Title>
+            )}
             {action}
             {slot === "record" ? (
               <Button variant="icon" aria-label={t("action.close")} onClick={closeRecord}>
@@ -84,18 +92,20 @@ export function StackShell({ title, action, footer, children }: Props) {
           </div>
         </header>
       ) : null}
-      {/* The same element in every slot. Another one would build the form again when a tablet is turned. */}
-      <main
-        className={cn(
-          "grid w-full flex-1 content-start gap-8 pb-[calc(var(--safe-bottom)+32px)]",
-          isPage ? "max-w-184 px-8 xl:max-w-200 xl:px-16" : "mx-auto max-w-phone px-4",
-          // The first choices of a form must fit above the keyboard of a small phone.
-          isPage ? "pt-2" : keyboardOpen ? "pt-3" : "pt-6",
-        )}
-      >
-        {children}
-      </main>
-      {footer}
+      {/* The same elements in every slot. Others would build the form again when a tablet is turned. */}
+      <div role={isScreen ? "main" : undefined} className="flex w-full flex-1 flex-col">
+        <div
+          className={cn(
+            "grid w-full flex-1 content-start gap-8 pb-[calc(var(--safe-bottom)+32px)]",
+            isPage ? "max-w-184 px-8 xl:max-w-200 xl:px-16" : "mx-auto max-w-phone px-4",
+            // The first choices of a form must fit above the keyboard of a small phone.
+            isPage ? "pt-2" : keyboardOpen ? "pt-3" : "pt-6",
+          )}
+        >
+          {children}
+        </div>
+        {footer}
+      </div>
     </div>
   );
 }

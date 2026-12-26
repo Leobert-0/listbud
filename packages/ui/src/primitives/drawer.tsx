@@ -44,6 +44,17 @@ export function DrawerDescription({ className, ...props }: ComponentProps<typeof
   return <DrawerPrimitive.Description {...props} className={cn("mb-3 text-body text-ink-muted", className)} />;
 }
 
-export function DrawerBody({ className, ...props }: ComponentProps<"div">) {
-  return <div {...props} className={cn("-mx-4 min-h-0 flex-1 overflow-y-auto px-4", className)} />;
+export function DrawerBody({ className, onFocus, ...props }: ComponentProps<"div">) {
+  return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: only listens to the focus of what is inside
+    <div
+      {...props}
+      onFocus={(event) => {
+        onFocus?.(event);
+        // From the last row the Tab key goes to the first one, and Radix does not scroll to it. jsdom cannot scroll.
+        if (event.target.matches("button:focus-visible")) event.target.scrollIntoView?.({ block: "nearest" });
+      }}
+      className={cn("-mx-4 min-h-0 flex-1 overflow-y-auto px-4", className)}
+    />
+  );
 }
