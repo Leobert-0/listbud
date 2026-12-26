@@ -20,7 +20,7 @@ const TOOLING = new Set(["tsconfig", "vitest-config"]);
 /** An arrow in architecture.md: the key may import from the values. */
 const GRAPH: Record<string, readonly string[]> = {
   web: ["ui", "domain", "ledger", "receipts", "data", "sync", "device", "agent", "i18n", "mocks"],
-  supabase: ["sync", "domain", "mocks"],
+  supabase: ["sync", "data", "domain", "mocks"],
   sync: ["data", "domain"],
   data: ["ledger", "domain", "mocks"],
   agent: ["ledger", "domain"],
@@ -45,8 +45,8 @@ const TYPE_ONLY: Record<string, readonly string[]> = {
 const RESTRICTED: { matches: RegExp; allowed: RegExp; where: string }[] = [
   {
     matches: /^@supabase\/supabase-js$/,
-    allowed: /^(packages\/sync\/|apps\/web\/src\/lib\/supabase\.ts$)/,
-    where: "packages/sync and apps/web/src/lib/supabase.ts",
+    allowed: /^packages\/sync\//,
+    where: "packages/sync",
   },
   {
     matches: /^@capacitor\//,

@@ -29,7 +29,7 @@ beforeEach(async () => {
     .mockReset()
     .mockResolvedValue(ok({ mimeType: "image/jpeg", file, thumbnail: file, width: 900, height: 2000 }));
   useDrafts.setState({ drafts: {} });
-  useSession.setState({ sampleRole: "owner", signedIn: false, tabSearch: {} });
+  useSession.setState({ sampleRole: "owner", account: null, tabSearch: {} });
   usePreferences.setState({ started: true, language: "en", detailsOpen: { bill: true } });
   await initI18n("en");
   return () => void vi.useRealTimers();

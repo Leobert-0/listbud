@@ -13,7 +13,7 @@ let db: ListBudDb;
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-25T04:00:00Z") });
   window.scrollTo = vi.fn() as typeof window.scrollTo;
-  useSession.setState({ sampleRole: "owner", signedIn: false, tabSearch: {}, rowsShown: {} });
+  useSession.setState({ sampleRole: "owner", account: null, tabSearch: {}, rowsShown: {} });
   usePreferences.setState({ started: true, language: "en", detailsOpen: {} });
   await initI18n("en");
   db = openDb(`test-${newId()}`);

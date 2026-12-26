@@ -16,7 +16,7 @@ begin
       values (p_id, caller, p_display_name, 'owner');
   -- Safe to send twice. Somebody who made it and left does not become its owner again this way.
   elsif private.household_role(p_id) is distinct from 'owner' then
-    raise exception 'This household ID is taken' using errcode = '42501';
+    raise exception 'This household ID is taken' using errcode = '23505';
   end if;
 end
 $$;

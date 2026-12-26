@@ -10,6 +10,16 @@ export const settings = {
   reduceMotion: "Bawasan ang galaw",
   reduceMotionHelp: "Agad na lalabas ang mga pagbabago, walang galaw.",
   records: "Mga tala",
+  account: {
+    title: "Account",
+    signIn: "Mag-sign in",
+    why: "Kapag may account, nasa server din ang mga tala mo at magagamit ninyo itong magkakapamilya.",
+    signedInAs: "Naka-sign in bilang {{email}}",
+    putOnline: "Ilagay online ang sambahayang ito",
+    signOut: "Mag-sign out",
+    signOutAsk: "Mag-sign out?",
+    signOutHelp: "Mananatili sa device na ito ang mga tala mo. Ipapadala ulit ang mga pagbabago kapag nag-sign in ka.",
+  },
   export: {
     title: "I-export",
     kind: "Ano ang kailangan mo?",

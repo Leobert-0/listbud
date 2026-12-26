@@ -3,6 +3,12 @@ export const errors = {
     required: "Maglagay ng pangalan",
     tooLong: "Gumamit ng mas maikling pangalan",
   },
+  household: {
+    needsOwner: "Kailangan ng may-ari ang sambahayan. Gawin munang may-ari ang iba.",
+  },
+  emailCode: {
+    invalid: "Ilagay ang 6 na numero mula sa email",
+  },
   email: {
     invalid: "Maglagay ng email address, tulad ng name@example.com",
   },
@@ -12,6 +18,7 @@ export const errors = {
   },
   inviteCode: {
     invalid: "Ilagay ang 10 letra at numero ng code",
+    notValid: "Hindi na gumagana ang code na ito. Humingi ng bago.",
   },
   category: {
     required: "Pumili ng kategorya",
@@ -35,6 +42,16 @@ export const errors = {
   },
   account: {
     notReady: "Hindi pa handa ang mga account. Magagamit mo ang app sa device na ito kahit wala nito.",
+    wrong: "Mali ang email o ang password. Tingnan ang dalawa, saka subukan ulit.",
+    notConfirmed: "Hindi pa nakumpirma ang email na ito. Ilagay ang code mula sa email.",
+    exists: "May account na ang email na ito. Mag-sign in na lang.",
+    weakPassword: "Madaling mahulaan ang password na ito. Gumamit ng mas mahaba.",
+    samePassword: "Ito na ang password mo ngayon. Pumili ng iba.",
+    wrongCode: "Mali ang code, o luma na. Tingnan ulit, o humingi ng bago.",
+    tooMany: "Masyadong maraming subok. Maghintay ng ilang minuto, saka subukan ulit.",
+    emailNotSent: "Hindi naipadala ang email. Subukan ulit mamaya.",
+    signInAgain: "Mag-sign in ulit para magpatuloy. Narito pa rin ang mga tala mo.",
+    notAllowed: "Hindi ito pinapayagan ng papel mo sa sambahayan. Magtanong sa may-ari.",
   },
   screen: {
     failed: "Hindi maipakita ang screen na ito. Subukan ulit, o pumunta sa Home.",
@@ -76,5 +93,7 @@ export const errors = {
   },
   network: {
     unknown: "Hindi matingnan ang koneksyon",
+    offline: "Walang koneksyon. Subukan ulit kapag mayroon na.",
+    failed: "Hindi maayos ang sagot ng server. Subukan ulit maya-maya.",
   },
 } as const;

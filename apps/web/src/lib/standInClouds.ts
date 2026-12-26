@@ -1,0 +1,61 @@
+import { err, ok } from "@listbud/domain";
+import type { Cloud } from "@listbud/sync";
+import { useSession } from "@/stores/session";
+
+/** For the sample household: any email, password and code work. Joining makes the person the sample member. */
+export function createSampleCloud(): Cloud {
+  let hasHousehold = true;
+  const signIn = (email: string) => {
+    useSession.getState().setAccount({ userId: "sample", email });
+    return ok(undefined);
+  };
+  const ready = async () => ok({ kind: "ready" } as const);
+  return {
+    account: {
+      signIn: async ({ email }) => signIn(email),
+      async createAccount({ email }) {
+        hasHousehold = false;
+        signIn(email);
+        return ok("signed-in");
+      },
+      confirm: async ({ email }) => signIn(email),
+      sendConfirmCode: async () => ok(undefined),
+      sendResetCode: async () => ok(undefined),
+      setNewPassword: async ({ email }) => signIn(email),
+      async signOut() {
+        useSession.getState().setAccount(null);
+        return ok(undefined);
+      },
+      onChange: () => () => {},
+    },
+    connection: {
+      check: async () => ok({ kind: hasHousehold ? "ready" : "empty" } as const),
+      putOnline: async () => ok(undefined),
+      addRecords: async () => ok(undefined),
+      leaveRecords: ready,
+      async join() {
+        useSession.getState().setSampleRole("member");
+        return ready();
+      },
+    },
+  };
+}
+
+/** Without a project nobody may believe that they signed in or joined. */
+export function createMissingCloud(): Cloud {
+  const refuse = async () =>
+    err({ code: "not-signed-in", messageKey: "errors:account.notReady", context: "[web/cloud]" });
+  return {
+    account: {
+      signIn: refuse,
+      createAccount: refuse,
+      confirm: refuse,
+      sendConfirmCode: refuse,
+      sendResetCode: refuse,
+      setNewPassword: refuse,
+      signOut: refuse,
+      onChange: () => () => {},
+    },
+    connection: { check: refuse, putOnline: refuse, addRecords: refuse, leaveRecords: refuse, join: refuse },
+  };
+}

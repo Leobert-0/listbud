@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 8 (Supabase Foundation)
-**Last completed:** Item 42 Drafts from chat (2026-12-26), the last one of Phase 7. Phase 6 still needs one night on a real phone: see item 37
+**Last completed:** Item 47 Accounts (2026-12-26), tested against a stand-in for Supabase. Phase 6 still needs one night on a real phone: see item 37
 **In progress:** Item 43 Supabase project and CLI: the part in the repository is done (feat/43-supabase-setup). Item 44 still needs the generated types
-**Next:** Item 47 Accounts
+**Next:** Item 48 Outbox runner
 **Blocked:** The online project of item 43 needs the owner of a Supabase account. The steps are in `supabase/README.md`
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -53,7 +53,7 @@ Fill this in as items install packages. The planning references are in `library-
 | recharts | 3.11.3 | Item 18, for the chart of M-07 |
 | supabase (CLI) | 3.8.0 | Item 43 |
 | @electric-sql/pglite | 0.6.4 | Item 44 |
-| @supabase/supabase-js | _pending_ | Item 47 |
+| @supabase/supabase-js | 2.121.0 | Item 47 |
 
 ---
 
@@ -131,7 +131,7 @@ Fill this in as items install packages. The planning references are in `library-
 - [x] 44 Database schema (2026-12-26, feat/44-database-schema)
 - [x] 45 Access rules and tests (2026-12-26, feat/45-access-rules)
 - [x] 46 Receipt storage bucket (2026-12-26, feat/46-receipt-storage)
-- [ ] 47 Accounts (M-02, M-03)
+- [x] 47 Accounts (M-02, M-03) (2026-12-26, feat/47-accounts)
 
 ### Phase 9: Sync and Sharing
 
@@ -352,6 +352,10 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-26 | Suggestions are tried on the records before they are offered | "Only questions Ask can answer" is then also true for a bill with an unusual name | packages/agent/src/brain/workingQuestions.ts |
 | 2026-12-26 | Clearing the conversation has Undo instead of a question. A question without an answer is not saved, and the last 100 turns are kept | Undo is what the rest of the app does. The conversation is a help, not a record | packages/agent/src/conversation/askMachine.ts |
 | 2026-12-26 | A draft may have no name and no category | "I have a bill of 500 due tomorrow" is worth a form. The form does not save without them | architecture.md, packages/agent/src/schemas.ts |
+| 2026-12-26 | A new account and a new password use a 6-digit code from an email, not a link | A link opens the browser, and the APK has no address of its own. The person stays in the app | context/architecture.md, supabase/templates |
+| 2026-12-26 | Records that are added to another household do not bring budgets and changed categories | That household has its own, and only its owner sets budgets | movedRecords.ts |
+| 2026-12-26 | Signing out keeps the records on the device | Nothing that was typed may be lost. A new account on the same phone cannot open them, and is told why | connection.ts |
+| 2026-12-26 | `supabase/tests/fakeProject.ts` puts the real SQL behind the requests of supabase-js, for tests and for `bun run fake:cloud` | Docker is not on every computer, and a hand-written copy of the rules would prove nothing | supabase/README.md |
 | 2026-12-26 | A used invite code never works again, removing somebody cancels the open codes, and `create_household` does not make a creator who left the owner again | The first version of these functions let a removed person back in | 0007_household_functions.sql |
 | 2026-12-26 | The database lets only an owner write budgets | The same as the Budgets screen and project-overview.md | 0005_categories_and_budgets.sql |
 | 2026-12-26 | `supabase/` is a workspace, and its tests build the database from the migrations in PGlite | Docker is not on every computer, and these tests run with `bun run test` in 2 seconds | supabase/tests, check-deps.ts |
@@ -398,6 +402,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 - Tab labels: Home, Bills, Gastos, Resibo, Ulat
 - Example strings in `code-standards.md` (`bills.ts`)
 - Example questions for Ask in `architecture.md`
+- `welcome:records`, the codes in `welcome:account`, `settings:account`, and the new ones in `errors:account`, `errors:network` (item 47)
 - `ask:draft`, `ask:emptyAdd`, and the Filipino words in `packages/agent/src/brain/drafts/` (item 42)
 - The rest of the `ask` namespace: `ask:short`, `ask:empty`, `ask:cannot`, `ask:looking`, `ask:example.toPay`, `ask:example.budget` (item 41)
 - `ask:answer.due.between`, `ask:answer.dueWhen` and the Filipino words in `packages/agent/src/brain/rules.ts` (item 40)
@@ -544,3 +549,5 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-26: Item 45: six rules were broken on purpose (a table everybody reads, a viewer who writes, a member who sets budgets, default rights left on, no Row Level Security, a used code that works again), and tests failed for each. Two owners who leave at the same moment are kept apart by a lock that PGlite cannot test. Try it on the real stack.
 - 2026-12-26: For item 47: when `create_household` says that the ID is taken, the records on the device came from a household that this person is not in. They need new IDs before they can be sent.
 - 2026-12-26: Item 46 was tested in PGlite with a small copy of the storage tables, so the rules are checked but the storage service is not. Its limits for size and type have to be tried on the real project: a file of 6 MB, a PNG, and the same path twice.
+- 2026-12-26: Item 47 was tried in Chrome with two people against `bun run fake:cloud`, at 360, 390 and 430 px, in both languages and with larger text. **Needs a person:** the same steps on the real project, with real emails: a new account, a code that is too old, a new password, and signing in again after a night.
+- 2026-12-26: An account can be in several households. The app opens the one that was joined last. Changing between them is not in version 1.

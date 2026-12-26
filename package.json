@@ -13,6 +13,7 @@
   ],
   "scripts": {
     "dev": "turbo run dev --filter=@listbud/web",
+    "fake:cloud": "bun supabase/tests/serve.ts",
     "build": "turbo run build",
     "android:sync": "bun run --cwd apps/web build:android && bun run --cwd apps/web cap sync android",
     "android:run": "bun run android:sync && bun run --cwd apps/web cap run android",

@@ -35,7 +35,7 @@ async function start(container: HTMLElement) {
           <QueryProvider>
             <DeviceProvider mode={appEnv.deviceMode} browserStorage={db && createBlobStorage(db)}>
               <DataProvider db={db}>
-                <SyncProvider>
+                <SyncProvider db={db}>
                   <AskProvider>
                     <AppRouter />
                   </AskProvider>

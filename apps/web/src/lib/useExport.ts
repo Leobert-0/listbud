@@ -18,6 +18,7 @@ export function useExport() {
     const shared = await share.file(name, new Blob([content], { type }));
     if (shared.ok) track("export_created", { kind });
     else toast.error(t(shared.error.messageKey));
+    return shared.ok;
   };
 
   return {
@@ -60,10 +61,12 @@ export function useExport() {
       return true;
     },
 
-    async backup(today: LocalDate): Promise<void> {
+    /** False when there is no file. The person knows why. */
+    async backup(today: LocalDate): Promise<boolean> {
       const made = await backups.create(new Date());
-      if (made.ok) await send("backup", `listbud-backup-${today}.json`, JSON.stringify(made.data), "application/json");
-      else toast.error(t(made.error.messageKey));
+      if (made.ok) return send("backup", `listbud-backup-${today}.json`, JSON.stringify(made.data), "application/json");
+      toast.error(t(made.error.messageKey));
+      return false;
     },
   };
 }

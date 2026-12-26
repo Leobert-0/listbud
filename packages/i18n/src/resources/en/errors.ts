@@ -3,6 +3,12 @@ export const errors = {
     required: "Enter a name",
     tooLong: "Use a shorter name",
   },
+  household: {
+    needsOwner: "A household needs an owner. Make someone else an owner first.",
+  },
+  emailCode: {
+    invalid: "Enter the 6 numbers from the email",
+  },
   email: {
     invalid: "Enter an email address, such as name@example.com",
   },
@@ -12,6 +18,7 @@ export const errors = {
   },
   inviteCode: {
     invalid: "Enter the 10 letters and numbers of the code",
+    notValid: "This code does not work any more. Ask for a new one.",
   },
   category: {
     required: "Choose a category",
@@ -35,6 +42,16 @@ export const errors = {
   },
   account: {
     notReady: "Accounts are not ready yet. You can use the app on this device without one.",
+    wrong: "The email or the password is not right. Check both, then try again.",
+    notConfirmed: "This email is not confirmed yet. Enter the code from the email.",
+    exists: "This email already has an account. Sign in instead.",
+    weakPassword: "This password is too easy to guess. Use a longer one.",
+    samePassword: "This is the password you already have. Choose another one.",
+    wrongCode: "This code is not right, or it is too old. Check it, or ask for a new one.",
+    tooMany: "Too many tries. Wait a few minutes, then try again.",
+    emailNotSent: "The email could not be sent. Try again later.",
+    signInAgain: "Sign in again to go on. Your records are still here.",
+    notAllowed: "Your role in this household does not allow this. Ask an owner.",
   },
   screen: {
     failed: "This screen could not be shown. Try again, or go to Home.",
@@ -75,5 +92,7 @@ export const errors = {
   },
   network: {
     unknown: "The connection could not be checked",
+    offline: "There is no connection. Try again when you have one.",
+    failed: "The server did not answer as it should. Try again in a moment.",
   },
 } as const;

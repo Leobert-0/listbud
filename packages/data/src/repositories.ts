@@ -39,7 +39,11 @@ export type HouseholdRepository = {
   create(input: HouseholdInput): Promise<Result<Household>>;
 };
 
-export type MemberRepository = { list(): Promise<Result<Member[]>> };
+export type MemberRepository = {
+  list(): Promise<Result<Member[]>>;
+  /** Who uses this device. Null until the first sign-in: then it is whoever set up the household. */
+  currentUserId(): Promise<Result<string | null>>;
+};
 
 export type BillRepository = {
   /** By name. */

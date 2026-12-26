@@ -11,7 +11,7 @@ const STORED = "CapacitorStorage.listbud-preferences";
 
 beforeEach(async () => {
   window.scrollTo = vi.fn() as typeof window.scrollTo;
-  useSession.setState({ sampleRole: "owner", signedIn: false, tabSearch: {} });
+  useSession.setState({ sampleRole: "owner", account: null, tabSearch: {} });
   usePreferences.setState({ started: true, language: "en", largeText: false, reduceMotion: false, detailsOpen: {} });
   await initI18n("en");
 });
