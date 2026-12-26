@@ -15,7 +15,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useActorRef, useSelector } from "@xstate/react";
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { askDataQuery, loadTurns, saveTurns, withCategoryNames } from "@/lib/askQueries";
+import { askDataQuery, loadTurns, readForQuestion, saveTurns, withCategoryNames } from "@/lib/askQueries";
 import { useCategoryNames, useCurrentMember, useHousehold } from "@/lib/queries";
 import { useOnline } from "@/lib/useOnline";
 import { useToday } from "@/lib/useToday";
@@ -94,7 +94,7 @@ function useAnswer(): (asked: Asked, signal: AbortSignal) => Promise<AskAnswer> 
   const say = (text: string): AskAnswer => ({ text, records: [], draft: null, suggestions: [] });
   return async ({ question, earlier }, signal) => {
     // Read again for every question. An answer about yesterday's records would be a wrong one.
-    const data = await queryClient.fetchQuery({ ...askDataQuery(repositories, today), staleTime: 0 });
+    const data = await readForQuestion(queryClient, repositories, today);
     const records = withCategoryNames(data, (category) => names(category).name);
     const draft = draftLocally(question, records, words);
     if (draft && role === "viewer") return say(words.t("draft.viewer"));

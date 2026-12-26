@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 12 (Release). Phase 10 waits for the choice of an AI provider, and Phase 8 and 9 for a real Supabase project
-**Last completed:** Item 61 Sample household (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
+**Last completed:** Item 62 Screenshot pass (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
 **In progress:** Item 43 Supabase project and CLI: the part in the repository is done (feat/43-supabase-setup). Item 44 still needs the generated types
-**Next:** Item 62 Screenshot pass
+**Next:** Item 63 Accessibility and Impeccable pass
 **Blocked:** The online project of item 43 needs the owner of a Supabase account. The steps are in `supabase/README.md`
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -158,7 +158,7 @@ Fill this in as items install packages. The planning references are in `library-
 ### Phase 12: Release
 
 - [x] 61 Sample household (2026-12-26, feat/61-sample-household)
-- [ ] 62 Screenshot pass
+- [x] 62 Screenshot pass (2026-12-26, feat/62-screenshots)
 - [ ] 63 Accessibility and Impeccable pass
 - [ ] 64 Device QA
 - [ ] 65 Release build
@@ -394,6 +394,9 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-26 | "Six months" is this calendar month and the five before it, counted from today. "From March" in the electricity story became: higher for four months, then down | With dates counted from today, a fixed month would leave the window | packages/mocks | Item 61 |
 | 2026-12-26 | The month in which groceries pass their budget is this month from the 20th, and the month before until then | A month that has just begun cannot be over, and exactly one month has to be | packages/mocks/src/expenses.ts | Item 61 |
 | 2026-12-26 | The sample conflict is an expense at a hardware shop. It shows on Sync after signing in, which takes any email in sample mode | Sync asks for an account first, as in the real app | None | Item 61 |
+| 2026-12-26 | `bun run screenshots` has its own Playwright config, and builds the sample household into `node_modules/.cache`, not into `dist` | An APK made after it must not get invented records | apps/web/playwright.screenshots.config.ts | Item 62 |
+| 2026-12-26 | The pictures go to `apps/web/screenshots/<language>/<size>/` and are not committed | They are made again in about a minute, and generated output stays out of Git | .gitignore | Item 62 |
+| 2026-12-26 | Ask reads the records directly for every question, not through `fetchQuery()` | A question asked just after the start failed in 4 of 72 tries: the first read was cancelled when the next bills were planned | apps/web/src/lib/askQueries.ts | Found in item 62 |
 
 ---
 
@@ -615,3 +618,6 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-26: Item 60 was checked in Chrome at 390, 1024, 1100 and 1440 px, in English, and in Filipino with larger text at 1024 px. The Sync section was not seen: it needs somebody who is signed in.
 - 2026-12-26: Item 61: the six months were checked in Chrome at 390 px in both languages (Home, Reports, Electricity, Budgets, Receipts, Sync) and at 1440 px in English. A script made the household for 288 days in 2026 to 2028: groceries were over in exactly one month each time.
 - 2026-12-26: Electricity shows ₱0.00 "spent so far" and its line falls to zero while the bill of this month is not paid. Reports count what was paid. This follows the rule, but may read as "no bill"; worth asking a tester.
+- 2026-12-26: Item 62: 80 pictures were made and looked at: numbers 1 to 18 and 20 to 23, in both languages and sizes. The spec also fails on an error in the console and on a screen that is wider than its window. Number 19, the notification on the lock screen, was taken on the emulator by moving its clock. To take it again: `adb shell locksettings set-disabled false`, the clock as in the note of item 37, and `adb exec-out screencap -p`.
+- 2026-12-26: The wide Ask page had its Clear button and its question field at the width of a phone. `tailwind-merge` does not know `max-w-phone`, so a second `max-w-` beside it does not replace it.
+- 2026-12-26: On a lock screen the title "3 araw na lang bago ang bayaran ng Rent" is cut before the name of the bill. **Needs a native speaker:** a title that starts with the name.

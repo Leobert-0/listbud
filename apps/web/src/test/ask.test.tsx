@@ -54,6 +54,20 @@ describe("Ask", () => {
     ]);
   });
 
+  it("answers a question from before the records were read, while the app reads them again", async () => {
+    const { queryClient } = openApp("/ask");
+    const field = await screen.findByLabelText("Your question");
+    fireEvent.change(field, { target: { value: "What's overdue?" } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Send" }));
+      // As when the bills of the next months are planned, just after the start.
+      await queryClient.cancelQueries();
+      await queryClient.invalidateQueries();
+    });
+    await within(log()).findByText(/^Internet is 5 days overdue/);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("does not guess, and says what it needs", async () => {
     const app = openApp("/ask");
     await ask(app, "Why is it so high?");
