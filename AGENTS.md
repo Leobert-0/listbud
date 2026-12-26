@@ -151,6 +151,7 @@ listbud/
 | `bun run test` | Vitest across the monorepo |
 | `bun run e2e` | Playwright flows without a network, on a build |
 | `bun run check:deps` | Enforce the package dependency graph |
+| `bun run check:secrets` | Fail when a file has a key that must stay secret |
 | `bun run check:design` | Impeccable's detector on the running app |
 | `bun run screenshots` | Playwright screenshot set |
 | `bunx supabase start` | Local Supabase in Docker (from Phase 8) |

@@ -567,6 +567,8 @@ Create the client once, in the app, and pass it to `@listbud/sync` and to `Remot
 
 ### Command line (v3)
 
+The settings of the local stack are in `supabase/config.jsonc`; version 3 no longer makes a `config.toml`. The steps for the online project are in `supabase/README.md`.
+
 ```bash
 bunx supabase init
 bunx supabase start                    # local stack in Docker; prints the URL and keys
