@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useRepositories } from "@/providers/DataProvider";
 import { useDevice } from "@/providers/DeviceProvider";
+import { usePreferences } from "@/stores/preferences";
 import { queryKeys } from "./queries";
 import { reminderNotifications } from "./reminderNotifications";
 import { useNotificationPermission, useReminderPlan } from "./reminderQueries";
@@ -18,6 +19,7 @@ export function useReminderSchedule(): void {
   const { reminders } = useRepositories();
   const plan = useReminderPlan(useToday()).data;
   const permission = useNotificationPermission().data;
+  const hideAmounts = usePreferences((state) => state.hideReminderAmounts);
   const queryClient = useQueryClient();
   /** Two at the same time could leave a reminder of the older plan behind. */
   const last = useRef(Promise.resolve());
@@ -39,10 +41,10 @@ export function useReminderSchedule(): void {
       const stored = await reminders.replaceAll(plan.coming);
       if (!stored.ok) return logError(CONTEXT, stored.error);
       if (permission !== "granted") return;
-      const planned = reminderNotifications({ reminders: stored.data, unpaid: plan.unpaid, t });
+      const planned = reminderNotifications({ reminders: stored.data, unpaid: plan.unpaid, hideAmounts, t });
       const scheduled = await notifications.replaceScheduled(planned, t("title"));
       if (!scheduled.ok) logError(CONTEXT, scheduled.error);
       await notifications.clearShown(new Set(plan.unpaid.map(({ period }) => period.id)));
     });
-  }, [notifications, permission, plan, reminders, t]);
+  }, [hideAmounts, notifications, permission, plan, reminders, t]);
 }

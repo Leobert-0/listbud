@@ -15,6 +15,7 @@ import { useFormPhotos } from "@/lib/useFormPhotos";
 import { useGoBack } from "@/lib/useGoBack";
 import { useToday } from "@/lib/useToday";
 import { FormPhotos } from "@/screens/receipts/FormPhotos";
+import { usePreferences } from "@/stores/preferences";
 import { BillFields } from "./BillFields";
 import { billFormOf, billFormSchema, billToSave, emptyBillForm } from "./billForm";
 
@@ -62,6 +63,7 @@ function BillForm({ title, original, categories }: Props) {
   const today = useToday();
   const goBack = useGoBack();
   const formId = useId();
+  const reminderDays = usePreferences((state) => state.reminderDays) ?? undefined;
   const isNew = original === null;
   const draft = useFormDraft("bill", { isNew, today });
   const id = original?.id ?? draft.id;
@@ -69,7 +71,7 @@ function BillForm({ title, original, categories }: Props) {
   const save = useSaveBill(today, photos.changes);
   const form = useAppForm({
     schema: billFormSchema,
-    defaultValues: draft.values ?? (original ? billFormOf(original) : emptyBillForm()),
+    defaultValues: draft.values ?? (original ? billFormOf(original) : emptyBillForm(reminderDays)),
   });
   useKeepDraft("bill", { id, isNew, today, subscribe: form.subscribe });
 
@@ -101,7 +103,7 @@ function BillForm({ title, original, categories }: Props) {
           <DraftLine
             onStartOver={() => {
               draft.startOver();
-              form.reset(emptyBillForm());
+              form.reset(emptyBillForm(reminderDays));
             }}
           />
         ) : null}

@@ -158,6 +158,8 @@ Status `built`.
 | useBillCycle | `apps/web/src/lib/useBillCycle.ts` | In RootLayout. Makes the coming bills at app start and when a new day begins |
 | ReceiptPhoto, useReceiptUrl | `apps/web/src/screens/receipts/ReceiptPhoto.tsx`, `apps/web/src/lib/useReceiptUrl.ts` | A receipt at full width. Keeps its place while loading, and says so when the photo is not on this device |
 | ReminderRequest | `apps/web/src/layout/ReminderRequest.tsx` | In the root layout. Explains reminders once, before Android asks. A dialog with slate and link buttons, like `LeaveDialog` |
+| ComingReminders, ReminderSettings, PermissionNote | `apps/web/src/screens/reminders/` | The three parts of M-20. The note says why no reminder comes, with one slate button |
+| TodaysReminders | `apps/web/src/screens/reminders/TodaysReminders.tsx` | `reminders`, `categoryOf`, `today`. On Home, only where no notifications come |
 | useReminderPlan, useNotificationPermission | `apps/web/src/lib/reminderQueries.ts` | The coming reminders with their unpaid bills, and what the phone allows |
 | useRefresh, useWithUndo | `apps/web/src/lib/useChange.ts` | Refreshes what a change touches. `run(message, work, undo)` does it and offers Undo |
 | useCategoryLookup | `apps/web/src/lib/queries.ts` | Name and icon for a category ID, for the rows |

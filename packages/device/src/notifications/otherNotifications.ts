@@ -12,6 +12,7 @@ export const webNotifications: NotificationAdapter = {
       context: "[device/notifications.schedule]",
     }),
   clearShown: async () => ok(undefined),
+  openSettings: async () => ok(undefined),
   onOpened: () => () => undefined,
 };
 
@@ -19,6 +20,8 @@ export type MockNotifications = NotificationAdapter & {
   scheduled(): readonly PlannedReminder[];
   /** Taps a notification. */
   open(target: ReminderTarget): void;
+  /** How many times the settings of the phone were opened. */
+  timesInSettings(): number;
   /** What a person does in the settings of the phone. */
   setPermission(permission: NotificationPermission): void;
 };
@@ -30,6 +33,7 @@ export function createMockNotifications(
 ): MockNotifications {
   let current = permission;
   let scheduled: readonly PlannedReminder[] = [];
+  let inSettings = 0;
   const listeners = new Set<(target: ReminderTarget) => void>();
   return {
     permission: async () => ok(current),
@@ -42,11 +46,16 @@ export function createMockNotifications(
       return ok(undefined);
     },
     clearShown: async () => ok(undefined),
+    openSettings: async () => {
+      inSettings += 1;
+      return ok(undefined);
+    },
     onOpened(listener) {
       listeners.add(listener);
       return () => void listeners.delete(listener);
     },
     scheduled: () => scheduled,
+    timesInSettings: () => inSettings,
     open(target) {
       for (const listener of listeners) listener(target);
     },
