@@ -236,6 +236,7 @@ Not carried over, because they only make sense on a marketing page: `display`, `
 
   /* ───────── Breakpoints ───────── */
   --breakpoint-lg: 64rem; /* 1024px */
+  --breakpoint-xl: 80rem; /* 1280px, added: room for the full gutters */
   --breakpoint-2xl: 96rem; /* 1536px */
 
   /* ───────── Layout ───────── */

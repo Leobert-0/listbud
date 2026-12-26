@@ -1,12 +1,11 @@
 import { Button, InitialsAvatar } from "@listbud/ui";
-import { Link, useSearch } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { MessageSquareText } from "lucide-react";
-import { type ReactNode, useEffect } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useCurrentMember, useHousehold, useOverdueCount } from "@/lib/queries";
 import { useToday } from "@/lib/useToday";
 import { useAsk } from "@/providers/AskProvider";
-import { useSession } from "@/stores/session";
 import { AddButton } from "./AddButton";
 import { TabBar } from "./TabBar";
 import type { Tab } from "./tabs";
@@ -18,9 +17,6 @@ export function AppShell({ tab, children }: { tab: Tab; children: ReactNode }) {
   const household = useHousehold();
   const member = useCurrentMember();
   const overdueCount = useOverdueCount(useToday());
-  const search = useSearch({ strict: false });
-  const keepTabSearch = useSession((state) => state.keepTabSearch);
-  useEffect(() => keepTabSearch(tab.to, search), [keepTabSearch, tab.to, search]);
   const title = tab.name === "home" ? (household.data?.name ?? t("home")) : t(tab.name);
 
   return (

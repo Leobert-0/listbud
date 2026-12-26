@@ -1,10 +1,11 @@
 import { billMonths } from "@listbud/ledger";
 import { Button, ChipGroup, EmptyState, ErrorNote, GroupedList, ListGroup, ShowMore } from "@listbud/ui";
-import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useBills, useCategoryLookup, useCurrentMember } from "@/lib/queries";
 import { useListParts } from "@/lib/useListParts";
 import { useMonthTitle } from "@/lib/useMonthTitle";
+import { useTabSearch } from "@/lib/useTabSearch";
 import { useToday } from "@/lib/useToday";
 import { BillSummaryRow } from "./BillSummaryRow";
 import { BillsSkeleton } from "./BillsSkeleton";
@@ -16,8 +17,8 @@ export function BillsScreen() {
   const { t } = useTranslation(["bills", "errors"]);
   const today = useToday();
   const monthTitle = useMonthTitle(today);
-  const { status: filter = "all" } = useSearch({ from: "/_tabs/bills/" });
-  const navigate = useNavigate({ from: "/bills/" });
+  const { status: filter = "all" } = useTabSearch("/bills");
+  const navigate = useNavigate();
   const bills = useBills(today);
   const categoryOf = useCategoryLookup();
   const member = useCurrentMember();
@@ -50,7 +51,7 @@ export function BillsScreen() {
 
   const show = (next: BillFilter) =>
     // A filter is not a screen: back leaves the tab, and the page stays where it is.
-    void navigate({ search: next === "all" ? {} : { status: next }, replace: true, resetScroll: false });
+    void navigate({ to: "/bills", search: next === "all" ? {} : { status: next }, replace: true, resetScroll: false });
 
   return (
     <>

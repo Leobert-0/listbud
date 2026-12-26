@@ -165,7 +165,9 @@ describe("the Ask sheet", () => {
     // jsdom has no animations, so a closed sheet stays in the page.
     await waitFor(() => expect(sheet.dataset.state).toBe("closed"));
     await app.pressBack();
-    await app.user.click(await screen.findByRole("button", { name: "Ask about your records" }));
+    await waitFor(() => expect(app.path()).toBe("/"));
+    // For the same reason the page behind it stays marked as hidden. A browser takes the mark away.
+    await app.user.click(await screen.findByRole("button", { name: "Ask about your records", hidden: true }));
     await app.user.click(await screen.findByRole("button", { name: "Close" }));
     await waitFor(() => expect(screen.getByRole("dialog").dataset.state).toBe("closed"));
     await app.user.click(screen.getByRole("button", { name: "Ask about your records", hidden: true }));

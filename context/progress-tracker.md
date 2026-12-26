@@ -6,10 +6,10 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 
 ## Current Status
 
-**Phase:** 10 (Ask Online). Phase 9 is done, except on a real Supabase project
-**Last completed:** Item 56 Ask safety and quality pass, as far as it goes without a real model (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
+**Phase:** 11 (Wide Layout). Phase 10 waits for the choice of an AI provider, and Phase 8 and 9 for a real Supabase project
+**Last completed:** Item 57 Sidebar shell and dashboard (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
 **In progress:** Item 43 Supabase project and CLI: the part in the repository is done (feat/43-supabase-setup). Item 44 still needs the generated types
-**Next:** Item 57 Sidebar shell and dashboard
+**Next:** Item 58 Bills and expenses tables
 **Blocked:** The online project of item 43 needs the owner of a Supabase account. The steps are in `supabase/README.md`
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -150,7 +150,7 @@ Fill this in as items install packages. The planning references are in `library-
 
 ### Phase 11: Wide Layout
 
-- [ ] 57 Sidebar shell and dashboard (W-01, W-02)
+- [x] 57 Sidebar shell and dashboard (W-01, W-02) (2026-12-26, feat/57-sidebar-shell)
 - [ ] 58 Bills and expenses tables (W-03, W-04)
 - [ ] 59 Receipts and reports (W-05, W-06)
 - [ ] 60 Household and settings (W-07)
@@ -182,7 +182,7 @@ One row per feature from the project brief. Status values: `planned`, `ui`, `loc
 | Track monthly bills with due dates | 16 to 18, 23 | planned | Yes | |
 | Categories | 06, 21 | planned | Yes | 16 built in |
 | Capture or upload receipt photos | 27 to 31 | planned | Yes | |
-| Dashboard | 15, 57 | planned | Yes | Home on phones, Dashboard on wide screens |
+| Dashboard | 15, 57 | built | Yes | Home on phones, Dashboard on wide screens |
 | Expense summaries and trends | 24, 32, 33 | planned | Yes | |
 | Budgets | 34 | planned | Yes | Added to the brief; confirm (question 9) |
 | Payment reminders | 36 to 38 | built, not yet tried on a real phone overnight | Yes | Android notifications; inside the app in a browser |
@@ -377,6 +377,11 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-26 | New error code `limit-reached` | "Try again later" is wrong advice when the day is used up | result.ts |
 | 2026-12-26 | What the model writes passes `isSafeModelText()` before `acceptAnswer()`: amounts without a sign or in words, dates, claims to have saved or paid something, and advice. When in doubt the records are shown in fixed words | The prompt asks for all this, but only code can promise it. A sentence that is stopped without need costs little | modelText.ts, architecture.md |
 | 2026-12-26 | A name from the records does not vouch for an amount any more. In the text of a model it is left out of the checks only in quotes | A shop called "Rent is ₱5,000" would have made that sentence pass | amountCheck.ts, prompt.ts |
+| 2026-12-26 | `SidebarShell` is in `RootLayout`, not in `_tabs.tsx`, and draws the list of a tab itself | The routes of records and forms are beside `_tabs.tsx`, not inside it. Only the root can show a list and a record together. The open route keeps one place in the page, so turning a tablet keeps a half-filled form | architecture.md | Item 57 |
+| 2026-12-26 | In the wide layout forms open in the side panel, and pages from Settings in the content | A form is about a record of the list beside it. The panel has the width of a phone, so the forms need no second design | architecture.md, ui-registry.md | Item 57 |
+| 2026-12-26 | Add is slate while a panel or a page is open | There is one mint button on a screen, and then it is the one of the record or the form | ui-registry.md | Item 57 |
+| 2026-12-26 | The dashboard has two columns from about 1230 px, and one below. A panel takes the whole content when the list has no room beside it | With larger text at 1024 px, names broke into single letters. The limits follow the text size | ui-registry.md | Item 57 |
+| 2026-12-26 | New breakpoint `xl`, 1280 px | The 64 px gutters need more room than 1024 px has | ui-tokens.md | Item 57 |
 
 ---
 
@@ -439,6 +444,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 - `common:spoken`, `common:form`, `common:method`, `common:search`, `bills:repeat`, `bills:reminder` (item 10)
 - **All of `packages/i18n/src/resources/fil/`** (item 07, machine-drafted). Look first at `errors.ts`, at `common.ts` under `day`, at "Sambahayan" for household, and at "pa ang kulang" for the balance
 - `settings:account.askHere`, `settings:account.askHereHelp`, `ask:privacyOnline`, `ask:cannot.failed`, `ask:cannot.limit` (item 55)
+- `bills:table` (item 57): Bill, Kategorya, Bayaran, Halaga, Kulang pa, Lagay
 
 ---
 
@@ -584,3 +590,7 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-26: Item 54: `index.ts` was type-checked and started with Deno 2 (`npx deno`, outside the project). A session signed with the key of the project gets through, another key, an old session and no session get 401. The log had only the status and the time. **Needs a person:** the AI provider with its key and monthly limit (question 5), and `supabase functions deploy ask`.
 - 2026-12-26: Item 55 was tried in Chrome against `bun run fake:cloud --ask`, where a few fixed lines take the place of the model: an answer with its record, a made-up amount that did not reach the screen, no connection, and the switch in Settings. 360, 390 and 1024 px, English and Filipino with larger text.
 - 2026-12-26: Item 56: the 40 questions are in `apps/web/src/test/askQuestions.ts`, with answers read from the sample records by hand. `askSafety.test.ts` lets a model give each true answer, and 47 false ones to every question: none is shown. Two holes were found this way, both closed: names that contain an amount, and "I have paid Meralco" (the status "paid" counted as a name). **Needs a person:** the same questions with the real model, once there is one, and the Filipino word lists in `modelText.ts` need a native reader.
+- 2026-12-26: `scrollTo()` returns a promise in new versions of Chrome. An effect must not return it: `useEffect(() => element.scrollTo(...))` stops the app when it cleans up.
+- 2026-12-26: jsdom has no width. A test of the wide layout calls `installWidth()` and `setWidth(1440)` from `src/test/setWidth.ts`.
+- 2026-12-26: Item 57 was checked in Chrome at 390, 1024, 1280 and 1440 px, and at 360, 1024, 1280 and 1440 px in Filipino with larger text. It was not checked on a tablet or on the emulator.
+- 2026-12-26: In the wide layout the list stays on the screen while a form saves. `useRefresh({ whenShown: true })` leaves the reading to the next screen on a phone, but reads at once when it is wide.

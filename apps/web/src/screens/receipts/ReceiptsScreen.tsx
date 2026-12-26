@@ -1,12 +1,13 @@
 import { filterReceipts, receiptMonths } from "@listbud/ledger";
 import { Button, ChipGroup, EmptyState, ErrorNote, ReceiptGroup, SearchField, ShowMore } from "@listbud/ui";
-import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCurrentMember } from "@/lib/queries";
 import { useReceiptItems } from "@/lib/receiptQueries";
 import { useListParts } from "@/lib/useListParts";
 import { useMonthTitle } from "@/lib/useMonthTitle";
+import { useTabSearch } from "@/lib/useTabSearch";
 import { useToday } from "@/lib/useToday";
 import { ReceiptsSkeleton } from "./ReceiptsSkeleton";
 import { ReceiptThumbnail } from "./ReceiptThumbnail";
@@ -15,8 +16,8 @@ import { type ReceiptsSearch, receiptFilters } from "./receiptFilter";
 /** M-14 */
 export function ReceiptsScreen() {
   const { t } = useTranslation(["receipts", "errors"]);
-  const search = useSearch({ from: "/_tabs/receipts/" });
-  const navigate = useNavigate({ from: "/receipts/" });
+  const search = useTabSearch("/receipts");
+  const navigate = useNavigate();
   // The address follows the letters a moment later, so the field keeps its own text.
   const [text, setText] = useState(search.q ?? "");
   const { query, items: all } = useReceiptItems();
@@ -48,7 +49,8 @@ export function ReceiptsScreen() {
   }
 
   // A filter is not a screen: back leaves the tab, and the page stays where it is.
-  const show = (next: ReceiptsSearch) => void navigate({ search: next, replace: true, resetScroll: false });
+  const show = (next: ReceiptsSearch) =>
+    void navigate({ to: "/receipts", search: next, replace: true, resetScroll: false });
   const type = (next: string) => {
     setText(next);
     show({ ...search, q: next.trim() || undefined });

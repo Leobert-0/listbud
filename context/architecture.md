@@ -259,7 +259,7 @@ routes/
 │   └── household.tsx             # M-03
 ├── sign-in.tsx                   # M-02
 ├── sign-in_.records.tsx          # M-02: what happens to the records on this device
-├── _tabs.tsx                     # AppShell on phones, SidebarShell from 1024 px
+├── _tabs.tsx                     # AppShell on phones; from 1024 px SidebarShell in RootLayout
 ├── _tabs/
 │   ├── index.tsx                 # M-04 Home, W-02
 │   ├── bills.index.tsx           # M-05, W-03
@@ -1262,7 +1262,7 @@ Secrets: `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, set with `supabase secrets 
 
 ## Wide Layout Architecture
 
-- Same app, same routes, same components. `_tabs.tsx` renders `AppShell` below 1024 px and `SidebarShell` from 1024 px.
+- Same app, same routes, same components. Below 1024 px `_tabs.tsx` renders `AppShell`. From 1024 px `SidebarShell`, in `RootLayout`, draws the sidebar, the top row and the list of the tab, and puts the open route in the side panel or the content. `layout/place.ts` decides which.
 - Lists become tables through `DataTable`, which takes the same rows as `ListCard`.
 - Opening a row on a wide screen shows the detail in a side panel. The URL changes the same way, so links work in both layouts.
 - Ask opens as a right-hand panel, 400 px wide.

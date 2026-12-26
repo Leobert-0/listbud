@@ -49,6 +49,14 @@ export const bills = {
     saved: "Na-save ang bill",
   },
   paidOn: "Binayaran noong {{date}}",
+  table: {
+    name: "Bill",
+    category: "Kategorya",
+    due: "Bayaran",
+    amount: "Halaga",
+    left: "Kulang pa",
+    status: "Lagay",
+  },
   toPay: {
     left: "<amount/> pa ang babayaran ngayong {{month}}",
     nothing: "Wala nang babayaran ngayong {{month}}",

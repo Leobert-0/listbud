@@ -1,11 +1,12 @@
 import type { Month } from "@listbud/domain";
 import { budgetUse, firstDayOf, monthOf, monthReport, reportMonths } from "@listbud/ledger";
 import { Button, CategoryBars, EmptyState, ErrorNote, MonthPicker, MonthWordmark, SectionHeading } from "@listbud/ui";
-import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useCategoryLookup, useCurrentMember } from "@/lib/queries";
 import { useSpending } from "@/lib/reportQueries";
 import { useMonthTitle } from "@/lib/useMonthTitle";
+import { useTabSearch } from "@/lib/useTabSearch";
 import { useToday } from "@/lib/useToday";
 import { BudgetList } from "@/screens/budgets/BudgetList";
 import { ReportsSkeleton } from "./ReportsSkeleton";
@@ -16,8 +17,8 @@ export function ReportsScreen() {
   const { t } = useTranslation(["reports", "errors", "budgets"]);
   const today = useToday();
   const titleOf = useMonthTitle(today);
-  const { month: wanted } = useSearch({ from: "/_tabs/reports/" });
-  const navigate = useNavigate({ from: "/reports/" });
+  const { month: wanted } = useTabSearch("/reports");
+  const navigate = useNavigate();
   const spending = useSpending(today);
   const categoryOf = useCategoryLookup();
   const member = useCurrentMember();
@@ -50,7 +51,12 @@ export function ReportsScreen() {
   const inMonth = month === currentMonth ? {} : { month };
   const open = (next: Month) =>
     // Like a filter: back leaves the tab, and the page stays where it is.
-    void navigate({ search: next === currentMonth ? {} : { month: next }, replace: true, resetScroll: false });
+    void navigate({
+      to: "/reports",
+      search: next === currentMonth ? {} : { month: next },
+      replace: true,
+      resetScroll: false,
+    });
 
   return (
     <>

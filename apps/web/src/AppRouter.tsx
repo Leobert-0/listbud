@@ -15,6 +15,8 @@ const createAppRouter = (history?: RouterHistory) =>
     context: undefined as unknown as RouterContext,
     scrollRestoration: true,
     defaultErrorComponent: ErrorScreen,
+    // In the wide layout one record follows another in the side panel. Each starts fresh, without an open sheet.
+    defaultRemountDeps: ({ params }) => params,
     // A tab keeps one position however it is reached. Other screens have one for each visit.
     getScrollRestorationKey: ({ pathname, state }) => (findTab(pathname) ? pathname : (state.__TSR_key ?? pathname)),
   });
