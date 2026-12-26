@@ -8,7 +8,12 @@ export { type CategoryDefinition, type CategoryIconName, categoryIconNames } fro
 export { builtInCategories } from "./categories/registry";
 export { type CategoryReport, categoryReport, type MonthUsage, usageByMonth } from "./categoryReport";
 export { type CategoryTotal, type CategoryTotals, categoryTotals, knownCategory } from "./categoryTotals";
-export { DEFAULT_REMINDER_DAYS, PERIODS_AHEAD_DAYS } from "./constants";
+export {
+  DEFAULT_REMINDER_DAYS,
+  DEFAULT_REMINDER_TIME,
+  MAX_SCHEDULED_REMINDERS,
+  PERIODS_AHEAD_DAYS,
+} from "./constants";
 export { type ExpenseDay, expenseDays } from "./expenseDays";
 export { decimalPesos, type ExportRow, exportRows, toCsv } from "./exportRows";
 export { type LedgerEntry, ledgerEntries } from "./ledgerEntries";
@@ -23,6 +28,7 @@ export {
   sameDaysLastMonth,
 } from "./monthTotals";
 export { mostUsedFirst } from "./mostUsedFirst";
+export { planReminders } from "./planReminders";
 export {
   filterReceipts,
   type ReceiptFilter,

@@ -30,6 +30,15 @@ export function todayInManila(now: Date): LocalDate {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(now);
 }
 
+/** A time on the clock: "09:00". */
+export type ClockTime = string;
+export const clockTimeSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+
+/** The moment when a clock in the Philippines shows this. There is no summer time, so it is always 8 hours ahead. */
+export function momentInManila(date: LocalDate, time: ClockTime): string {
+  return new Date(`${date}T${time}:00+08:00`).toISOString();
+}
+
 export const localDateSchema = z.iso.date(message("errors:date.invalid"));
 
 /** A calendar month: "2026-12". */

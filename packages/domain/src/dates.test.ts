@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { addDays, addMonths, daysBetween, formatLocalDate, localDateSchema, monthSchema, todayInManila } from "./dates";
+import {
+  addDays,
+  addMonths,
+  clockTimeSchema,
+  daysBetween,
+  formatLocalDate,
+  localDateSchema,
+  momentInManila,
+  monthSchema,
+  todayInManila,
+} from "./dates";
 
 describe("addMonths", () => {
   it.each([
@@ -33,6 +43,19 @@ describe("todayInManila", () => {
   });
 });
 
+describe("momentInManila", () => {
+  it("is eight hours before the same time in London, also across midnight and in summer", () => {
+    expect(momentInManila("2026-12-28", "09:00")).toBe("2026-12-28T01:00:00.000Z");
+    expect(momentInManila("2027-01-01", "07:59")).toBe("2026-12-31T23:59:00.000Z");
+    expect(momentInManila("2027-07-01", "09:00")).toBe("2027-07-01T01:00:00.000Z");
+  });
+  it("is on the same day in Manila", () => {
+    for (const time of ["00:00", "12:00", "23:59"]) {
+      expect(todayInManila(new Date(momentInManila("2028-02-29", time)))).toBe("2028-02-29");
+    }
+  });
+});
+
 describe("date schemas", () => {
   it("accept real dates and months only", () => {
     expect(localDateSchema.safeParse("2028-02-29").success).toBe(true);
@@ -40,6 +63,8 @@ describe("date schemas", () => {
     expect(localDateSchema.safeParse("28/12/2026").success).toBe(false);
     expect(monthSchema.safeParse("2026-12").success).toBe(true);
     expect(monthSchema.safeParse("2026-13").success).toBe(false);
+    expect(clockTimeSchema.safeParse("23:59").success).toBe(true);
+    for (const time of ["24:00", "9:00", "09:60"]) expect(clockTimeSchema.safeParse(time).success).toBe(false);
   });
 });
 
