@@ -896,6 +896,8 @@ The owner calls `create_invite`, which returns a 10-character code that lasts 7 
 
 When a member is removed, their next sync gets no rows and an empty membership. The app clears that household's records and images from the device after showing a message. An owner cannot leave until another owner exists.
 
+Only a clear answer counts: the server said who is in which household, this account was in this one before, and now it is not. A lost connection, a session that ended or another account of the family on the same phone clears nothing. Leaving sends what waits first, so it needs a connection.
+
 ---
 
 ## Data Flows

@@ -12,8 +12,9 @@ export function useOpenConnection(): (state: ConnectionState) => void {
   const navigate = useNavigate();
   const finishSetup = useFinishSetup();
   return ({ kind }) => {
-    // Everything in the cache can belong to the household before.
-    queryClient.clear();
+    // Everything in the cache can belong to the household before. What stays on the screen reads again, so that the
+    // reminders of that household go too. Clearing the cache would leave them.
+    void queryClient.resetQueries();
     if (kind === "ready") finishSetup();
     else if (kind === "empty") void navigate({ to: "/welcome/household", replace: true });
     else void navigate({ to: "/sign-in/records", replace: true });

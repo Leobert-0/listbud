@@ -6,10 +6,10 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 
 ## Current Status
 
-**Phase:** 8 (Supabase Foundation)
-**Last completed:** Item 52 Conflicts and sync screen (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
+**Phase:** 10 (Ask Online). Phase 9 is done, except on a real Supabase project
+**Last completed:** Item 53 Household sharing (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
 **In progress:** Item 43 Supabase project and CLI: the part in the repository is done (feat/43-supabase-setup). Item 44 still needs the generated types
-**Next:** Item 53 Household sharing (M-22)
+**Next:** Item 54 Ask Edge Function
 **Blocked:** The online project of item 43 needs the owner of a Supabase account. The steps are in `supabase/README.md`
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -140,7 +140,7 @@ Fill this in as items install packages. The planning references are in `library-
 - [x] 50 Pull (2026-12-26, feat/50-pull)
 - [x] 51 Receipt upload and download (2026-12-26, feat/51-receipt-sync)
 - [x] 52 Conflicts and sync screen (M-24) (2026-12-26, feat/52-sync-screen)
-- [ ] 53 Household sharing (M-22)
+- [x] 53 Household sharing (M-22) (2026-12-26, feat/53-household-sharing)
 
 ### Phase 10: Ask Online
 
@@ -189,7 +189,7 @@ One row per feature from the project brief. Status values: `planned`, `ui`, `loc
 | Android APK | 04, 65 | planned | | |
 | Offline-first storage | 22, 26 | planned | Yes | |
 | Automatic sync with Supabase | 43 to 52 | built, not yet tried on a real project | Catches up later | Item 43 needs the owner of a Supabase account |
-| Several devices and family sharing | 47, 53 | planned | Catches up later | |
+| Several devices and family sharing | 47, 53 | built, not yet tried on a real project | Catches up later | |
 | Ask (AI chat) | 39 to 42, 54 to 56 | local | Common questions | |
 
 ---
@@ -366,6 +366,9 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-26 | Ask makes no draft of a payment. "I paid the electricity bill" gets the questions that work instead | A payment belongs on its bill, and M-08 has checks that a chat form does not have | packages/agent/src/brain/drafts |
 | 2026-12-26 | A form that edits a bill or an expense tells `save` which version it started from (`basedOn`, its `updatedAt`). When sync brought a newer one meanwhile, both are kept | Saving replaced the newer version without a word. Undo and menu actions work on what is stored and do not need it | architecture.md |
 | 2026-12-26 | A conflict is told with a notice on any screen, and Settings has a "Sync" row that says what to compare or what waits. "Keep this one" and "Use mine" are both slate | Nobody looks for a conflict on a screen they never open. Mint would recommend one of the two versions | ui-registry.md |
+| 2026-12-26 | A phone clears a household only when the server answers that this account, which was in it, is not any more. The person reads it first, and the message counts what was never sent | A lost connection, a session that ended or another account on the same phone must not clear anything | architecture.md |
+| 2026-12-26 | Leaving first sends what waits, and does not happen without a connection | What somebody typed belongs to the household, also after they are gone | architecture.md |
+| 2026-12-26 | An invite code goes from the screen when the members change, and "Copied" stands on the button, not in a toast | The code is used up or cancelled then. The toast lay over Share on a phone | ui-registry.md |
 
 ---
 
@@ -388,6 +391,7 @@ These were made while writing the context files. Each can still change cheaply b
 | 13 | Must an expense show who added it? `ui-rules.md` (M-11) lists "added by", but the record only has "paid by". Adding it changes the data model, so decide before item 22 if possible | Team | Item 22 |
 | 14 | Two cases of editing a bill where the rules may surprise someone. (a) An overdue, unpaid due date that was simply entered wrong stays after the date is corrected, because past periods are kept; today the way out is to delete the bill. (b) An amount typed for 28 December does not move along when the due date becomes 30 December. Should an edit replace a past period that is unpaid, and carry a typed amount to the new date of the same month? | Team | Before the family trial (Phase 12) |
 | 15 | On Android, records that are only on the phone have no protection when the phone runs out of space: the WebView refuses persistent storage, so Android may clear the database. Choices: (a) keep Dexie and rely on sync, which protects only families with an account; (b) Dexie plus a copy of the records in the app's own files, which Android does not clear; (c) SQLite, which needs a new native plugin. Recommended: (b), before any real family uses the app. Goes together with question 4 | Team, adviser | Before Phase 12, best before Phase 9 |
+| 16 | "Delete the household" is on the screen list of M-22 in `ui-rules.md` and in the roles table, but not in item 53 of the build plan. Item 73, after version 1, deletes an account and all household data. It cannot be undone for a whole family, and the photos need a job on the server, so it was left out. Is it needed in version 1? | Team | Item 62 |
 
 ---
 
@@ -409,6 +413,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 - Example questions for Ask in `architecture.md`
 - `settings:account.wifiOnly`, `errors:files.needsConnection`, `errors:files.notSent` (item 51)
 - All of `sync` (item 52)
+- All of `household`, `errors:share.notCopied` (item 53)
 - `welcome:records`, the codes in `welcome:account`, `settings:account`, and the new ones in `errors:account`, `errors:network` (item 47)
 - `ask:draft`, `ask:emptyAdd`, and the Filipino words in `packages/agent/src/brain/drafts/` (item 42)
 - The rest of the `ask` namespace: `ask:short`, `ask:empty`, `ask:cannot`, `ask:looking`, `ask:example.toPay`, `ask:example.budget` (item 41)
@@ -431,6 +436,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 
 | Date | Phone model | Android | Item | Camera and picker | Notifications | Notes |
 |---|---|---|---|---|---|---|
+| 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 43 to 53 | Not tried | After leaving a household, Android had no reminders planned | Filipino, larger text, with the stand-in project. Create an account, put the household online, invite. Copy reaches the clipboard, Share opens the sheet with the code. A second person joined from Chrome |
 | 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 42 | Not tried | Not tried | Airplane mode, Filipino, larger text. A sentence filled in an expense. The shop that was typed was still there after the app was closed by force. Saved from the sheet. Fixed: a sheet that opened with the keyboard stayed short after it closed |
 | 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 41 | Not tried | Not tried | Airplane mode, Filipino, larger text. The Ask button opens the sheet with the keyboard; field and Send stay above it. Sent with the key of the keyboard. Back closes the keyboard, then the sheet |
 | 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 38 | Not tried | Another time moved the alarms of Android at once. After a refusal, "Open settings" opened the page of ListBud, and the reminders were back on return to the app | In Filipino with larger text |
@@ -562,3 +568,6 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-26: Solved in item 52: when a pull replaces a record while its edit form is open, saving the form would overwrite the newer version without a conflict.
 - 2026-12-26: Item 51 was tried with two browsers against `bun run fake:cloud`: a photo from one showed on the other, the small one in the grid and the large one when it was opened. **Needs a person:** the same on the real project, with a photo from a phone on mobile data and "Send photos on Wi-Fi only" turned on.
 - 2026-12-26: Item 52 was tried with two browsers against `bun run fake:cloud`: both changed the same expense, one without a connection. The later one got the notice, compared both versions, chose "Use mine", and the other phone got it. The same with a form that was open while the newer version came. Looked at in 360, 390, 430, 1024 and 1440 px, and in Filipino with larger text. **Not checked:** the emulator. **Needs a person:** the same on the real project.
+- 2026-12-26: Item 53 was tried with two people in Chrome and with the emulator and Chrome together, against `bun run fake:cloud`: invite, copy, share, join, change a role, remove, leave. After a removal and after leaving, the database of the phone was empty and Android had no reminders left. **Needs a person:** the same on the real project.
+- 2026-12-26: Bug found in item 53, older than it: after "Clear this device" the reminders of the household stayed planned, because clearing the query cache does not read again what stays on the screen. Fixed in `useAfterSignIn.ts` (`resetQueries`).
+- 2026-12-26: The emulator reaches the stand-in project with `adb reverse tcp:54321 tcp:54321` and a build with `VITE_SUPABASE_URL=http://localhost:54321`. Android allows plain http to localhost in the WebView.

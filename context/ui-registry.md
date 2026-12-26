@@ -283,8 +283,10 @@ Status `built` (items 41 and 42). All in `apps/web/src/screens/ask/`.
 
 | Component | Notes | Used by |
 |---|---|---|
-| MemberRow | Initials, name, role, menu for owners | M-22 |
-| InviteCode | Code in Space Mono with Copy, Share and the end date | M-22 |
+| MemberRow | `apps/web/src/screens/household/MemberRow.tsx`. Initials, name, role. A menu for owners, not on their own row | M-22 |
+| InviteCode | `apps/web/src/screens/household/InviteCode.tsx`. The code in Space Mono in two parts, the end date, Share (mint, where there is a share sheet) and Copy (slate), which says itself that it was copied | M-22 |
+| RemoveDialog, LeaveHousehold | `apps/web/src/screens/household/`. Danger dialogs. Leaving counts what was not sent yet, and the only owner reads why they cannot leave | M-22 |
+| RemovedDialog | `apps/web/src/layout/RemovedDialog.tsx`. Over every screen, with one button, for a person who is not in the household any more | all |
 | SyncLine | `apps/web/src/screens/sync/SyncLine.tsx`. One sentence with the current state and an icon, what waits, and the last time. Settings has a few words instead | M-24 |
 | ConflictCard | `apps/web/src/screens/sync/ConflictCard.tsx`. A table with both versions side by side and only the fields that are different (`conflictFields.ts`). Two slate buttons under their own version | M-24 |
 | SyncProblems | `apps/web/src/screens/sync/SyncProblems.tsx`. A ListCard with what the server refused and why, and one "Try again" (slate) | M-24 |

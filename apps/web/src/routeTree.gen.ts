@@ -14,6 +14,7 @@ import { Route as AskRouteImport } from './routes/ask'
 import { Route as BudgetsRouteImport } from './routes/budgets'
 import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as ExportRouteImport } from './routes/export'
+import { Route as HouseholdRouteImport } from './routes/household'
 import { Route as RemindersRouteImport } from './routes/reminders'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInRouteImport } from './routes/sign-in'
@@ -65,6 +66,11 @@ const CategoriesRoute = CategoriesRouteImport.update({
 const ExportRoute = ExportRouteImport.update({
   id: '/export',
   path: '/export',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HouseholdRoute = HouseholdRouteImport.update({
+  id: '/household',
+  path: '/household',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RemindersRoute = RemindersRouteImport.update({
@@ -214,6 +220,7 @@ export interface FileRoutesByFullPath {
   '/budgets': typeof BudgetsRoute
   '/categories': typeof CategoriesRoute
   '/export': typeof ExportRoute
+  '/household': typeof HouseholdRoute
   '/reminders': typeof RemindersRoute
   '/settings': typeof SettingsRoute
   '/sign-in': typeof SignInRoute
@@ -247,6 +254,7 @@ export interface FileRoutesByTo {
   '/budgets': typeof BudgetsRoute
   '/categories': typeof CategoriesRoute
   '/export': typeof ExportRoute
+  '/household': typeof HouseholdRoute
   '/reminders': typeof RemindersRoute
   '/settings': typeof SettingsRoute
   '/sign-in': typeof SignInRoute
@@ -283,6 +291,7 @@ export interface FileRoutesById {
   '/budgets': typeof BudgetsRoute
   '/categories': typeof CategoriesRoute
   '/export': typeof ExportRoute
+  '/household': typeof HouseholdRoute
   '/reminders': typeof RemindersRoute
   '/settings': typeof SettingsRoute
   '/sign-in': typeof SignInRoute
@@ -320,6 +329,7 @@ export interface FileRouteTypes {
     | '/budgets'
     | '/categories'
     | '/export'
+    | '/household'
     | '/reminders'
     | '/settings'
     | '/sign-in'
@@ -353,6 +363,7 @@ export interface FileRouteTypes {
     | '/budgets'
     | '/categories'
     | '/export'
+    | '/household'
     | '/reminders'
     | '/settings'
     | '/sign-in'
@@ -388,6 +399,7 @@ export interface FileRouteTypes {
     | '/budgets'
     | '/categories'
     | '/export'
+    | '/household'
     | '/reminders'
     | '/settings'
     | '/sign-in'
@@ -424,6 +436,7 @@ export interface RootRouteChildren {
   BudgetsRoute: typeof BudgetsRoute
   CategoriesRoute: typeof CategoriesRoute
   ExportRoute: typeof ExportRoute
+  HouseholdRoute: typeof HouseholdRoute
   RemindersRoute: typeof RemindersRoute
   SettingsRoute: typeof SettingsRoute
   SignInRoute: typeof SignInRoute
@@ -484,6 +497,13 @@ declare module '@tanstack/react-router' {
       path: '/export'
       fullPath: '/export'
       preLoaderRoute: typeof ExportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/household': {
+      id: '/household'
+      path: '/household'
+      fullPath: '/household'
+      preLoaderRoute: typeof HouseholdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reminders': {
@@ -709,6 +729,7 @@ const rootRouteChildren: RootRouteChildren = {
   BudgetsRoute: BudgetsRoute,
   CategoriesRoute: CategoriesRoute,
   ExportRoute: ExportRoute,
+  HouseholdRoute: HouseholdRoute,
   RemindersRoute: RemindersRoute,
   SettingsRoute: SettingsRoute,
   SignInRoute: SignInRoute,

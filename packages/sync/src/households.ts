@@ -1,5 +1,5 @@
 import type { OnlineHousehold } from "@listbud/data";
-import { err, householdSchema, type JoinInput, memberSchema, ok, type Result } from "@listbud/domain";
+import { err, householdSchema, type JoinInput, memberSchema, ok, type Result, type Role } from "@listbud/domain";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { toAppError } from "./errors";
@@ -13,6 +13,8 @@ const memberRow = z.object({
   joined_at: z.string(),
 });
 
+type MemberId = { householdId: string; userId: string };
+
 /** The households of the account, and the functions of the server that change who is in them. */
 export type HouseholdClient = {
   /** The one that was joined last comes first. */
@@ -21,6 +23,12 @@ export type HouseholdClient = {
   create(input: { id: string; name: string; displayName: string }): Promise<Result<"created" | "taken">>;
   /** Returns the ID of the household. */
   join(input: JoinInput): Promise<Result<string>>;
+  /** Makes a code for one person, for 7 days. */
+  invite(householdId: string): Promise<Result<string>>;
+  /** Nothing happens when they are not in the household any more. */
+  setRole(member: MemberId, role: Role): Promise<Result<void>>;
+  /** Also for leaving. */
+  remove(member: MemberId): Promise<Result<void>>;
 };
 
 export function createHouseholdClient(supabase: SupabaseClient): HouseholdClient {
@@ -71,6 +79,23 @@ export function createHouseholdClient(supabase: SupabaseClient): HouseholdClient
     async join({ code, displayName }) {
       const { data, error } = await supabase.rpc("join_household", { p_code: code, p_display_name: displayName });
       return error ? err(toAppError(error, "[sync/households.join]")) : ok(z.string().parse(data));
+    },
+
+    async invite(householdId) {
+      const { data, error } = await supabase.rpc("create_invite", { p_household_id: householdId });
+      return error ? err(toAppError(error, "[sync/households.invite]")) : ok(z.string().parse(data));
+    },
+
+    async setRole({ householdId, userId }, role) {
+      const target = { p_household_id: householdId, p_user_id: userId, p_role: role };
+      const { error } = await supabase.rpc("set_member_role", target);
+      const isGone = error?.code === "P0002";
+      return error && !isGone ? err(toAppError(error, "[sync/households.setRole]")) : ok(undefined);
+    },
+
+    async remove({ householdId, userId }) {
+      const { error } = await supabase.rpc("remove_member", { p_household_id: householdId, p_user_id: userId });
+      return error ? err(toAppError(error, "[sync/households.remove]")) : ok(undefined);
     },
   };
 }

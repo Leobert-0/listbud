@@ -39,6 +39,13 @@ export function createFakeCloud(
     addRecords: vi.fn<Cloud["connection"]["addRecords"]>(done),
     leaveRecords: vi.fn<Cloud["connection"]["leaveRecords"]>(async () => ok({ kind: "ready" })),
   };
+  const members = {
+    invite: vi.fn<Cloud["members"]["invite"]>(async () => ok("K7M2P9X4QR")),
+    setRole: vi.fn<Cloud["members"]["setRole"]>(done),
+    remove: vi.fn<Cloud["members"]["remove"]>(done),
+    leave: vi.fn<Cloud["members"]["leave"]>(async () => ok({ kind: "empty" })),
+    acceptRemoval: vi.fn<Cloud["members"]["acceptRemoval"]>(async () => ok({ kind: "empty" })),
+  };
   const sync = {
     now: vi.fn(async () => {}),
     soon: vi.fn(),
@@ -50,7 +57,7 @@ export function createFakeCloud(
   const fetchPhoto = vi.fn<Cloud["fetchPhoto"]>(async () =>
     err({ code: "not-found", messageKey: "errors:files.notSent", context: "test" }),
   );
-  const seen: SyncProgress = { records: 0, photos: 0, problems: [], finishedAt: null, ...progress };
+  const seen: SyncProgress = { records: 0, photos: 0, problems: [], finishedAt: null, removed: false, ...progress };
   const watched = {
     watch: (listener: (progress: SyncProgress) => void) => {
       listener(seen);
@@ -58,5 +65,5 @@ export function createFakeCloud(
     },
     tryAgain: vi.fn(async () => {}),
   } satisfies Cloud["progress"];
-  return { account, connection, sync, fetchPhoto, progress: watched };
+  return { account, connection, members, sync, fetchPhoto, progress: watched };
 }

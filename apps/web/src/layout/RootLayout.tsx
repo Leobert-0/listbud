@@ -11,6 +11,7 @@ import { useReminderTaps } from "@/lib/useReminderTaps";
 import { CaptureProvider } from "@/providers/CaptureProvider";
 import { AskSheet } from "@/screens/ask/AskSheet";
 import { ReminderRequest } from "./ReminderRequest";
+import { RemovedDialog } from "./RemovedDialog";
 import { findTab } from "./tabs";
 
 /** What every screen shares. */
@@ -31,6 +32,7 @@ export function RootLayout() {
       </CaptureProvider>
       <AskSheet />
       <ReminderRequest />
+      <RemovedDialog />
       {/* Above the Add button on a tab, and above the action band of a form. */}
       <Toaster label={t("notifications")} bottom={`calc(var(--safe-bottom) + ${onTab ? 144 : 96}px)`} />
     </>

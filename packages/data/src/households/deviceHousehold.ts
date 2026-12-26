@@ -7,6 +7,7 @@ import {
   findUserId,
   forgetHousehold,
   ownerOf,
+  REMOVED_KEY,
   setHouseholdId,
   setUserId,
   wasRestored,
@@ -37,6 +38,8 @@ export type DeviceHousehold = {
   moveInto(online: OnlineHousehold, userId: string, copyPhoto: CopyPhoto): Promise<Result<void>>;
   /** Opens another household. What was on this device is gone. */
   replaceWith(online: OnlineHousehold, userId: string): Promise<Result<void>>;
+  /** This account is not in the household any more. The records stay until the person has read it. */
+  noteRemoval(): Promise<Result<void>>;
   /** Back to a new device. */
   clear(): Promise<Result<void>>;
 };
@@ -100,6 +103,7 @@ export function createDeviceHousehold(db: ListBudDb): DeviceHousehold {
           const seen = async () => JSON.stringify([await read(), await db.members.toArray()]);
           const before = await seen();
           await open(online, userId);
+          await db.syncState.delete(REMOVED_KEY); // they were invited again
           return (await seen()) !== before;
         }),
       ),
@@ -148,6 +152,11 @@ export function createDeviceHousehold(db: ListBudDb): DeviceHousehold {
           await open(online, userId);
         }),
       ),
+
+    noteRemoval: () =>
+      attempt("[data/deviceHousehold.noteRemoval]", async () => {
+        await db.syncState.put({ key: REMOVED_KEY, value: new Date().toISOString() });
+      }),
 
     clear: () => attempt("[data/deviceHousehold.clear]", () => db.transaction("rw", db.tables, clearCurrent)),
   };
