@@ -20,6 +20,7 @@ const TOOLING = new Set(["tsconfig", "vitest-config"]);
 /** An arrow in architecture.md: the key may import from the values. */
 const GRAPH: Record<string, readonly string[]> = {
   web: ["ui", "domain", "ledger", "receipts", "data", "sync", "device", "agent", "i18n", "mocks"],
+  supabase: ["sync", "domain", "mocks"],
   sync: ["data", "domain"],
   data: ["ledger", "domain", "mocks"],
   agent: ["ledger", "domain"],
@@ -81,8 +82,7 @@ function listSources(dir: string): string[] {
 }
 
 function readWorkspaces(root: string): Workspace[] {
-  return ["apps", "packages", "tooling"]
-    .flatMap((group) => listDirs(join(root, group)))
+  return [...["apps", "packages", "tooling"].flatMap((group) => listDirs(join(root, group))), join(root, "supabase")]
     .filter((dir) => existsSync(join(dir, "package.json")))
     .map((dir) => {
       const manifest: Manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
