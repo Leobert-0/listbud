@@ -107,9 +107,17 @@ export function SidebarShell({ children }: { children: ReactNode }) {
   );
 }
 
-/** The keyboard goes on from the row whose record was open. */
+/** The keyboard goes on from the row or the tile whose record was open. */
 function useFocusAfterPanel(list: RefObject<HTMLElement | null>, isOpen: boolean) {
   const wasOpen = useRef(isOpen);
+  const last = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const remember = ({ target }: FocusEvent) => {
+      if (target instanceof HTMLElement && list.current?.contains(target)) last.current = target;
+    };
+    document.addEventListener("focusin", remember);
+    return () => document.removeEventListener("focusin", remember);
+  }, [list]);
   useEffect(() => {
     const closed = wasOpen.current && !isOpen;
     wasOpen.current = isOpen;
@@ -117,9 +125,10 @@ function useFocusAfterPanel(list: RefObject<HTMLElement | null>, isOpen: boolean
     // Somebody who is already somewhere else stays there.
     if (!closed || (activeElement && activeElement !== document.body)) return;
     // A list with the rows of a phone is a table again a moment later.
-    const frame = requestAnimationFrame(() =>
-      list.current?.querySelector<HTMLElement>("tbody tr[tabindex='0']")?.focus(),
-    );
+    const frame = requestAnimationFrame(() => {
+      const row = list.current?.querySelector<HTMLElement>("tbody tr[tabindex='0']");
+      (last.current?.isConnected ? last.current : row)?.focus();
+    });
     return () => cancelAnimationFrame(frame);
   }, [list, isOpen]);
 }
