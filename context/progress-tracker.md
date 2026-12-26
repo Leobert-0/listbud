@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 7 (Ask on the Device)
-**Last completed:** Item 40 Local brain (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
+**Last completed:** Item 41 Ask sheet and screen (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
 **In progress:** None
-**Next:** Item 41 Ask sheet and screen (M-21)
+**Next:** Item 42 Drafts from chat
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -121,7 +121,7 @@ Fill this in as items install packages. The planning references are in `library-
 
 - [x] 39 Ask lookups and answer rules (2026-12-26, feat/39-ask-lookups)
 - [x] 40 Local brain (2026-12-26, feat/40-local-brain)
-- [ ] 41 Ask sheet and screen (M-21)
+- [x] 41 Ask sheet and screen (M-21) (2026-12-26, feat/41-ask-screen)
 - [ ] 42 Drafts from chat
 
 ### Phase 8: Supabase Foundation
@@ -347,6 +347,9 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-26 | A total shows its records only when there are 5 or fewer | A part of a list looks like all of it | packages/agent/src/lookups |
 | 2026-12-26 | The local brain does not answer when the question has one word that it does not know | "How much did we spend on milk tea?" must not get the total of all spending | packages/agent/src/brain |
 | 2026-12-26 | Two more intents: `due-between` and `last-bought` | Their example questions are in architecture.md under Lookups, and neither was in the list of intents | architecture.md |
+| 2026-12-26 | The Ask field on Home and the Ask button open the sheet. `/ask` is the same conversation at full size, one tap away | `architecture.md` and `ui-registry.md` give both of them the sheet. The records of an answer close it | apps/web/src/screens/ask |
+| 2026-12-26 | Suggestions are tried on the records before they are offered | "Only questions Ask can answer" is then also true for a bill with an unusual name | packages/agent/src/brain/workingQuestions.ts |
+| 2026-12-26 | Clearing the conversation has Undo instead of a question. A question without an answer is not saved, and the last 100 turns are kept | Undo is what the rest of the app does. The conversation is a help, not a record | packages/agent/src/conversation/askMachine.ts |
 
 ---
 
@@ -388,6 +391,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 - Tab labels: Home, Bills, Gastos, Resibo, Ulat
 - Example strings in `code-standards.md` (`bills.ts`)
 - Example questions for Ask in `architecture.md`
+- The rest of the `ask` namespace: `ask:short`, `ask:empty`, `ask:cannot`, `ask:looking`, `ask:example.toPay`, `ask:example.budget` (item 41)
 - `ask:answer.due.between`, `ask:answer.dueWhen` and the Filipino words in `packages/agent/src/brain/rules.ts` (item 40)
 - `ask:answer` (item 39), `errors:ask.failed`
 - `reminders:off`, `reminders:settings`, `reminders:noneComing`, `reminders:coming` (item 38)
@@ -407,6 +411,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 
 | Date | Phone model | Android | Item | Camera and picker | Notifications | Notes |
 |---|---|---|---|---|---|---|
+| 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 41 | Not tried | Not tried | Airplane mode, Filipino, larger text. The Ask button opens the sheet with the keyboard; field and Send stay above it. Sent with the key of the keyboard. Back closes the keyboard, then the sheet |
 | 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 38 | Not tried | Another time moved the alarms of Android at once. After a refusal, "Open settings" opened the page of ListBud, and the reminders were back on return to the app | In Filipino with larger text |
 | 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 37 | Not tried | Explanation, then the question of Android. A reminder for 09:00 came with the app closed, the screen locked and deep sleep forced (clock moved by hand), within the hour that Android allows. A tap opened the bill from a closed app, and Back went Home. After the payment the one on the screen was gone, and only those of the next month were left. After a restart of the phone the alarms were back within a minute, without opening the app. | Also in Filipino with larger text |
 | 2026-12-25 | Emulator, 720 x 1560, 2 GB | 17 | 35 | Not tried | Not tried | CSV and backup reach the share sheet. A backup was chosen in Downloads and restored, and the photo on the phone found its receipt |
@@ -520,3 +525,5 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-26: The emulator's clock can be moved without root: `adb shell settings put global auto_time 0`, then `adb shell cmd alarm set-time <milliseconds>`. Turn `auto_time` on again afterwards.
 - 2026-12-26: The detector's one finding on Reminders and Home is the accepted 10 px "Sample data" badge.
 - 2026-12-26: Item 39 has no screen. The answers in both languages are tested in `apps/web/src/lib/askAnswers.test.ts`, because `@listbud/agent` may use `i18n` for types only.
+- 2026-12-26: Item 41 was checked in Chrome at 360, 390, 430, 1024 and 1440 px in both languages and with larger text. The detector's one finding is the accepted "Sample data" badge. **Left for item 55:** the line about privacy on M-21 has no link yet, because the setting "Ask on this device only" comes with the remote answers. The line must change then too: it now says that everything stays on the device.
+- 2026-12-26: `AskProvider` is above the router, so nothing shows a loading screen for it. A text namespace that is not loaded yet would leave the page empty.

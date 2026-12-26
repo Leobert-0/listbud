@@ -5,6 +5,7 @@ import { type ReactNode, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useCurrentMember, useHousehold, useOverdueCount } from "@/lib/queries";
 import { useToday } from "@/lib/useToday";
+import { useAsk } from "@/providers/AskProvider";
 import { useSession } from "@/stores/session";
 import { AddButton } from "./AddButton";
 import { TabBar } from "./TabBar";
@@ -13,6 +14,7 @@ import type { Tab } from "./tabs";
 /** The five tab screens on a phone. The page itself scrolls, so the router can bring its position back. */
 export function AppShell({ tab, children }: { tab: Tab; children: ReactNode }) {
   const { t } = useTranslation(["nav", "ask"]);
+  const { setOpen: openAsk } = useAsk();
   const household = useHousehold();
   const member = useCurrentMember();
   const overdueCount = useOverdueCount(useToday());
@@ -27,10 +29,8 @@ export function AppShell({ tab, children }: { tab: Tab; children: ReactNode }) {
         <div className="mx-auto flex min-h-14 max-w-phone items-center justify-between gap-2 px-4">
           <h1 className="min-w-0 truncate text-menu-label">{title}</h1>
           <div className="flex shrink-0 items-center">
-            <Button variant="icon" aria-label={t("ask:title")} asChild>
-              <Link to="/ask">
-                <MessageSquareText aria-hidden />
-              </Link>
+            <Button variant="icon" aria-label={t("ask:title")} onClick={() => openAsk(true)}>
+              <MessageSquareText aria-hidden />
             </Button>
             {member ? (
               <Link

@@ -261,13 +261,17 @@ StepChart rounds column heights for the look. The exact amount is always written
 
 ### Ask
 
+Status `built` (item 41), except AskDraftCard. All in `apps/web/src/screens/ask/`.
+
 | Component | Notes | Used by |
 |---|---|---|
-| AskButton | Header icon button, `message-square-text`, named "Ask about your records" | AppShell, SidebarShell |
-| AskSheet | Drawer with the conversation | Any screen |
-| AskConversation | Questions, answers, record rows, drafts, suggestions; announces new answers | M-21, AskSheet, SidePanel |
+| Ask button | Header icon button, `message-square-text`, named "Ask about your records". Part of AppShell | AppShell, SidebarShell |
+| AskSheet | Drawer at full height with the conversation, "Full screen" and a close icon. On the canvas colour, so record cards look as on M-21. In the root layout; `useAsk().setOpen(true)` opens it. It closes when the screen changes | Any screen |
+| AskConversation | Questions, answers, records, suggestions, waiting and failure; a `log`, so new answers are announced. The last question scrolls to the top | M-21, AskSheet, SidePanel |
+| AnswerRecords | `refs`, `records`. Bills, payments and expenses as normal rows, receipts as small photos. Shows them as they are now, and leaves out deleted ones | AskConversation |
+| useAsk, useAskRecords, useSuggestions | `apps/web/src/providers/AskProvider.tsx`. The one conversation, the records Ask reads, and at most three questions that work now | Ask parts, Home |
 | AskDraftCard | Bill or expense form, filled in; Save and Discard; saved state | AskConversation |
-| AskInput | Text field and Send; states: empty, typing, waiting (Cancel), offline | AskConversation |
+| AskInput | `autoFocus`. Text field and Send (slate). Cancel is in the conversation, next to "Still working" | M-21, AskSheet |
 
 ### Household, sync and settings
 

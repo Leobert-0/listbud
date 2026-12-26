@@ -12,6 +12,8 @@ export { plainAnswer } from "./answers/plainAnswer";
 export type { AnswerWords } from "./answers/words";
 export { answerLocally, type LocalAnswer } from "./brain/answerLocally";
 export type { AskIntent } from "./brain/intents";
+export { workingQuestions } from "./brain/workingQuestions";
+export { type AskActor, type AskTurn, createAskMachine } from "./conversation/askMachine";
 export { acceptAnswer } from "./guardrails/acceptAnswer";
 export { amountsAreGrounded } from "./guardrails/amountCheck";
 export type { BillRow, BillsFound } from "./lookups/listBills";
