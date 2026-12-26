@@ -6,10 +6,10 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 
 ## Current Status
 
-**Phase:** 11 (Wide Layout). Phase 10 waits for the choice of an AI provider, and Phase 8 and 9 for a real Supabase project
-**Last completed:** Item 59 Receipts and reports (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
+**Phase:** 12 (Release). Phase 10 waits for the choice of an AI provider, and Phase 8 and 9 for a real Supabase project
+**Last completed:** Item 60 Household and settings, and Ask as a panel (2026-12-26). Phase 11 is done. Phase 6 still needs one night on a real phone: see item 37
 **In progress:** Item 43 Supabase project and CLI: the part in the repository is done (feat/43-supabase-setup). Item 44 still needs the generated types
-**Next:** Item 60 Household and settings, and Ask as a panel
+**Next:** Item 61 Sample household
 **Blocked:** The online project of item 43 needs the owner of a Supabase account. The steps are in `supabase/README.md`
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -153,7 +153,7 @@ Fill this in as items install packages. The planning references are in `library-
 - [x] 57 Sidebar shell and dashboard (W-01, W-02) (2026-12-26, feat/57-sidebar-shell)
 - [x] 58 Bills and expenses tables (W-03, W-04) (2026-12-26, feat/58-tables)
 - [x] 59 Receipts and reports (W-05, W-06) (2026-12-26, feat/59-receipts-reports)
-- [ ] 60 Household and settings (W-07)
+- [x] 60 Household and settings (W-07) (2026-12-26, feat/60-settings-ask-panel)
 
 ### Phase 12: Release
 
@@ -388,6 +388,9 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-26 | Opening a record moves the focus to its title, and Escape or Close moves it back to its row | Without a mouse, a panel at the other side of the page would need many Tabs | ui-registry.md | Item 58 |
 | 2026-12-26 | A category opens in the side panel, beside the bars. Its month and the month of the list are one | "Categories beside their records" with the address and the screen that the phone has already | None | Item 59 |
 | 2026-12-26 | The photo in the side panel opens over the whole window, with zoom and rotate | 400 px is enough to know a receipt, and not to read a faded one | ui-registry.md | Item 59 |
+| 2026-12-26 | The section list of W-07 has General, Reminders, Categories, Export and Sync. Household and Budgets are pages of the sidebar | They have a row in the sidebar already. Two ways to one page, side by side, only make people wonder | None | Item 60 |
+| 2026-12-26 | One side panel at a time. Ask hides an open record or form without closing it, and a record opened from an answer takes the place of Ask | ui-rules.md has one panel of 400 px. What was typed in a form stays | ui-registry.md | Item 60 |
+| 2026-12-26 | The Ask panel stays open while going from list to list | "It pushes the content": the page beside it is there to be used | None | Item 60 |
 
 ---
 
@@ -452,6 +455,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 - `settings:account.askHere`, `settings:account.askHereHelp`, `ask:privacyOnline`, `ask:cannot.failed`, `ask:cannot.limit` (item 55)
 - `bills:table` (item 57): Bill, Kategorya, Bayaran, Halaga, Kulang pa, Lagay
 - `expenses:form.saveShort`, `expenses:table.total` (item 58): I-save, Kabuuan
+- `settings:general` (item 60): Pangkalahatan
 
 ---
 
@@ -605,3 +609,4 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-26: **Correction about the detector, again.** The runs for Reminders and Home, for item 41 and for item 57 were given an address, so they scanned Welcome only: that is where the "Sample data" badge is. The real screens were scanned now through `--cdp`: 16 at 1440 px and 10 at 390 px. It found nothing but its hint about heading sizes on Receipts and Reminders. A sample build needs `VITE_DATA_MODE=sample`.
 - 2026-12-26: On the very first visit the service worker does not control the page yet. Opening a screen without a connection then reloads the page once. Records and drafts stay, because they are on the device.
 - 2026-12-26: Item 59 was checked in Chrome at 390, 1024, 1280 and 1440 px, in English and in Filipino with larger text. The photo of a form now has Rotate as well, because it is the same view.
+- 2026-12-26: Item 60 was checked in Chrome at 390, 1024, 1100 and 1440 px, in English, and in Filipino with larger text at 1024 px. The Sync section was not seen: it needs somebody who is signed in.

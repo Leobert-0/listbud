@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useCurrentMember } from "@/lib/queries";
 import { useIsWide } from "@/lib/useIsWide";
 import { useAsk } from "@/providers/AskProvider";
+import { AskPanel } from "@/screens/ask/AskPanel";
 import { BillsScreen } from "@/screens/bills/BillsScreen";
 import { ExpensesScreen } from "@/screens/expenses/ExpensesScreen";
 import { HomeScreen } from "@/screens/home/HomeScreen";
@@ -14,6 +15,7 @@ import { ReportsScreen } from "@/screens/reports/ReportsScreen";
 import { AddMenu } from "./AddMenu";
 import { type Place, placeOf } from "./place";
 import { RoomContext, useMeasuredRoom } from "./room";
+import { SettingsSections } from "./SettingsSections";
 import { Sidebar } from "./Sidebar";
 import { type Slot, SlotContext } from "./slot";
 import type { Tab } from "./tabs";
@@ -29,7 +31,8 @@ const lists: Record<Tab["name"], ComponentType> = {
 
 function slotOf(place: Place): Slot {
   if (place.kind === "record" || place.kind === "form") return place.kind;
-  if (place.kind === "page") return place.isTop ? "top-page" : "page";
+  // A section of Settings says its name, because the top row says Settings.
+  if (place.kind === "page") return place.page?.name === "settings" ? "page" : "top-page";
   return "screen";
 }
 
@@ -43,12 +46,14 @@ export function SidebarShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const place = placeOf(pathname);
   const wide = isWide && place.kind !== "full";
+  const { isOpen } = useAsk();
   const isPanel = place.kind === "record" || place.kind === "form";
+  const isAskOpen = wide && isOpen;
   const tab = wide && "tab" in place ? place.tab : null;
   const List = tab ? lists[tab.name] : null;
   const scroller = useRef<HTMLDivElement>(null);
   const listArea = useRef<HTMLDivElement>(null);
-  const room = useMeasuredRoom(listArea, List && (isPanel ? "beside" : "alone"));
+  const room = useMeasuredRoom(listArea, List && (isPanel || isAskOpen ? "beside" : "alone"));
   useFocusAfterPanel(listArea, isPanel && List !== null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: another screen starts at its top
   useEffect(() => {
@@ -77,7 +82,7 @@ export function SidebarShell({ children }: { children: ReactNode }) {
                 "@container min-w-0 flex-1 overflow-y-auto pr-8 pb-12",
                 GUTTER,
                 // With larger text on a small window the two do not fit beside each other. Then the panel has the room.
-                isPanel ? "@max-[44rem]/row:hidden" : "xl:pr-16",
+                isPanel || isAskOpen ? "@max-[44rem]/row:hidden" : "xl:pr-16",
               )}
             >
               <div ref={listArea} className="grid max-w-content gap-8 pt-2">
@@ -86,6 +91,8 @@ export function SidebarShell({ children }: { children: ReactNode }) {
                 </RoomContext>
               </div>
             </div>
+          ) : wide && place.kind === "page" && place.page?.name === "settings" ? (
+            <SettingsSections isAskOpen={isAskOpen} />
           ) : null}
           <div
             ref={scroller}
@@ -95,12 +102,19 @@ export function SidebarShell({ children }: { children: ReactNode }) {
                 isPanel &&
                 "w-100 shrink-0 overflow-y-auto border-hairline border-t border-l bg-canvas @max-[44rem]/row:w-full",
               wide && place.kind === "page" && "min-w-0 flex-1 overflow-y-auto",
+              // One panel at a time. A record or a form that is behind Ask keeps what was typed.
+              isAskOpen && (isPanel ? "hidden" : place.kind === "page" && "@max-[44rem]/row:hidden"),
             )}
           >
             <SlotContext value={wide ? slotOf(place) : "screen"}>
               {wide && place.kind === "tab" ? null : children}
             </SlotContext>
           </div>
+          {wide ? (
+            <div className="shrink-0 overflow-hidden has-[aside]:w-100 @max-[44rem]/row:has-[aside]:w-full">
+              <AskPanel isOpen={isAskOpen} />
+            </div>
+          ) : null}
         </div>
       </div>
     </div>
@@ -137,8 +151,17 @@ const GUTTER = "pl-8 xl:pl-16";
 
 function TopRow({ place }: { place: Place }) {
   const { t } = useTranslation(["nav", "ask", "budgets", "household", "settings"]);
-  const { setOpen: openAsk } = useAsk();
+  const { isOpen: isAskOpen, setOpen: openAsk } = useAsk();
   const member = useCurrentMember();
+  const askButton = useRef<HTMLButtonElement>(null);
+  const wasAskOpen = useRef(isAskOpen);
+  useEffect(() => {
+    const { activeElement } = document;
+    // Closed from inside, so the keyboard goes back to where it opened.
+    const isLost = activeElement === document.body || activeElement?.closest("aside");
+    if (wasAskOpen.current && !isAskOpen && isLost) askButton.current?.focus();
+    wasAskOpen.current = isAskOpen;
+  }, [isAskOpen]);
   const title = () => {
     if ("tab" in place) return t(place.tab.name);
     if (place.kind === "page" && place.page) return t(`${place.page.name}:title`);
@@ -152,10 +175,12 @@ function TopRow({ place }: { place: Place }) {
       <div className="flex gap-3">
         {place.kind === "page" && !place.page ? null : (
           <Button
+            ref={askButton}
             variant="slate"
             icon={<MessageSquareText aria-hidden className="size-5" />}
             aria-label={t("ask:title")}
-            onClick={() => openAsk(true)}
+            aria-expanded={isAskOpen}
+            onClick={() => openAsk(!isAskOpen)}
           >
             {t("ask:short")}
           </Button>

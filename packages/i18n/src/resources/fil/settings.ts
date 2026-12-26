@@ -1,5 +1,6 @@
 export const settings = {
   title: "Settings",
+  general: "Pangkalahatan",
   language: {
     label: "Wika",
     en: "English",

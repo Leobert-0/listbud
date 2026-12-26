@@ -3,20 +3,27 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { hasAskPanel, placeOf } from "@/layout/place";
+import { useIsWide } from "@/lib/useIsWide";
 import { useAsk, useMayAskOnline } from "@/providers/AskProvider";
 import { AskConversation } from "./AskConversation";
 import { AskInput } from "./AskInput";
 
-/** In the root layout, for any screen. It closes when a record of an answer opens. */
+/** In the root layout, for any screen of a phone. It closes when a record of an answer opens. */
 export function AskSheet() {
   const { t } = useTranslation(["ask", "common"]);
   const { isOpen, setOpen, turns } = useAsk();
   const mayAskOnline = useMayAskOnline();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const isWide = useIsWide();
+  // Beside the panel of the wide layout one can go through the lists. It leaves for a record, which needs its place.
+  const mayStay = isWide && hasAskPanel(placeOf(pathname));
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs again for each screen
-  useEffect(() => setOpen(false), [pathname, setOpen]);
+  useEffect(() => {
+    if (!mayStay) setOpen(false);
+  }, [pathname, mayStay, setOpen]);
   return (
-    <Drawer open={isOpen} onOpenChange={setOpen}>
+    <Drawer open={isOpen && !isWide} onOpenChange={setOpen}>
       {/* On the canvas, so the cards of an answer look the same as on M-21. */}
       <DrawerContent height="full" className="bg-canvas" aria-describedby={undefined}>
         <div className="-mr-3 mb-3 flex items-center">

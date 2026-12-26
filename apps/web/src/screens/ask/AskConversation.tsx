@@ -6,7 +6,7 @@ import { useCurrentMember } from "@/lib/queries";
 import { useAsk, useAskRecords, useSuggestions } from "@/providers/AskProvider";
 import { Answer } from "./Answer";
 
-/** Questions and answers, and what can be asked next. For M-21 and the Ask sheet. */
+/** Questions and answers, and what can be asked next. For M-21, the Ask sheet and the Ask panel. */
 export function AskConversation() {
   const { t } = useTranslation(["ask", "errors", "common"]);
   const { turns, waiting, isAnswering, error, send } = useAsk();
@@ -37,7 +37,7 @@ export function AskConversation() {
             <p
               key={`${turn.role} ${turn.at}`}
               ref={index === lastQuestionAt ? lastQuestion : null}
-              className="wrap-anywhere ml-auto max-w-[85%] scroll-mt-20 rounded-lg in-[[role=dialog]]:scroll-mt-0 bg-slate px-4 py-3 text-body text-surface"
+              className="wrap-anywhere ml-auto max-w-[85%] scroll-mt-20 rounded-lg in-[[role=dialog]]:scroll-mt-0 in-[aside]:scroll-mt-0 bg-slate px-4 py-3 text-body text-surface"
             >
               <span className="sr-only">{t("you")} </span>
               {turn.text}

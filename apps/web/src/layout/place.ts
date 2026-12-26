@@ -37,3 +37,7 @@ export function placeOf(pathname: string): Place {
   if (settingsPages.includes(path)) return { kind: "page", page: pages[2] ?? null, isTop: false };
   return path === "/ask" ? { kind: "page", page: null, isTop: true } : { kind: "full" };
 }
+
+/** The Ask panel can be beside a list or a page. A record that opens takes its place, and M-21 is Ask itself. */
+export const hasAskPanel = (place: Place): boolean =>
+  place.kind === "tab" || (place.kind === "page" && place.page !== null);
