@@ -1,9 +1,10 @@
-import type { LocalDate } from "@listbud/domain";
-import { type BillSummary, balance } from "@listbud/ledger";
+import { formatPesos, type LocalDate } from "@listbud/domain";
+import { type BillSummary, balance, currentSummary } from "@listbud/ledger";
 import { CategoryTile, type Column, DataTable, DateText, Money, StatusBadge } from "@listbud/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { type CategoryLookup, useCategoryLookup } from "@/lib/queries";
+import { useLastRow, useOpenRecord } from "@/lib/useOpenRecord";
 
 type ColumnId = "name" | "category" | "due" | "amount" | "left" | "toPay" | "status";
 type Props = {
@@ -11,11 +12,17 @@ type Props = {
   summaries: readonly BillSummary[];
   columns: readonly ColumnId[];
   today: LocalDate;
+  /** The first of a long list. */
+  rowsShown?: number;
 };
 
 /** The bills of the wide layout. A row opens the bill at its due date, as in the lists of a phone. */
-export function BillsTable({ label, summaries, columns, today }: Props) {
+export function BillsTable({ label, summaries, columns, today, rowsShown }: Props) {
   const navigate = useNavigate();
+  const { id, due } = useOpenRecord("billId");
+  const own = summaries.filter(({ bill }) => bill.id === id);
+  const open = own.find(({ period }) => period.dueOn === due) ?? currentSummary(own);
+  const lastRow = useLastRow(open?.period.id);
   const all = useBillColumns(useCategoryLookup(), today);
   return (
     <DataTable
@@ -23,8 +30,16 @@ export function BillsTable({ label, summaries, columns, today }: Props) {
       columns={columns.map((id) => all[id])}
       rows={summaries}
       rowId={({ period }) => period.id}
+      selectedId={open?.period.id ?? null}
+      startId={lastRow}
+      {...(rowsShown !== undefined && { rowsShown })}
       onSelect={({ bill, period }) =>
-        void navigate({ to: "/bills/$billId", params: { billId: bill.id }, search: { due: period.dueOn } })
+        void navigate({
+          to: "/bills/$billId",
+          params: { billId: bill.id },
+          search: { due: period.dueOn },
+          replace: id !== undefined,
+        })
       }
     />
   );
@@ -86,8 +101,10 @@ function useBillColumns(categoryOf: CategoryLookup, today: LocalDate): Record<Co
       cell: (summary) => {
         const { amountCentavos } = summary.period;
         if (amountCentavos === null) return notSet;
-        // Paid in full: what it was. Otherwise what is left.
-        return <Money size="row" amount={left(summary) || amountCentavos} />;
+        const rest = left(summary);
+        // Paid in part: only what is left, and it says so.
+        if (!rest || rest === amountCentavos) return <Money size="row" amount={amountCentavos} />;
+        return <span className="font-medium">{t("amount.left", { amount: formatPesos(rest) })}</span>;
       },
     },
     status: {

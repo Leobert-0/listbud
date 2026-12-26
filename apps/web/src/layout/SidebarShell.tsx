@@ -1,7 +1,7 @@
 import { Button, cn } from "@listbud/ui";
 import { useRouterState } from "@tanstack/react-router";
 import { MessageSquareText } from "lucide-react";
-import { type ComponentType, type ReactNode, useEffect, useRef } from "react";
+import { type ComponentType, type ReactNode, type RefObject, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useCurrentMember } from "@/lib/queries";
 import { useIsWide } from "@/lib/useIsWide";
@@ -13,6 +13,7 @@ import { ReceiptsScreen } from "@/screens/receipts/ReceiptsScreen";
 import { ReportsScreen } from "@/screens/reports/ReportsScreen";
 import { AddMenu } from "./AddMenu";
 import { type Place, placeOf } from "./place";
+import { RoomContext, useMeasuredRoom } from "./room";
 import { Sidebar } from "./Sidebar";
 import { type Slot, SlotContext } from "./slot";
 import type { Tab } from "./tabs";
@@ -46,6 +47,9 @@ export function SidebarShell({ children }: { children: ReactNode }) {
   const tab = wide && "tab" in place ? place.tab : null;
   const List = tab ? lists[tab.name] : null;
   const scroller = useRef<HTMLDivElement>(null);
+  const listArea = useRef<HTMLDivElement>(null);
+  const room = useMeasuredRoom(listArea, List && (isPanel ? "beside" : "alone"));
+  useFocusAfterPanel(listArea, isPanel && List !== null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: another screen starts at its top
   useEffect(() => {
     if (scroller.current) scroller.current.scrollTop = 0;
@@ -76,8 +80,10 @@ export function SidebarShell({ children }: { children: ReactNode }) {
                 isPanel ? "@max-[44rem]/row:hidden" : "xl:pr-16",
               )}
             >
-              <div className="grid max-w-content gap-8 pt-2">
-                <List />
+              <div ref={listArea} className="grid max-w-content gap-8 pt-2">
+                <RoomContext value={room}>
+                  <List />
+                </RoomContext>
               </div>
             </div>
           ) : null}
@@ -99,6 +105,23 @@ export function SidebarShell({ children }: { children: ReactNode }) {
       </div>
     </div>
   );
+}
+
+/** The keyboard goes on from the row whose record was open. */
+function useFocusAfterPanel(list: RefObject<HTMLElement | null>, isOpen: boolean) {
+  const wasOpen = useRef(isOpen);
+  useEffect(() => {
+    const closed = wasOpen.current && !isOpen;
+    wasOpen.current = isOpen;
+    const { activeElement } = document;
+    // Somebody who is already somewhere else stays there.
+    if (!closed || (activeElement && activeElement !== document.body)) return;
+    // A list with the rows of a phone is a table again a moment later.
+    const frame = requestAnimationFrame(() =>
+      list.current?.querySelector<HTMLElement>("tbody tr[tabindex='0']")?.focus(),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [list, isOpen]);
 }
 
 const GUTTER = "pl-8 xl:pl-16";

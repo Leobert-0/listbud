@@ -70,7 +70,9 @@ describe("the dashboard", () => {
 describe("the side panel", () => {
   it("leaves the list and its filter as they are, and closes", async () => {
     const app = openApp("/bills?status=paid");
-    await app.user.click((await screen.findAllByRole("button", { name: /^Rent/ }))[0] as HTMLElement);
+    await app.user.click(
+      within(await screen.findByRole("table", { name: "Bills" })).getAllByText("Rent")[0] as HTMLElement,
+    );
     await screen.findByRole("heading", { level: 2, name: "Rent" });
     expect(screen.getByRole<HTMLInputElement>("radio", { name: "Paid" }).checked).toBe(true);
     await app.user.click(screen.getByRole("button", { name: "Close" }));

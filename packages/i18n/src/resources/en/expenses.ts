@@ -13,7 +13,9 @@ export const expenses = {
     date: "Date",
     merchant: "Shop",
     save: "Save expense",
+    saveShort: "Save",
   },
+  table: { total: "Total" },
   search: "Search a shop or a note",
   filter: {
     dates: "Dates",

@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 11 (Wide Layout). Phase 10 waits for the choice of an AI provider, and Phase 8 and 9 for a real Supabase project
-**Last completed:** Item 57 Sidebar shell and dashboard (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
+**Last completed:** Item 58 Bills and expenses tables (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
 **In progress:** Item 43 Supabase project and CLI: the part in the repository is done (feat/43-supabase-setup). Item 44 still needs the generated types
-**Next:** Item 58 Bills and expenses tables
+**Next:** Item 59 Receipts and reports
 **Blocked:** The online project of item 43 needs the owner of a Supabase account. The steps are in `supabase/README.md`
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -151,7 +151,7 @@ Fill this in as items install packages. The planning references are in `library-
 ### Phase 11: Wide Layout
 
 - [x] 57 Sidebar shell and dashboard (W-01, W-02) (2026-12-26, feat/57-sidebar-shell)
-- [ ] 58 Bills and expenses tables (W-03, W-04)
+- [x] 58 Bills and expenses tables (W-03, W-04) (2026-12-26, feat/58-tables)
 - [ ] 59 Receipts and reports (W-05, W-06)
 - [ ] 60 Household and settings (W-07)
 
@@ -382,6 +382,10 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-26 | Add is slate while a panel or a page is open | There is one mint button on a screen, and then it is the one of the record or the form | ui-registry.md | Item 57 |
 | 2026-12-26 | The dashboard has two columns from about 1230 px, and one below. A panel takes the whole content when the list has no room beside it | With larger text at 1024 px, names broke into single letters. The limits follow the text size | ui-registry.md | Item 57 |
 | 2026-12-26 | New breakpoint `xl`, 1280 px | The 64 px gutters need more room than 1024 px has | ui-tokens.md | Item 57 |
+| 2026-12-26 | A list is a table from 36 rem of room, measured on the list and not on the window | With the side panel open, or with larger text, a wide window can have little room. Below it the rows of a phone stay | ui-registry.md | Item 58 |
+| 2026-12-26 | The tables are flat, without month or day headings | The headings of the columns sort all rows, and a sorted table has no months to group by. The first order is the one of the phone list | None | Item 58 |
+| 2026-12-26 | The entry row and the form in the side panel share one draft, and only one of them is on the screen | What was typed in one is in the other, and nothing is lost | None | Item 58 |
+| 2026-12-26 | Opening a record moves the focus to its title, and Escape or Close moves it back to its row | Without a mouse, a panel at the other side of the page would need many Tabs | ui-registry.md | Item 58 |
 
 ---
 
@@ -445,6 +449,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 - **All of `packages/i18n/src/resources/fil/`** (item 07, machine-drafted). Look first at `errors.ts`, at `common.ts` under `day`, at "Sambahayan" for household, and at "pa ang kulang" for the balance
 - `settings:account.askHere`, `settings:account.askHereHelp`, `ask:privacyOnline`, `ask:cannot.failed`, `ask:cannot.limit` (item 55)
 - `bills:table` (item 57): Bill, Kategorya, Bayaran, Halaga, Kulang pa, Lagay
+- `expenses:form.saveShort`, `expenses:table.total` (item 58): I-save, Kabuuan
 
 ---
 
@@ -594,3 +599,6 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-26: jsdom has no width. A test of the wide layout calls `installWidth()` and `setWidth(1440)` from `src/test/setWidth.ts`.
 - 2026-12-26: Item 57 was checked in Chrome at 390, 1024, 1280 and 1440 px, and at 360, 1024, 1280 and 1440 px in Filipino with larger text. It was not checked on a tablet or on the emulator.
 - 2026-12-26: In the wide layout the list stays on the screen while a form saves. `useRefresh({ whenShown: true })` leaves the reading to the next screen on a phone, but reads at once when it is wide.
+- 2026-12-26: Item 58 was checked in Chrome at 390, 1024, 1200, 1280 and 1440 px, in both languages and with larger text. Three expenses, opening one and going back were done with the keyboard only, on a build without a connection. Not checked: a tablet, and a screen reader.
+- 2026-12-26: **Correction about the detector, again.** The runs for Reminders and Home, for item 41 and for item 57 were given an address, so they scanned Welcome only: that is where the "Sample data" badge is. The real screens were scanned now through `--cdp`: 16 at 1440 px and 10 at 390 px. It found nothing but its hint about heading sizes on Receipts and Reminders. A sample build needs `VITE_DATA_MODE=sample`.
+- 2026-12-26: On the very first visit the service worker does not control the page yet. Opening a screen without a connection then reloads the page once. Records and drafts stay, because they are on the device.
