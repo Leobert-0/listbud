@@ -21,11 +21,13 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "check:deps": "bun infra/scripts/check-deps.ts",
+    "check:secrets": "bun infra/scripts/check-secrets.ts",
     "check:design": "npx impeccable detect http://localhost:5173",
     "screenshots": "bun run --cwd apps/web playwright test tests/screenshots"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
+    "supabase": "3.8.0",
     "turbo": "2.11.17",
     "typescript": "7.1.2"
   }

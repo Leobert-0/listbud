@@ -3,13 +3,22 @@ const DEVICE_MODES = ["auto", "mock", "real"] as const;
 
 export type DataMode = (typeof DATA_MODES)[number];
 export type DeviceMode = (typeof DEVICE_MODES)[number];
-export type AppEnv = { dataMode: DataMode; deviceMode: DeviceMode; showDevScreens: boolean };
+export type CloudEnv = { url: string; publishableKey: string };
+export type AppEnv = {
+  dataMode: DataMode;
+  deviceMode: DeviceMode;
+  showDevScreens: boolean;
+  /** Null: this app has no accounts and no sync. Everything else works. */
+  cloud: CloudEnv | null;
+};
 
 type RawEnv = {
   readonly DEV: boolean;
   readonly VITE_DATA_MODE?: string | undefined;
   readonly VITE_DEVICE_MODE?: string | undefined;
   readonly VITE_ENABLE_GALLERY?: string | undefined;
+  readonly VITE_SUPABASE_URL?: string | undefined;
+  readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string | undefined;
 };
 
 /** A misspelled mode stops the app at once, so nobody tests sample data believing it is their own. */
@@ -25,11 +34,22 @@ function pick<Mode extends string>(
   return mode;
 }
 
+/** Only the key that is meant to be public. A secret key ignores every access rule, and this file is in the app. */
+function readCloud(url: string | undefined, publishableKey: string | undefined): CloudEnv | null {
+  if (!url && !publishableKey) return null;
+  if (!url || !publishableKey) throw new Error("Set both VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY, or none");
+  if (!publishableKey.startsWith("sb_publishable_")) {
+    throw new Error("VITE_SUPABASE_PUBLISHABLE_KEY must start with sb_publishable_. Never use a secret key here");
+  }
+  return { url, publishableKey };
+}
+
 export function readAppEnv(env: RawEnv): AppEnv {
   return {
     dataMode: pick("VITE_DATA_MODE", env.VITE_DATA_MODE, DATA_MODES, env.DEV ? "sample" : "local"),
     deviceMode: pick("VITE_DEVICE_MODE", env.VITE_DEVICE_MODE, DEVICE_MODES, env.DEV ? "mock" : "auto"),
     showDevScreens: env.DEV || env.VITE_ENABLE_GALLERY === "true",
+    cloud: readCloud(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_PUBLISHABLE_KEY),
   };
 }
 

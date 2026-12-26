@@ -8,9 +8,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 
 **Phase:** 8 (Supabase Foundation)
 **Last completed:** Item 42 Drafts from chat (2026-12-26), the last one of Phase 7. Phase 6 still needs one night on a real phone: see item 37
-**In progress:** None
-**Next:** Item 43
-**Blocked:** None
+**In progress:** Item 43 Supabase project and CLI: the part in the repository is done (feat/43-supabase-setup)
+**Next:** Item 44 Database schema
+**Blocked:** The online project of item 43 needs the owner of a Supabase account. The steps are in `supabase/README.md`
 **Build target:** Version 1 (Phases 0 to 12)
 
 ---
@@ -51,7 +51,8 @@ Fill this in as items install packages. The planning references are in `library-
 | @playwright/test | 1.66.1 | Item 26 |
 | xstate, @xstate/react | _pending_ | Item 28 |
 | recharts | 3.11.3 | Item 18, for the chart of M-07 |
-| supabase (CLI), @electric-sql/pglite | _pending_ | Items 43 to 45 |
+| supabase (CLI) | 3.8.0 | Item 43 |
+| @electric-sql/pglite | _pending_ | Item 44 |
 | @supabase/supabase-js | _pending_ | Item 47 |
 
 ---
@@ -351,6 +352,7 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-26 | Suggestions are tried on the records before they are offered | "Only questions Ask can answer" is then also true for a bill with an unusual name | packages/agent/src/brain/workingQuestions.ts |
 | 2026-12-26 | Clearing the conversation has Undo instead of a question. A question without an answer is not saved, and the last 100 turns are kept | Undo is what the rest of the app does. The conversation is a help, not a record | packages/agent/src/conversation/askMachine.ts |
 | 2026-12-26 | A draft may have no name and no category | "I have a bill of 500 due tomorrow" is worth a form. The form does not save without them | architecture.md, packages/agent/src/schemas.ts |
+| 2026-12-26 | `bun run check:secrets` looks for keys in every file that Git knows or would add, and the app refuses to start with a key that is not `sb_publishable_` | The repository is public, and one pasted secret key would open every household | infra/scripts/check-secrets.ts, AGENTS.md |
 | 2026-12-26 | Ask makes no draft of a payment. "I paid the electricity bill" gets the questions that work instead | A payment belongs on its bill, and M-08 has checks that a chat form does not have | packages/agent/src/brain/drafts |
 
 ---
@@ -532,3 +534,5 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-26: Item 41 was checked in Chrome at 360, 390, 430, 1024 and 1440 px in both languages and with larger text. The detector's one finding is the accepted "Sample data" badge. **Left for item 55:** the line about privacy on M-21 has no link yet, because the setting "Ask on this device only" comes with the remote answers. The line must change then too: it now says that everything stays on the device.
 - 2026-12-26: `AskProvider` is above the router, so nothing shows a loading screen for it. A text namespace that is not loaded yet would leave the page empty.
 - 2026-12-26: Item 42 was checked in Chrome at 360, 390, 430, 1024 and 1440 px in both languages and with larger text. `apps/web/src/lib/askDrafts.test.ts` has the sentences that become a form, and 18 that must not. A photo cannot be added on the form in the conversation; it can be added on the record afterwards.
+- 2026-12-26: **Item 43 needs a person:** the online project, with the steps in `supabase/README.md`. Docker is not on this computer, so `supabase start` and `supabase db reset` were not tried. `@supabase/supabase-js` and the client come with item 47, the first item that signs in.
+- 2026-12-26: The Supabase CLI offers an experimental local stack (`SUPABASE_EXPERIMENTAL_STACK_ENABLED=1`). Not turned on: it is a choice for the team.

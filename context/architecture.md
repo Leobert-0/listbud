@@ -158,7 +158,7 @@ listbud/
 │   ├── i18n/                         # @listbud/i18n: en and fil resources, typed keys
 │   └── mocks/                        # @listbud/mocks: the sample household
 ├── supabase/
-│   ├── config.toml
+│   ├── config.jsonc
 │   ├── migrations/                   # SQL files, never edited after they are applied
 │   ├── functions/
 │   │   └── ask/index.ts              # The only server code
@@ -1432,7 +1432,7 @@ Secrets: `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, set with `supabase secrets 
 | `VITE_DEVICE_MODE` | web | `auto`, `mock`, `real` |
 | `VITE_ENABLE_GALLERY` | web | Show `/dev/gallery` in non-development builds |
 | `VITE_SUPABASE_URL` | web | Project URL (Phase 8). Empty means device-only mode |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | web | Publishable key (Phase 8) |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | web | Publishable key (Phase 8). The app stops at its start with any other kind of key |
 | `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL` | Edge Function secrets | Ask |
 
 `VITE_` variables are built into the app and must never hold secrets.
