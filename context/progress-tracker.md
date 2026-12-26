@@ -6,10 +6,10 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 
 ## Current Status
 
-**Phase:** 7 (Ask on the Device)
-**Last completed:** Item 41 Ask sheet and screen (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
+**Phase:** 8 (Supabase Foundation)
+**Last completed:** Item 42 Drafts from chat (2026-12-26), the last one of Phase 7. Phase 6 still needs one night on a real phone: see item 37
 **In progress:** None
-**Next:** Item 42 Drafts from chat
+**Next:** Item 43
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -122,7 +122,7 @@ Fill this in as items install packages. The planning references are in `library-
 - [x] 39 Ask lookups and answer rules (2026-12-26, feat/39-ask-lookups)
 - [x] 40 Local brain (2026-12-26, feat/40-local-brain)
 - [x] 41 Ask sheet and screen (M-21) (2026-12-26, feat/41-ask-screen)
-- [ ] 42 Drafts from chat
+- [x] 42 Drafts from chat (2026-12-26, feat/42-ask-drafts)
 
 ### Phase 8: Supabase Foundation
 
@@ -189,7 +189,7 @@ One row per feature from the project brief. Status values: `planned`, `ui`, `loc
 | Offline-first storage | 22, 26 | planned | Yes | |
 | Automatic sync with Supabase | 43 to 52 | planned | Catches up later | |
 | Several devices and family sharing | 47, 53 | planned | Catches up later | |
-| Ask (AI chat) | 39 to 42, 54 to 56 | in progress | Common questions | |
+| Ask (AI chat) | 39 to 42, 54 to 56 | local | Common questions | |
 
 ---
 
@@ -350,6 +350,8 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-26 | The Ask field on Home and the Ask button open the sheet. `/ask` is the same conversation at full size, one tap away | `architecture.md` and `ui-registry.md` give both of them the sheet. The records of an answer close it | apps/web/src/screens/ask |
 | 2026-12-26 | Suggestions are tried on the records before they are offered | "Only questions Ask can answer" is then also true for a bill with an unusual name | packages/agent/src/brain/workingQuestions.ts |
 | 2026-12-26 | Clearing the conversation has Undo instead of a question. A question without an answer is not saved, and the last 100 turns are kept | Undo is what the rest of the app does. The conversation is a help, not a record | packages/agent/src/conversation/askMachine.ts |
+| 2026-12-26 | A draft may have no name and no category | "I have a bill of 500 due tomorrow" is worth a form. The form does not save without them | architecture.md, packages/agent/src/schemas.ts |
+| 2026-12-26 | Ask makes no draft of a payment. "I paid the electricity bill" gets the questions that work instead | A payment belongs on its bill, and M-08 has checks that a chat form does not have | packages/agent/src/brain/drafts |
 
 ---
 
@@ -391,6 +393,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 - Tab labels: Home, Bills, Gastos, Resibo, Ulat
 - Example strings in `code-standards.md` (`bills.ts`)
 - Example questions for Ask in `architecture.md`
+- `ask:draft`, `ask:emptyAdd`, and the Filipino words in `packages/agent/src/brain/drafts/` (item 42)
 - The rest of the `ask` namespace: `ask:short`, `ask:empty`, `ask:cannot`, `ask:looking`, `ask:example.toPay`, `ask:example.budget` (item 41)
 - `ask:answer.due.between`, `ask:answer.dueWhen` and the Filipino words in `packages/agent/src/brain/rules.ts` (item 40)
 - `ask:answer` (item 39), `errors:ask.failed`
@@ -411,6 +414,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 
 | Date | Phone model | Android | Item | Camera and picker | Notifications | Notes |
 |---|---|---|---|---|---|---|
+| 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 42 | Not tried | Not tried | Airplane mode, Filipino, larger text. A sentence filled in an expense. The shop that was typed was still there after the app was closed by force. Saved from the sheet. Fixed: a sheet that opened with the keyboard stayed short after it closed |
 | 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 41 | Not tried | Not tried | Airplane mode, Filipino, larger text. The Ask button opens the sheet with the keyboard; field and Send stay above it. Sent with the key of the keyboard. Back closes the keyboard, then the sheet |
 | 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 38 | Not tried | Another time moved the alarms of Android at once. After a refusal, "Open settings" opened the page of ListBud, and the reminders were back on return to the app | In Filipino with larger text |
 | 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 37 | Not tried | Explanation, then the question of Android. A reminder for 09:00 came with the app closed, the screen locked and deep sleep forced (clock moved by hand), within the hour that Android allows. A tap opened the bill from a closed app, and Back went Home. After the payment the one on the screen was gone, and only those of the next month were left. After a restart of the phone the alarms were back within a minute, without opening the app. | Also in Filipino with larger text |
@@ -527,3 +531,4 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-26: Item 39 has no screen. The answers in both languages are tested in `apps/web/src/lib/askAnswers.test.ts`, because `@listbud/agent` may use `i18n` for types only.
 - 2026-12-26: Item 41 was checked in Chrome at 360, 390, 430, 1024 and 1440 px in both languages and with larger text. The detector's one finding is the accepted "Sample data" badge. **Left for item 55:** the line about privacy on M-21 has no link yet, because the setting "Ask on this device only" comes with the remote answers. The line must change then too: it now says that everything stays on the device.
 - 2026-12-26: `AskProvider` is above the router, so nothing shows a loading screen for it. A text namespace that is not loaded yet would leave the page empty.
+- 2026-12-26: Item 42 was checked in Chrome at 360, 390, 430, 1024 and 1440 px in both languages and with larger text. `apps/web/src/lib/askDrafts.test.ts` has the sentences that become a form, and 18 that must not. A photo cannot be added on the form in the conversation; it can be added on the record afterwards.

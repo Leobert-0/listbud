@@ -24,7 +24,8 @@ export function DrawerContent({ height = "content", className, children, ...prop
         {...props}
         className={cn(
           "fixed inset-x-0 bottom-0 z-sheet mx-auto flex max-w-phone flex-col rounded-t-lg bg-surface p-4 pb-[calc(var(--safe-bottom)+16px)] shadow-float",
-          height === "full" ? "top-[calc(var(--safe-top)+16px)]" : "max-h-3/4",
+          // The edges give a full sheet its height. vaul writes one too, and after the keyboard it can be the wrong one.
+          height === "full" ? "top-[calc(var(--safe-top)+16px)] h-auto!" : "max-h-3/4",
           className,
         )}
       >

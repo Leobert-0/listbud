@@ -2,7 +2,7 @@ import { type Centavos, parsePesos } from "@listbud/domain";
 
 const NUMBER = String.raw`\d[\d,]*(?:\.\d+)?`;
 /** With a sign in front, with the word behind it, or written the way only money is: 2,450 or 12.50. */
-const PESO_AMOUNT = new RegExp(
+export const PESO_AMOUNT = new RegExp(
   [
     String.raw`(?:₱|(?<![\p{L}\p{N}])(?:PHP|P))\s?(${NUMBER})`,
     String.raw`(${NUMBER})\s?(?:pesos?|piso|php)(?!\p{L})`,

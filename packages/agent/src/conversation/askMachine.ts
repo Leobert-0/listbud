@@ -23,9 +23,12 @@ type AskEvent =
   /** The last question once more, after a failure. */
   | { type: "RETRY" }
   | { type: "CANCEL" }
+  /** Of an answer: what was changed in its form, or that the form was saved or discarded. */
+  | { type: "EDIT_ANSWER"; at: string; change: AnswerChange }
   | { type: "CLEAR" }
   /** Undo of CLEAR. */
   | { type: "RESTORE"; turns: readonly AskTurn[] };
+type AnswerChange = Partial<Pick<AskTurn, "text" | "records" | "draft">>;
 type Answered = { turn: AskTurn; suggestions: readonly string[] };
 type Asked = { question: string; earlier: readonly AskTurn[] };
 
@@ -70,6 +73,10 @@ const askMachine = setup({
       suggestions: (_, { suggestions }: Answered) => suggestions,
     }),
     setTurns: assign({ turns: (_, { turns }: { turns: readonly AskTurn[] }) => turns, suggestions: [], error: null }),
+    editAnswer: assign({
+      turns: ({ context }, { at, change }: { at: string; change: AnswerChange }) =>
+        context.turns.map((turn) => (turn.role === "assistant" && turn.at === at ? { ...turn, ...change } : turn)),
+    }),
     dropQuestion: assign({ turns: ({ context }) => answered(context.turns) }),
     showError: assign({ error: (_, { cause }: { cause: unknown }) => toError(cause) }),
     clearError: assign({ error: null }),
@@ -115,6 +122,12 @@ const askMachine = setup({
     failed: { on: { RETRY: "answering" } },
   },
   on: {
+    EDIT_ANSWER: {
+      actions: [
+        { type: "editAnswer", params: ({ event }) => event },
+        { type: "save", params: ({ context }) => ({ turns: answered(context.turns) }) },
+      ],
+    },
     ASK: {
       target: ".answering",
       actions: { type: "addQuestion", params: ({ event }) => ({ question: event.question }) },

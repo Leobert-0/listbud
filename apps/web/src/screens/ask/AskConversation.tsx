@@ -2,27 +2,35 @@ import { Button, ChipButton } from "@listbud/ui";
 import { LoaderCircle, TriangleAlert } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { useCurrentMember } from "@/lib/queries";
 import { useAsk, useAskRecords, useSuggestions } from "@/providers/AskProvider";
-import { AnswerRecords } from "./AnswerRecords";
+import { Answer } from "./Answer";
 
 /** Questions and answers, and what can be asked next. For M-21 and the Ask sheet. */
 export function AskConversation() {
   const { t } = useTranslation(["ask", "errors", "common"]);
   const { turns, waiting, isAnswering, error, send } = useAsk();
   const records = useAskRecords();
+  const member = useCurrentMember();
   const suggestions = useSuggestions(records);
   const lastQuestion = useRef<HTMLParagraphElement>(null);
+  const latestDraft = turns.findLast(({ draft }) => draft !== undefined);
   const lastQuestionAt = turns.findLastIndex(({ role }) => role === "user");
 
   // The question goes to the top, so its answer can be read from the beginning. jsdom cannot scroll.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs again for each turn
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs again for each turn, and when the rows are there
   useEffect(() => {
     lastQuestion.current?.scrollIntoView?.({ block: "start" });
-  }, [turns.length]);
+  }, [turns.length, records !== undefined]);
 
   return (
     <div className="grid gap-6">
-      {turns.length === 0 ? <p className="text-body text-ink-muted">{t("empty")}</p> : null}
+      {turns.length === 0 ? (
+        <div className="grid gap-2 text-body text-ink-muted">
+          <p>{t("empty")}</p>
+          {member && member.role !== "viewer" ? <p>{t("emptyAdd")}</p> : null}
+        </div>
+      ) : null}
       <div role="log" aria-label={t("conversation")} className="grid gap-4 empty:hidden">
         {turns.map((turn, index) =>
           turn.role === "user" ? (
@@ -35,10 +43,12 @@ export function AskConversation() {
               {turn.text}
             </p>
           ) : (
-            <div key={`${turn.role} ${turn.at}`} className="grid gap-3">
-              <p className="wrap-anywhere max-w-[85%] text-body text-ink">{turn.text}</p>
-              {records && turn.records.length > 0 ? <AnswerRecords refs={turn.records} records={records} /> : null}
-            </div>
+            <Answer
+              key={`${turn.role} ${turn.at}`}
+              turn={turn}
+              records={records}
+              isLatestDraft={turn === latestDraft}
+            />
           ),
         )}
         {waiting ? (

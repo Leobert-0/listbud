@@ -3,7 +3,7 @@ import { createLocalRepositories, openDb } from "@listbud/data";
 import { newId } from "@listbud/domain";
 import { changeLanguage, initI18n } from "@listbud/i18n";
 import { toast } from "@listbud/ui";
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { usePreferences } from "@/stores/preferences";
 import { useSession } from "@/stores/session";
@@ -89,6 +89,64 @@ describe("Ask", () => {
     await screen.findByText(/^Ask when a bill is due/);
     await app.user.click(await screen.findByRole("button", { name: "Undo" }));
     await screen.findByText(/^Internet is 5 days overdue/);
+  });
+});
+
+describe("a form in the conversation", () => {
+  it("fills in a bill, marks what is missing, and saves it only after a tap", async () => {
+    const app = openApp("/", "/ask");
+    await ask(app, "I have a gym bill of 1,500");
+    await within(log()).findByText("Check this bill, then save it.");
+    const form = within(await screen.findByRole("form", { name: "Add a bill" }));
+    expect(form.getByLabelText<HTMLInputElement>("Name").value).toBe("Gym");
+    expect(form.getByLabelText<HTMLInputElement>("Amount").value).toBe("1,500.00");
+    expect(form.getAllByText("Add this")).toHaveLength(2);
+    await app.user.click(form.getByRole("button", { name: "Save bill" }));
+    await waitFor(() => expect(form.queryByText("Add this")).toBeNull());
+    expect(form.getByLabelText("First due date").getAttribute("aria-invalid")).toBe("true");
+
+    await app.user.click(form.getByRole("radio", { name: "Rent or housing" }));
+    fireEvent.change(form.getByLabelText("First due date"), { target: { value: "2026-12-29" } });
+    await app.user.click(form.getByRole("button", { name: "Save bill" }));
+    await within(log()).findByText("The bill is saved.");
+    expect(screen.queryByRole("form", { name: "Add a bill" })).toBeNull();
+    await app.user.click(await within(log()).findByRole("button", { name: /^Gym/ }));
+    await waitFor(() => expect(app.path()).toMatch(/^\/bills\//));
+  });
+
+  it("saves an expense, and the next answer counts it", async () => {
+    const app = openApp("/ask");
+    await ask(app, "Bought medicine at Mercury Drug for 85.50 today");
+    const form = within(await screen.findByRole("form", { name: "Add an expense" }));
+    expect(form.getByRole<HTMLInputElement>("radio", { name: "Health and medicine" }).checked).toBe(true);
+    await app.user.click(form.getByRole("button", { name: "Save expense" }));
+    const saved = await within(log()).findByText("The expense is saved.");
+    expect(document.activeElement).toBe(saved);
+    await within(log()).findByRole("button", { name: /^Mercury Drug/ });
+    await ask(app, "How much did we spend on health today?");
+    await within(log()).findByText("₱85.50 was spent on Health and medicine today.");
+  });
+
+  it("keeps what was typed when the screen is left, and can be discarded", async () => {
+    const app = openApp("/", "/ask");
+    await ask(app, "Bought groceries for 640");
+    await app.user.type(await screen.findByLabelText(/^Shop/), "Suki");
+    await app.pressBack();
+    await waitFor(() => expect(app.path()).toBe("/"));
+    await app.user.click(await screen.findByRole("button", { name: "Ask about your records" }));
+    expect((await screen.findByLabelText<HTMLInputElement>(/^Shop/)).value).toBe("Suki");
+    await app.user.click(screen.getByRole("button", { name: "Discard" }));
+    await screen.findByText("Nothing was saved.");
+    expect(screen.queryByLabelText(/^Shop/)).toBeNull();
+  });
+
+  it("is not for a viewer", async () => {
+    useSession.setState({ sampleRole: "viewer" });
+    const app = openApp("/ask");
+    await screen.findByText(/^Ask when a bill is due/);
+    expect(screen.queryByText(/^To add something/)).toBeNull();
+    await ask(app, "Bought groceries for 640");
+    await screen.findByText("You can look at these records, but not add to them.");
   });
 });
 

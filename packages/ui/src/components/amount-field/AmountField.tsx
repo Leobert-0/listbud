@@ -10,7 +10,7 @@ type Props = {
   onChange: (value: Centavos | null) => void;
   onBlur?: () => void;
   optional?: boolean;
-  helper?: string;
+  helper?: string | undefined;
   error?: string | undefined;
   /** The keypad is ready as soon as the form opens. */
   autoFocus?: boolean;

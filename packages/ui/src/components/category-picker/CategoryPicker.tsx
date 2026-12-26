@@ -25,12 +25,13 @@ type Props = {
   categories: readonly PickerCategory[];
   value: string | null;
   onChange: (id: string) => void;
+  helper?: string | undefined;
   error?: string | undefined;
 };
 
-export function CategoryPicker({ label, categories, value, onChange, error }: Props) {
+export function CategoryPicker({ label, categories, value, onChange, helper, error }: Props) {
   const { t } = useTranslation("common");
-  const errorId = useId();
+  const messageId = useId();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const chips = quickChoices(categories, value);
@@ -43,7 +44,7 @@ export function CategoryPicker({ label, categories, value, onChange, error }: Pr
         options={chips.map(({ id, name }) => ({ value: id, label: name }))}
         value={value}
         onChange={onChange}
-        describedBy={error ? errorId : undefined}
+        describedBy={error || helper ? messageId : undefined}
       >
         <Drawer
           open={open}
@@ -83,7 +84,7 @@ export function CategoryPicker({ label, categories, value, onChange, error }: Pr
           </DrawerContent>
         </Drawer>
       </ChipGroup>
-      <FieldMessage id={errorId} error={error} />
+      <FieldMessage id={messageId} helper={helper} error={error} />
     </div>
   );
 }

@@ -12,6 +12,7 @@ import {
 } from "@listbud/domain";
 import { DEFAULT_REMINDER_DAYS, PERIODS_AHEAD_DAYS } from "@listbud/ledger";
 import { z } from "zod";
+import type { FormCategory } from "@/lib/queries";
 
 const { name, categoryId, notes } = billInputSchema.shape;
 const { firstDueOn, frequency } = recurrenceSchema.shape;
@@ -51,6 +52,13 @@ export function emptyBillForm(reminderDays: readonly number[] = DEFAULT_REMINDER
     notes: "",
   };
 }
+
+/** What a new bill of this category starts with. */
+export const usualFor = ({ usageUnit, bill }: FormCategory, ownReminderDays: readonly number[] | null) => ({
+  amountVaries: usageUnit !== undefined,
+  frequency: bill?.frequency ?? "monthly",
+  reminderDays: [...(ownReminderDays ?? bill?.reminderDaysBefore ?? DEFAULT_REMINDER_DAYS)],
+});
 
 export function billFormOf(bill: Bill): BillFormInput {
   return {

@@ -67,7 +67,8 @@ type SaveOptions = {
   /** The expense before the change, or null for a new one. */
   original: Expense | null;
   photos: PhotoChanges;
-  onAddAnother: () => void;
+  /** Left out where the form stays on the screen and says itself that it was saved. */
+  onAddAnother?: () => void;
 };
 
 export function useSaveExpense({ original, photos, onAddAnother }: SaveOptions) {
@@ -84,7 +85,7 @@ export function useSaveExpense({ original, photos, onAddAnother }: SaveOptions) 
       return expense;
     },
     onSuccess: async () => {
-      await refresh({ whenShown: true });
+      await refresh({ whenShown: original !== null || onAddAnother !== undefined });
       if (original) {
         offerUndo(t("done.saved"), async () => {
           const saved = await expenses.save(original);
@@ -92,7 +93,8 @@ export function useSaveExpense({ original, photos, onAddAnother }: SaveOptions) 
           const { added, removed } = photos;
           return applyPhotos({ added: removed, removed: added }, { entity: "expense", id: original.id });
         });
-      } else toast(t("done.saved"), { action: { label: t("done.addAnother"), onClick: onAddAnother } });
+      } else if (onAddAnother)
+        toast(t("done.saved"), { action: { label: t("done.addAnother"), onClick: onAddAnother } });
     },
   });
 }

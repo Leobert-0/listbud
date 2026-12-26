@@ -26,6 +26,19 @@ export const ask = {
     device: "Mga karaniwang tanong lang tungkol sa mga tala mo ang kaya kong sagutin. Gumagana ang mga ito ngayon:",
   },
   receipts: "Mga resibo",
+  draft: {
+    bill: "Tingnan ang bill na ito, saka i-save.",
+    billExists:
+      "Nasa mga bill mo na ang {{name}}. Buksan ito para palitan ang halaga. Kung ibang bill ito, tingnan at i-save.",
+    expense: "Tingnan ang gastos na ito, saka i-save.",
+    addThis: "Ilagay ito",
+    discard: "Huwag i-save",
+    discarded: "Walang na-save.",
+    billSaved: "Na-save ang bill.",
+    expenseSaved: "Na-save ang gastos.",
+    viewer: "Puwede mong tingnan ang mga talang ito, pero hindi ka makakapagdagdag.",
+  },
+  emptyAdd: 'Para magdagdag, isulat lang, gaya ng "Bumili ng groceries, 640 kanina".',
   answer: {
     due: {
       on: "Sa {{date}} ang bayaran ng {{name}}.",

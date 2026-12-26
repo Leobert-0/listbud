@@ -62,7 +62,7 @@ The newest versions on npm on 25 December 2026. Pin exact versions when an item 
 | `recharts` | 3.11.3 | |
 | `lucide-react` | 1.96.0 | |
 | `shadcn` (CLI) | 4.24.1 | Run with `bunx --bun shadcn@latest` |
-| `vaul`, `sonner` | 1.1.2, 2.0.8 | vaul leaves focus outside the sheet unless `autoFocus` is set. sonner sets its own font: toasts need `font-sans` |
+| `vaul`, `sonner` | 1.1.2, 2.0.8 | vaul leaves focus outside the sheet unless `autoFocus` is set. It also writes a height when the keyboard opens and closes, which is wrong on Android when the sheet opens with the keyboard: a full sheet has `h-auto!`. sonner sets its own font: toasts need `font-sans` |
 | `radix-ui` | 1.9.1 | One package for every Radix primitive |
 | `react-hook-form`, `@hookform/resolvers` | 7.94.0, 7.0.29 | |
 | `i18next`, `react-i18next` | 27.2.16, 18.0.4 | |

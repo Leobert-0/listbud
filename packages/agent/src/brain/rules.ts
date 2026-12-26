@@ -1,7 +1,7 @@
-import type { AskIntent } from "./intents";
+import type { QuestionIntent } from "./intents";
 
 type Rule = {
-  intent: AskIntent;
+  intent: QuestionIntent;
   /** The rule fits when every group of one line is in the question. "a|b" is either of them. */
   lines: readonly (readonly string[])[];
   /** More words that belong to this kind of question. */
