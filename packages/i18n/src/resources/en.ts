@@ -8,6 +8,7 @@ import { expenses } from "./en/expenses";
 import { home } from "./en/home";
 import { household } from "./en/household";
 import { nav } from "./en/nav";
+import { privacy } from "./en/privacy";
 import { receipts } from "./en/receipts";
 import { reminders } from "./en/reminders";
 import { reports } from "./en/reports";
@@ -22,6 +23,7 @@ export const en = {
   home,
   bills,
   expenses,
+  privacy,
   receipts,
   reports,
   budgets,

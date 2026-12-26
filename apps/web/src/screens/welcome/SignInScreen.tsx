@@ -25,7 +25,7 @@ const titles = {
 
 /** M-02 */
 export function SignInScreen({ form, joining }: Props) {
-  const { t } = useTranslation("welcome");
+  const { t } = useTranslation(["welcome", "privacy"]);
   const online = useOnline();
   const keyboardOpen = useKeyboardOpen();
   const isSample = useIsSample();
@@ -42,6 +42,9 @@ export function SignInScreen({ form, joining }: Props) {
               <Link to={started ? "/" : "/welcome/household"}>{t("account.withoutAccount")}</Link>
             </Button>
             <p className="text-caption text-mute">{t("account.staysHere")}</p>
+            <Button variant="link" size="sm" className="justify-self-center" asChild>
+              <Link to="/welcome/privacy">{t("privacy:link")}</Link>
+            </Button>
           </>
         )
       }

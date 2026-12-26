@@ -10,6 +10,8 @@ export type AppEnv = {
   showDevScreens: boolean;
   /** Null: this app has no accounts and no sync. Everything else works. */
   cloud: CloudEnv | null;
+  /** In the privacy notice, for questions about somebody's data. A release needs one. */
+  contactEmail: string | null;
 };
 
 type RawEnv = {
@@ -19,6 +21,7 @@ type RawEnv = {
   readonly VITE_ENABLE_GALLERY?: string | undefined;
   readonly VITE_SUPABASE_URL?: string | undefined;
   readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string | undefined;
+  readonly VITE_CONTACT_EMAIL?: string | undefined;
 };
 
 /** A misspelled mode stops the app at once, so nobody tests sample data believing it is their own. */
@@ -50,6 +53,7 @@ export function readAppEnv(env: RawEnv): AppEnv {
     deviceMode: pick("VITE_DEVICE_MODE", env.VITE_DEVICE_MODE, DEVICE_MODES, env.DEV ? "mock" : "auto"),
     showDevScreens: env.DEV || env.VITE_ENABLE_GALLERY === "true",
     cloud: readCloud(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_PUBLISHABLE_KEY),
+    contactEmail: env.VITE_CONTACT_EMAIL || null,
   };
 }
 

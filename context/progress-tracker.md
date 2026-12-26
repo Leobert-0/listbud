@@ -9,7 +9,7 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 **Phase:** 12 (Release). Phase 10 waits for the choice of an AI provider, and Phase 8 and 9 for a real Supabase project
 **Last completed:** Item 62 Screenshot pass (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
 **In progress:** Item 43 Supabase project and CLI: the part in the repository is done (feat/43-supabase-setup). Item 44 still needs the generated types
-**Next:** Item 65 Release build. Item 63 waits for a native speaker of Filipino, and item 64 for two real phones
+**Next:** The parts that need a person: a native speaker of Filipino (63), two real phones (64), the signing key, hosting and the release gates (65)
 **Blocked:** The online project of item 43 needs the owner of a Supabase account. The steps are in `supabase/README.md`
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -161,7 +161,7 @@ Fill this in as items install packages. The planning references are in `library-
 - [x] 62 Screenshot pass (2026-12-26, feat/62-screenshots)
 - [ ] 63 Accessibility and Impeccable pass: everything except the native speaker is done (2026-12-26, feat/63-accessibility)
 - [ ] 64 Device QA: done on the emulator (2026-12-26, feat/64-device-qa). Two real phones and one night wait for a person; the list is under the Device QA Log
-- [ ] 65 Release build
+- [ ] 65 Release build: version 1.0.0, signing, the privacy notice and the release script are done (2026-12-26, feat/65-release-build). The real key, the address of the browser version and the gates below wait for a person
 
 ### After Version 1 (Phases 13 to 16)
 
@@ -402,6 +402,10 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-26 | The large amount field shows focus as a thicker line under it, not as an outline | It has no box, and the line is what makes it a field. It does not move the layout | AmountField.tsx |
 | 2026-12-26 | After a failed opening, the database is closed so that the next read or save opens it again | A full phone closes it, and Dexie kept that error until a restart. "Free some space, then try again" did not work | packages/data/src/db.ts |
 | 2026-12-26 | A row of a list puts its amount below the name when the longest word and the amount do not fit side by side | At 130 percent text a name broke inside a word: "Supermarke-t". Nothing changes at the usual sizes | ListRow.tsx |
+| 2026-12-26 | The version is only in `apps/web/package.json`. Gradle and Settings read it there | Two places would differ one day | android/app/build.gradle, AboutSettings.tsx |
+| 2026-12-26 | A release is built with `bun run release:android` or `release:web`. The script sets the modes itself and refuses without a project, a contact address or a key | An `.env.local` copied from the example would put sample data in a release | infra/scripts/release.ts |
+| 2026-12-26 | The contact address of the privacy notice is `VITE_CONTACT_EMAIL` | The repository is public, and the address is not chosen yet | architecture.md |
+| 2026-12-26 | The privacy notice says that deleted records stay on the server, marked as deleted | It is how sync works. Item 73 erases them from inside the app | packages/i18n/src/resources/en/privacy.ts |
 
 ---
 
@@ -467,6 +471,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 - `bills:table` (item 57): Bill, Kategorya, Bayaran, Halaga, Kulang pa, Lagay
 - `expenses:form.saveShort`, `expenses:table.total` (item 58): I-save, Kabuuan
 - `settings:general` (item 60): Pangkalahatan
+- `privacy`, `settings:about` (item 65). The privacy notice also needs somebody who knows RA 10173
 
 ---
 
@@ -474,6 +479,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 
 | Date | Phone model | Android | Item | Camera and picker | Notifications | Notes |
 |---|---|---|---|---|---|---|
+| 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 65 | Take a photo, use it, still there after a restart | Five planned with Android at 09:00 on the right days, after notifications were allowed with adb | Release build, minified, 4 MB, signed with a throwaway key. Cold start 1.2 to 2.0 s in three tries. Household, expense, a bill through Ask, Privacy and Settings. No developer tools. Installed over itself, the records stayed |
 | 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 64 | Take a photo and save it; the picker opens and Back closes it | Not tried this time, see 37 and 38 | WebView, debug build. Clean install, and an update that kept every record. Cold start 2.1 to 2.5 s in five tries. Android text at 130 percent in both languages: nothing wider than the screen on 15 screens. Two devices with Chrome and the stand-in project: records made without a connection on both sides were on both afterwards, none twice. Full phone: three faults found and fixed, see the notes |
 | 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 63 | Not tried | Not tried | TalkBack 17, in English: swiped through parts of Home, Bills, Add a bill, Reports, Expenses, Receipts, Reminders, Ask, Household, Settings, Budgets and Categories, and read what it says in its log. Rows, chips, switches and amounts have a name and a role. Not done with a finger, by a person who uses it, or in Filipino |
 | 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 43 to 53 | Not tried | After leaving a household, Android had no reminders planned | Filipino, larger text, with the stand-in project. Create an account, put the household online, invite. Copy reaches the clipboard, Share opens the sheet with the code. A second person joined from Chrome |
@@ -650,3 +656,6 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-26: To fill the emulator: `adb shell fallocate -l <size> /data/local/tmp/fill`, and keep writing small files, because Android empties caches to make space. Delete them afterwards.
 - 2026-12-26: Airplane mode does not cut `adb reverse`. To try the app without the stand-in project, use `adb reverse --remove tcp:54321` as well.
 - 2026-12-26: A change from another device can take up to a minute to show while the app is open. It took 49 s once.
+- 2026-12-26: Item 65, the release gates. Checked: no secret key in the repository, the APK or the browser build (`check:secrets`, also on the unpacked APK); access tests pass, on PGlite and not yet on the real project; developer and sample tools do not show in the release build and `/dev` pages refuse; records survive an update. **Open:** the name of the AI provider in the privacy notice (question 5) and a legal read of it; SMTP (question 6); one restored backup of the real database; a native speaker; hosting (question 7); item 73 for the Play Store.
+- 2026-12-26: The privacy notice says that the server is in Singapore. If the project is made in another region, change `privacy:server`.
+- 2026-12-26: `versionCode` is still 1. It goes up with every APK that leaves the team.

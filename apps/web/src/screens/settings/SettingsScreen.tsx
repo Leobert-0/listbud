@@ -5,6 +5,7 @@ import { StackShell } from "@/layout/StackShell";
 import { useSlot } from "@/layout/slot";
 import { appEnv } from "@/lib/appEnv";
 import { useCurrentMember } from "@/lib/queries";
+import { AboutSettings } from "./AboutSettings";
 import { AccountSettings } from "./AccountSettings";
 import { DeveloperTools } from "./DeveloperTools";
 import { ReadingSettings } from "./ReadingSettings";
@@ -34,6 +35,7 @@ export function SettingsScreen() {
         </section>
       ) : null}
       <AccountSettings />
+      <AboutSettings />
       {appEnv.showDevScreens ? <DeveloperTools /> : null}
     </StackShell>
   );

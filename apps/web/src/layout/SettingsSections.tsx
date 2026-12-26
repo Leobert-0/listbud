@@ -9,7 +9,7 @@ import { useSession } from "@/stores/session";
 
 /** W-07: the list on the left. On a phone these are the rows of Settings. */
 export function SettingsSections({ isAskOpen }: { isAskOpen: boolean }) {
-  const { t } = useTranslation(["settings", "reminders", "sync"]);
+  const { t } = useTranslation(["settings", "reminders", "sync", "privacy"]);
   const pathname = useRouterState({ select: ({ location }) => location.pathname });
   const member = useCurrentMember();
   const canEdit = member !== undefined && member.role !== "viewer";
@@ -25,6 +25,7 @@ export function SettingsSections({ isAskOpen }: { isAskOpen: boolean }) {
         ]
       : []),
     ...(hasSync ? [{ to: "/sync", name: t("sync:title"), note: syncWords }] : []),
+    { to: "/privacy", name: t("privacy:title"), note: "" },
   ] as const;
   return (
     <nav

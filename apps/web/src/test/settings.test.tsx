@@ -43,6 +43,24 @@ describe("reading settings", () => {
   });
 });
 
+describe("the privacy notice", () => {
+  it("opens from Settings, which also says the version", async () => {
+    const { user, path } = openApp("/settings");
+    await screen.findByText("ListBud 1.0.0");
+    await user.click(screen.getByRole("button", { name: "Privacy" }));
+    await waitFor(() => expect(path()).toBe("/privacy"));
+    await screen.findByRole("heading", { name: "Your rights" });
+  });
+
+  it("can be read before there is a household", async () => {
+    usePreferences.setState({ started: false });
+    const { user, path } = openApp("/sign-in");
+    await user.click(await screen.findByRole("link", { name: "How ListBud keeps your records" }));
+    await waitFor(() => expect(path()).toBe("/welcome/privacy"));
+    await screen.findByRole("heading", { name: "With an account" });
+  });
+});
+
 describe("categories", () => {
   /** jsdom never ends the closing animation of a sheet, so the page stays hidden behind it. */
   const page = () => within(screen.getByRole("main", { hidden: true }));

@@ -15,6 +15,7 @@ import { Route as BudgetsRouteImport } from './routes/budgets'
 import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as ExportRouteImport } from './routes/export'
 import { Route as HouseholdRouteImport } from './routes/household'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RemindersRouteImport } from './routes/reminders'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInRouteImport } from './routes/sign-in'
@@ -33,6 +34,7 @@ import { Route as ReportsCategoryIdRouteImport } from './routes/reports/$categor
 import { Route as SignInRecordsRouteImport } from './routes/sign-in_.records'
 import { Route as WelcomeIndexRouteImport } from './routes/welcome/index'
 import { Route as WelcomeHouseholdRouteImport } from './routes/welcome/household'
+import { Route as WelcomePrivacyRouteImport } from './routes/welcome/privacy'
 import { Route as TabsBillsIndexRouteImport } from './routes/_tabs/bills.index'
 import { Route as TabsExpensesIndexRouteImport } from './routes/_tabs/expenses.index'
 import { Route as TabsReceiptsIndexRouteImport } from './routes/_tabs/receipts.index'
@@ -71,6 +73,11 @@ const ExportRoute = ExportRouteImport.update({
 const HouseholdRoute = HouseholdRouteImport.update({
   id: '/household',
   path: '/household',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RemindersRoute = RemindersRouteImport.update({
@@ -163,6 +170,11 @@ const WelcomeHouseholdRoute = WelcomeHouseholdRouteImport.update({
   path: '/welcome/household',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WelcomePrivacyRoute = WelcomePrivacyRouteImport.update({
+  id: '/welcome/privacy',
+  path: '/welcome/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TabsBillsIndexRoute = TabsBillsIndexRouteImport.update({
   id: '/bills/',
   path: '/bills/',
@@ -221,6 +233,7 @@ export interface FileRoutesByFullPath {
   '/categories': typeof CategoriesRoute
   '/export': typeof ExportRoute
   '/household': typeof HouseholdRoute
+  '/privacy': typeof PrivacyRoute
   '/reminders': typeof RemindersRoute
   '/settings': typeof SettingsRoute
   '/sign-in': typeof SignInRoute
@@ -236,6 +249,7 @@ export interface FileRoutesByFullPath {
   '/reports/$categoryId': typeof ReportsCategoryIdRoute
   '/sign-in/records': typeof SignInRecordsRoute
   '/welcome/household': typeof WelcomeHouseholdRoute
+  '/welcome/privacy': typeof WelcomePrivacyRoute
   '/capture/': typeof CaptureIndexRoute
   '/welcome/': typeof WelcomeIndexRoute
   '/bills/$billId/edit': typeof BillsBillIdEditRoute
@@ -255,6 +269,7 @@ export interface FileRoutesByTo {
   '/categories': typeof CategoriesRoute
   '/export': typeof ExportRoute
   '/household': typeof HouseholdRoute
+  '/privacy': typeof PrivacyRoute
   '/reminders': typeof RemindersRoute
   '/settings': typeof SettingsRoute
   '/sign-in': typeof SignInRoute
@@ -270,6 +285,7 @@ export interface FileRoutesByTo {
   '/reports/$categoryId': typeof ReportsCategoryIdRoute
   '/sign-in/records': typeof SignInRecordsRoute
   '/welcome/household': typeof WelcomeHouseholdRoute
+  '/welcome/privacy': typeof WelcomePrivacyRoute
   '/': typeof TabsIndexRoute
   '/capture': typeof CaptureIndexRoute
   '/welcome': typeof WelcomeIndexRoute
@@ -292,6 +308,7 @@ export interface FileRoutesById {
   '/categories': typeof CategoriesRoute
   '/export': typeof ExportRoute
   '/household': typeof HouseholdRoute
+  '/privacy': typeof PrivacyRoute
   '/reminders': typeof RemindersRoute
   '/settings': typeof SettingsRoute
   '/sign-in': typeof SignInRoute
@@ -307,6 +324,7 @@ export interface FileRoutesById {
   '/reports/$categoryId': typeof ReportsCategoryIdRoute
   '/sign-in_/records': typeof SignInRecordsRoute
   '/welcome/household': typeof WelcomeHouseholdRoute
+  '/welcome/privacy': typeof WelcomePrivacyRoute
   '/_tabs/': typeof TabsIndexRoute
   '/capture/': typeof CaptureIndexRoute
   '/welcome/': typeof WelcomeIndexRoute
@@ -330,6 +348,7 @@ export interface FileRouteTypes {
     | '/categories'
     | '/export'
     | '/household'
+    | '/privacy'
     | '/reminders'
     | '/settings'
     | '/sign-in'
@@ -345,6 +364,7 @@ export interface FileRouteTypes {
     | '/reports/$categoryId'
     | '/sign-in/records'
     | '/welcome/household'
+    | '/welcome/privacy'
     | '/capture/'
     | '/welcome/'
     | '/bills/$billId/edit'
@@ -364,6 +384,7 @@ export interface FileRouteTypes {
     | '/categories'
     | '/export'
     | '/household'
+    | '/privacy'
     | '/reminders'
     | '/settings'
     | '/sign-in'
@@ -379,6 +400,7 @@ export interface FileRouteTypes {
     | '/reports/$categoryId'
     | '/sign-in/records'
     | '/welcome/household'
+    | '/welcome/privacy'
     | '/'
     | '/capture'
     | '/welcome'
@@ -400,6 +422,7 @@ export interface FileRouteTypes {
     | '/categories'
     | '/export'
     | '/household'
+    | '/privacy'
     | '/reminders'
     | '/settings'
     | '/sign-in'
@@ -415,6 +438,7 @@ export interface FileRouteTypes {
     | '/reports/$categoryId'
     | '/sign-in_/records'
     | '/welcome/household'
+    | '/welcome/privacy'
     | '/_tabs/'
     | '/capture/'
     | '/welcome/'
@@ -437,6 +461,7 @@ export interface RootRouteChildren {
   CategoriesRoute: typeof CategoriesRoute
   ExportRoute: typeof ExportRoute
   HouseholdRoute: typeof HouseholdRoute
+  PrivacyRoute: typeof PrivacyRoute
   RemindersRoute: typeof RemindersRoute
   SettingsRoute: typeof SettingsRoute
   SignInRoute: typeof SignInRoute
@@ -452,6 +477,7 @@ export interface RootRouteChildren {
   ReportsCategoryIdRoute: typeof ReportsCategoryIdRoute
   SignInRecordsRoute: typeof SignInRecordsRoute
   WelcomeHouseholdRoute: typeof WelcomeHouseholdRoute
+  WelcomePrivacyRoute: typeof WelcomePrivacyRoute
   CaptureIndexRoute: typeof CaptureIndexRoute
   WelcomeIndexRoute: typeof WelcomeIndexRoute
   BillsBillIdEditRoute: typeof BillsBillIdEditRoute
@@ -504,6 +530,13 @@ declare module '@tanstack/react-router' {
       path: '/household'
       fullPath: '/household'
       preLoaderRoute: typeof HouseholdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reminders': {
@@ -632,6 +665,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WelcomeHouseholdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/welcome/privacy': {
+      id: '/welcome/privacy'
+      path: '/welcome/privacy'
+      fullPath: '/welcome/privacy'
+      preLoaderRoute: typeof WelcomePrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_tabs/bills/': {
       id: '/_tabs/bills/'
       path: '/bills'
@@ -730,6 +770,7 @@ const rootRouteChildren: RootRouteChildren = {
   CategoriesRoute: CategoriesRoute,
   ExportRoute: ExportRoute,
   HouseholdRoute: HouseholdRoute,
+  PrivacyRoute: PrivacyRoute,
   RemindersRoute: RemindersRoute,
   SettingsRoute: SettingsRoute,
   SignInRoute: SignInRoute,
@@ -745,6 +786,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReportsCategoryIdRoute: ReportsCategoryIdRoute,
   SignInRecordsRoute: SignInRecordsRoute,
   WelcomeHouseholdRoute: WelcomeHouseholdRoute,
+  WelcomePrivacyRoute: WelcomePrivacyRoute,
   CaptureIndexRoute: CaptureIndexRoute,
   WelcomeIndexRoute: WelcomeIndexRoute,
   BillsBillIdEditRoute: BillsBillIdEditRoute,

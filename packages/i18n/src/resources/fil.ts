@@ -10,6 +10,7 @@ import { expenses } from "./fil/expenses";
 import { home } from "./fil/home";
 import { household } from "./fil/household";
 import { nav } from "./fil/nav";
+import { privacy } from "./fil/privacy";
 import { receipts } from "./fil/receipts";
 import { reminders } from "./fil/reminders";
 import { reports } from "./fil/reports";
@@ -25,6 +26,7 @@ export const fil = {
   home,
   bills,
   expenses,
+  privacy,
   receipts,
   reports,
   budgets,

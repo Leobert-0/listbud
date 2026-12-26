@@ -11,6 +11,8 @@ export const settings = {
   reduceMotion: "Bawasan ang galaw",
   reduceMotionHelp: "Agad na lalabas ang mga pagbabago, walang galaw.",
   records: "Mga tala",
+  about: "Tungkol sa app",
+  version: "ListBud {{version}}",
   account: {
     title: "Account",
     signIn: "Mag-sign in",

@@ -1,9 +1,11 @@
 /**
  * Fails when a file that Git knows, or would add, has a key that must stay secret.
  * Usage: bun infra/scripts/check-secrets.ts
+ * With a folder it looks at every file in there instead, such as a build: check-secrets.ts apps/web/dist
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 
 const SECRETS: Record<string, RegExp> = {
   "a Supabase secret key": /sb_secret_[\w-]{10,}/,
@@ -16,22 +18,33 @@ const SECRETS: Record<string, RegExp> = {
   "a database address with its password": /postgres(?:ql)?:\/\/[^\s:/]+:(?!postgres@)[^\s@[<]+@/,
 };
 
-const files = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], {
-  encoding: "utf8",
-  maxBuffer: 64 * 1024 * 1024,
-}).split("\0");
+const folder = process.argv[2];
+const files = folder ? filesIn(folder) : filesOfGit();
 
-const problems = files
-  .filter((file) => file !== "" && existsSync(file))
-  .flatMap((file) => {
-    const text = readFileSync(file, "latin1");
-    // The file and the kind only. The key itself must not go into a log.
-    return Object.entries(SECRETS).flatMap(([kind, pattern]) => (pattern.test(text) ? [`  ${file} has ${kind}`] : []));
-  });
+const problems = files.flatMap((file) => {
+  const text = readFileSync(file, "latin1");
+  // The file and the kind only. The key itself must not go into a log.
+  return Object.entries(SECRETS).flatMap(([kind, pattern]) => (pattern.test(text) ? [`  ${file} has ${kind}`] : []));
+});
 
 if (problems.length > 0) {
   console.error(problems.join("\n"));
   console.error("\ncheck:secrets found a key. Take it out, and make a new one: the old one is not secret any more.");
   process.exit(1);
 }
-console.log(`check:secrets passed for ${files.length - 1} files.`);
+console.log(`check:secrets passed for ${files.length} files.`);
+
+function filesOfGit(): string[] {
+  return execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], {
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+  })
+    .split("\0")
+    .filter((file) => file !== "" && existsSync(file));
+}
+
+function filesIn(path: string): string[] {
+  return readdirSync(path, { recursive: true, encoding: "utf8" })
+    .map((file) => join(path, file))
+    .filter((file) => statSync(file).isFile());
+}
