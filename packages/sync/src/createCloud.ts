@@ -11,6 +11,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { type AccountClient, createAccountClient } from "./account";
 import { type Connection, createConnection } from "./connection";
 import { createHouseholdClient } from "./households";
+import { createMembers, type Members } from "./members";
 import { fetchPhoto, type PhotoSize, type PhotoStore } from "./photos";
 import { createSyncRunner, type SyncRunner } from "./runner";
 import { syncOnce } from "./syncOnce";
@@ -19,6 +20,7 @@ import { syncOnce } from "./syncOnce";
 export type Cloud = {
   account: AccountClient;
   connection: Connection;
+  members: Members;
   sync: SyncRunner;
   progress: {
     /** Calls at once and after every change. Returns how to stop. */
@@ -80,6 +82,7 @@ export function createCloud({
       addRecords: thenSync(connection.addRecords),
       leaveRecords: thenSync(connection.leaveRecords),
     },
+    members: createMembers({ households, device, connection, sync, userId }),
     sync,
     progress: {
       watch: (listener) => outbox.watch(listener),

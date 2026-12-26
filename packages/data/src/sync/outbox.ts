@@ -1,7 +1,7 @@
 import { type AppError, newId, type OutboxEntry } from "@listbud/domain";
 import { liveQuery } from "dexie";
 import type { ListBudDb } from "../db";
-import { FINISHED_KEY } from "../local/currentHousehold";
+import { FINISHED_KEY, REMOVED_KEY } from "../local/currentHousehold";
 import { type AnyRecord, rowsOf, type SyncedEntity } from "./recordTables";
 
 /** A payment needs its period on the server, and a period its bill. */
@@ -36,6 +36,8 @@ export type SyncProgress = {
   problems: Change[];
   /** When a run last got to its end. Null before the first time. */
   finishedAt: string | null;
+  /** This account is not in the household any more, and its records are still here. */
+  removed: boolean;
 };
 
 export type Outbox = {
@@ -177,6 +179,7 @@ export function createOutbox(db: ListBudDb): Outbox {
             .count(),
           problems,
           finishedAt: (await db.syncState.get(FINISHED_KEY))?.value ?? null,
+          removed: (await db.syncState.get(REMOVED_KEY)) !== undefined,
         };
       };
       const subscription = liveQuery(read).subscribe({ next: listener });

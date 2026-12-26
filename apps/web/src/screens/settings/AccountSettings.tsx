@@ -23,7 +23,7 @@ import { useSession } from "@/stores/session";
 
 /** Who is signed in. Nothing at all in a build without a project. */
 export function AccountSettings() {
-  const { t } = useTranslation(["settings", "sync"]);
+  const { t } = useTranslation(["settings", "sync", "household"]);
   const navigate = useNavigate();
   const { isAvailable, sync } = useCloud();
   const { uploadOnWifiOnly, setUploadOnWifiOnly } = usePreferences();
@@ -38,6 +38,7 @@ export function AccountSettings() {
     <section className="grid gap-3">
       <SectionHeading title={t("account.title")} />
       <ListCard label={t("account.title")}>
+        <SettingRow label={t("household:title")} onPress={() => void navigate({ to: "/household" })} />
         {account ? (
           <>
             {isOnlyHere ? (

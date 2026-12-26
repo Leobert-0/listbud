@@ -6,7 +6,7 @@ import { useSession } from "@/stores/session";
 const quiet: SyncState = { running: false, finishedAt: null, error: null };
 const progress: Cloud["progress"] = {
   watch(listener) {
-    listener({ records: 0, photos: 0, problems: [], finishedAt: new Date().toISOString() });
+    listener({ records: 0, photos: 0, problems: [], finishedAt: new Date().toISOString(), removed: false });
     return () => {};
   },
   tryAgain: async () => {},
@@ -51,6 +51,8 @@ export function createSampleCloud(): Cloud {
       },
       onChange: () => () => {},
     },
+    // The sample people do not change, so nothing may say that they did.
+    members: { ...noMembers, invite: async () => ok("K7M2P9X4QR") },
     connection: {
       check: async () => ok({ kind: hasHousehold ? "ready" : "empty" } as const),
       putOnline: async () => ok(undefined),
@@ -64,13 +66,22 @@ export function createSampleCloud(): Cloud {
   };
 }
 
+const refuse = async () =>
+  err({ code: "not-signed-in", messageKey: "errors:account.notReady", context: "[web/cloud]" });
+const noMembers: Cloud["members"] = {
+  invite: refuse,
+  setRole: refuse,
+  remove: refuse,
+  leave: refuse,
+  acceptRemoval: refuse,
+};
+
 /** Without a project nobody may believe that they signed in or joined. */
 export function createMissingCloud(): Cloud {
-  const refuse = async () =>
-    err({ code: "not-signed-in", messageKey: "errors:account.notReady", context: "[web/cloud]" });
   return {
     sync: idle,
     progress,
+    members: noMembers,
     fetchPhoto: async () => notHere,
     account: {
       signIn: refuse,

@@ -32,4 +32,15 @@ describe("nativeShare", () => {
     const failed = await nativeShare.file("receipt.jpg", photo);
     expect(!failed.ok && failed.error.messageKey).toBe("errors:share.failed");
   });
+
+  it("shares and copies words", async () => {
+    expect((await nativeShare.text("K7M2P 9X4QR")).ok).toBe(true);
+    expect(plugins.share).toHaveBeenCalledExactlyOnceWith({ text: "K7M2P 9X4QR" });
+    const writeText = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("Not allowed"));
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    expect((await nativeShare.copy("K7M2P 9X4QR")).ok).toBe(true);
+    const failed = await nativeShare.copy("K7M2P 9X4QR");
+    expect(!failed.ok && failed.error.messageKey).toBe("errors:share.notCopied");
+    vi.unstubAllGlobals();
+  });
 });

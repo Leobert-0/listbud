@@ -84,6 +84,7 @@ export const errors = {
   },
   share: {
     failed: "This could not be shared. Try again.",
+    notCopied: "That could not be copied. Hold a finger on the text to select it.",
   },
   notifications: {
     failed: "Reminders could not be set. Try again.",

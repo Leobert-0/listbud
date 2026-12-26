@@ -85,6 +85,7 @@ export const errors = {
   },
   share: {
     failed: "Hindi ito naibahagi. Subukan ulit.",
+    notCopied: "Hindi ito makopya. Pindutin nang matagal ang teksto para piliin ito.",
   },
   notifications: {
     failed: "Hindi na-set ang mga paalala. Subukan ulit.",

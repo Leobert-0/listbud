@@ -38,7 +38,11 @@ export async function syncOnce(parts: Parts): Promise<RunResult | null> {
   // Before the first sign-in, nobody agreed that these records go anywhere.
   if (user === null || !here || here.household.createdBy === null) return null;
   const online = orStop(await households.list(user)).find(({ household }) => household.id === here.household.id);
-  if (!online) return null;
+  if (!online) {
+    // Somebody who was in it is out now. Another account of the family may only be signed in on the wrong phone.
+    if (here.me?.userId === user) orStop(await device.noteRemoval());
+    return null;
+  }
 
   let changed = orStop(await device.keep(online, user));
   const note = () => {

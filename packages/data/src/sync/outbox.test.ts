@@ -131,6 +131,7 @@ it("tells how much is waiting", async () => {
       photos: 0,
       problems: [expect.objectContaining({ entity: "expenses", record: expect.objectContaining(expense) })],
       finishedAt: NOW.toISOString(),
+      removed: false,
     }),
   );
   stop();
