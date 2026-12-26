@@ -1,4 +1,6 @@
+import type { ClockTime } from "@listbud/domain";
 import type { Language } from "@listbud/i18n";
+import { DEFAULT_REMINDER_TIME } from "@listbud/ledger";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { deviceStorage } from "./deviceStorage";
@@ -20,6 +22,15 @@ type Preferences = {
   /** ListBud asks once by itself whether it may send reminders. After that, the person finds it on the Reminders screen. */
   askedForReminders: boolean;
   setAskedForReminders: () => void;
+  /** In Manila, for every reminder on this phone. */
+  reminderTime: ClockTime;
+  setReminderTime: (reminderTime: ClockTime) => void;
+  /** What a new bill starts with. Null until somebody chooses: then the category says it. */
+  reminderDays: number[] | null;
+  setReminderDays: (reminderDays: number[]) => void;
+  /** Leaves amounts out of notifications, which anyone can read on a locked phone. */
+  hideReminderAmounts: boolean;
+  setHideReminderAmounts: (hideReminderAmounts: boolean) => void;
   /** Which forms have "More details" open. */
   detailsOpen: Partial<Record<FormName, boolean>>;
   setDetailsOpen: (form: FormName, open: boolean) => void;
@@ -38,6 +49,12 @@ export const usePreferences = create<Preferences>()(
       setStarted: () => set({ started: true }),
       askedForReminders: false,
       setAskedForReminders: () => set({ askedForReminders: true }),
+      reminderTime: DEFAULT_REMINDER_TIME,
+      setReminderTime: (reminderTime) => set({ reminderTime }),
+      reminderDays: null,
+      setReminderDays: (reminderDays) => set({ reminderDays }),
+      hideReminderAmounts: false,
+      setHideReminderAmounts: (hideReminderAmounts) => set({ hideReminderAmounts }),
       detailsOpen: {},
       setDetailsOpen: (form, open) => set(({ detailsOpen }) => ({ detailsOpen: { ...detailsOpen, [form]: open } })),
     }),

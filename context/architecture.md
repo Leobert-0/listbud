@@ -842,7 +842,7 @@ Output JSON that matches the AskAnswer schema.
 - **Permission.** `ReminderRequest` in the root layout explains it once, when there is a first reminder to give, and only then Android asks.
 - **Wording.** "Meralco is due tomorrow. ₱2,450.75." With no amount: "Meralco is due tomorrow. Add the amount when the bill arrives." An option in Settings hides amounts from the lock screen.
 - **Tap.** Opens the bill at that due date. A reminder about several bills, or about a bill that is gone, opens Bills.
-- **No permission.** The app keeps working. Reminders (M-20) explains what is missing and has a button to the system settings.
+- **No permission.** The app keeps working. Reminders (M-20) explains what is missing and has a button to the system settings (`openSettings()`, a plugin of our own: `NotificationSettingsPlugin.java`).
 - **Browser.** Reminders due today appear as a list on Home and a count on the Bills tab.
 
 ```ts
@@ -854,6 +854,7 @@ export type NotificationAdapter = {
   permission(): Promise<Result<"granted" | "ask" | "denied" | "none">>; // only looks; "none" in a browser
   canNotify(): Promise<Result<boolean>>; // asks when it is not decided yet
   replaceScheduled(reminders: readonly PlannedReminder[], channelName: string): Promise<Result<void>>;
+  openSettings(): Promise<Result<void>>;
   clearShown(unpaidPeriodIds: ReadonlySet<string>): Promise<Result<void>>;
   onOpened(listener: (target: ReminderTarget) => void): Unsubscribe;
 };

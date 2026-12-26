@@ -4,6 +4,7 @@ import {
   addMonths,
   clockTimeSchema,
   daysBetween,
+  formatClockTime,
   formatLocalDate,
   localDateSchema,
   momentInManila,
@@ -52,6 +53,18 @@ describe("momentInManila", () => {
   it("is on the same day in Manila", () => {
     for (const time of ["00:00", "12:00", "23:59"]) {
       expect(todayInManila(new Date(momentInManila("2028-02-29", time)))).toBe("2028-02-29");
+    }
+  });
+});
+
+describe("formatClockTime", () => {
+  it.each([
+    ["09:00", "9:00 AM"],
+    ["12:00", "12:00 PM"],
+    ["18:30", "6:30 PM"],
+  ])("writes %s as %s in both languages", (time, text) => {
+    for (const language of ["en", "fil"] as const) {
+      expect(formatClockTime(time, language).replace(/\s/g, " ")).toBe(text);
     }
   });
 });

@@ -38,7 +38,7 @@ export const billFormSchema = z
 export type BillFormInput = z.input<typeof billFormSchema>;
 export type BillFormValues = z.output<typeof billFormSchema>;
 
-export function emptyBillForm(): BillFormInput {
+export function emptyBillForm(reminderDays: readonly number[] = DEFAULT_REMINDER_DAYS): BillFormInput {
   return {
     categoryId: "",
     name: "",
@@ -46,7 +46,7 @@ export function emptyBillForm(): BillFormInput {
     amountVaries: false,
     firstDueOn: "",
     frequency: "monthly",
-    reminderDays: [...DEFAULT_REMINDER_DAYS],
+    reminderDays: [...reminderDays],
     accountLabel: "",
     notes: "",
   };

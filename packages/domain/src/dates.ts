@@ -39,6 +39,13 @@ export function momentInManila(date: LocalDate, time: ClockTime): string {
   return new Date(`${date}T${time}:00+08:00`).toISOString();
 }
 
+/** "9:00 AM" */
+export function formatClockTime(time: ClockTime, language: keyof typeof locales): string {
+  return new Intl.DateTimeFormat(locales[language], { hour: "numeric", minute: "2-digit", timeZone: "UTC" })
+    .format(new Date(`1970-01-01T${time}:00Z`))
+    .toUpperCase(); // the Philippine locale writes "am"
+}
+
 export const localDateSchema = z.iso.date(message("errors:date.invalid"));
 
 /** A calendar month: "2026-12". */

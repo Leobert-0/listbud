@@ -17,6 +17,7 @@ import { useCategoryLookup, useCurrentMember, useHome } from "@/lib/queries";
 import { useToday } from "@/lib/useToday";
 import { BillSummaryRow } from "@/screens/bills/BillSummaryRow";
 import { BudgetList } from "@/screens/budgets/BudgetList";
+import { TodaysReminders } from "@/screens/reminders/TodaysReminders";
 import { SpendingSection } from "@/screens/reports/SpendingSection";
 import { HomeSkeleton } from "./HomeSkeleton";
 import { NextDue } from "./NextDue";
@@ -37,7 +38,7 @@ export function HomeScreen() {
   if (home.isPending || !member) return <HomeSkeleton />;
   const canEdit = member.role !== "viewer";
 
-  const { hasBills, next, monthBills, months, sameDaysLastMonth, budgets, latestExpenses } = home.data;
+  const { hasBills, next, remindersToday, monthBills, months, sameDaysLastMonth, budgets, latestExpenses } = home.data;
   const exampleQuestion = () => {
     if (next.kind !== "bill") return t("ask:example.spent");
     if (next.summary.status === "overdue") return t("ask:example.overdue");
@@ -47,6 +48,12 @@ export function HomeScreen() {
   return (
     <>
       <NextDue next={next} hasBills={hasBills} today={today} canEdit={canEdit} />
+      {/* The card above already says it about its own bill. */}
+      <TodaysReminders
+        reminders={remindersToday.filter((summary) => next.kind !== "bill" || summary !== next.summary)}
+        categoryOf={categoryOf}
+        today={today}
+      />
 
       {monthBills.length > 0 ? (
         <section className="grid gap-3">

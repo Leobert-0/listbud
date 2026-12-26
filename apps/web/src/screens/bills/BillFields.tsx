@@ -37,6 +37,7 @@ export function BillFields({ form, categories, isNew, today, photos }: Props) {
   const { set, text, errorOf, setValue } = form;
   const { dirtyFields } = form.formState;
   const values = form.watch();
+  const ownReminderDays = usePreferences((state) => state.reminderDays);
   const { categoryId, name, firstDueOn, frequency } = values;
   const chosen = categories.find((category) => category.id === categoryId);
   const providers = chosen?.bill?.providers ?? [];
@@ -49,7 +50,8 @@ export function BillFields({ form, categories, isNew, today, photos }: Props) {
     if (name === "" || name === chosen?.name || providers.includes(name)) set("name", next.name);
     if (!dirtyFields.amountVaries) setValue("amountVaries", next.usageUnit !== undefined);
     if (!dirtyFields.frequency) setValue("frequency", next.bill?.frequency ?? "monthly");
-    if (!dirtyFields.reminderDays && next.bill) setValue("reminderDays", [...next.bill.reminderDaysBefore]);
+    if (!dirtyFields.reminderDays && next.bill)
+      setValue("reminderDays", [...(ownReminderDays ?? next.bill.reminderDaysBefore)]);
   };
 
   const recurrence = { frequency, firstDueOn, lastDueOn: null };

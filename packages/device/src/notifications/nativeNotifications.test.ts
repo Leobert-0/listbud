@@ -1,7 +1,12 @@
+import { registerPlugin } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nativeNotifications } from "./nativeNotifications";
 
+vi.mock("@capacitor/core", () => {
+  const settings = { open: vi.fn(async () => undefined) };
+  return { registerPlugin: vi.fn(() => settings) };
+});
 vi.mock("@capacitor/local-notifications", () => ({
   LocalNotifications: {
     checkPermissions: vi.fn(),
@@ -121,5 +126,15 @@ describe("onOpened", () => {
       [{ billPeriodId: "bill_2026-12-28", daysBefore: 3 }],
       [{ billPeriodId: null, daysBefore: 0 }],
     ]);
+  });
+});
+
+describe("openSettings", () => {
+  it("opens the page of Android, and says so when that fails", async () => {
+    const settings = registerPlugin<{ open(): Promise<void> }>("NotificationSettings");
+    expect(await nativeNotifications.openSettings()).toEqual({ ok: true, data: undefined });
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.mocked(settings.open).mockRejectedValueOnce(new Error("no such page"));
+    expect(await nativeNotifications.openSettings()).toMatchObject({ ok: false });
   });
 });

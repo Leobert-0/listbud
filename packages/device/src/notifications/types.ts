@@ -23,6 +23,8 @@ export type NotificationAdapter = {
   replaceScheduled(reminders: readonly PlannedReminder[], channelName: string): Promise<Result<void>>;
   /** Takes away what is showing about one bill, unless the bill still has to be paid. */
   clearShown(unpaidPeriodIds: ReadonlySet<string>): Promise<Result<void>>;
+  /** Where a person can allow notifications after Android has stopped asking. */
+  openSettings(): Promise<Result<void>>;
   /** Also hears the tap that started the app. */
   onOpened(listener: (target: ReminderTarget) => void): Unsubscribe;
 };

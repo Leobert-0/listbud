@@ -1,7 +1,11 @@
+import { registerPlugin } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { err, logError, ok, type Result } from "@listbud/domain";
 import { toUnsubscribe } from "../subscription";
 import type { NotificationAdapter, ReminderTarget } from "./types";
+
+/** Our own few lines in apps/web/android: NotificationSettingsPlugin.java. No Capacitor plugin opens this page. */
+const NotificationSettings = registerPlugin<{ open(): Promise<void> }>("NotificationSettings");
 
 /** Without one of our own, Android calls it "Default" in the settings of the app. */
 const CHANNEL_ID = "reminders";
@@ -76,6 +80,14 @@ export const nativeNotifications: NotificationAdapter = {
       return ok(undefined);
     } catch (cause) {
       return failed(cause, "[device/notifications.clearShown]");
+    }
+  },
+  async openSettings() {
+    try {
+      await NotificationSettings.open();
+      return ok(undefined);
+    } catch (cause) {
+      return failed(cause, "[device/notifications.openSettings]");
     }
   },
   onOpened(listener) {

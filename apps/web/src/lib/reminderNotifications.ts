@@ -13,11 +13,12 @@ type Input = {
   reminders: readonly Reminder[];
   /** Every bill that a reminder is about. */
   unpaid: readonly BillSummary[];
+  hideAmounts: boolean;
   t: Words;
 };
 
 /** What the phone will show. More than two bills that are due on one day share a notification. */
-export function reminderNotifications({ reminders, unpaid, t }: Input): PlannedReminder[] {
+export function reminderNotifications({ reminders, unpaid, hideAmounts, t }: Input): PlannedReminder[] {
   const summaryOf = new Map(unpaid.map((summary) => [summary.period.id, summary]));
   const groups = new Map<string, Known[]>();
   for (const reminder of reminders) {
@@ -28,11 +29,11 @@ export function reminderNotifications({ reminders, unpaid, t }: Input): PlannedR
     groups.set(key, [...(groups.get(key) ?? []), { reminder, summary }]);
   }
   return [...groups.values()].flatMap((group) =>
-    group.length > MOST_ALONE ? aboutSeveral(group, t) : group.map((one) => aboutOne(one, t)),
+    group.length > MOST_ALONE ? aboutSeveral(group, t) : group.map((one) => aboutOne(one, hideAmounts, t)),
   );
 }
 
-function aboutOne({ reminder, summary }: Known, t: Words): PlannedReminder {
+function aboutOne({ reminder, summary }: Known, hideAmounts: boolean, t: Words): PlannedReminder {
   const { fireAt, daysBefore, ...rest } = reminder;
   const { name } = summary.bill;
   const title = () => {
@@ -43,6 +44,7 @@ function aboutOne({ reminder, summary }: Known, t: Words): PlannedReminder {
   const body = () => {
     const left = balance(summary.period.amountCentavos, summary.paidCentavos);
     if (left === null) return t("notification.noAmount");
+    if (hideAmounts) return t("notification.hidden");
     const amount = formatPesos(left);
     return summary.paidCentavos > 0 ? t("bills:amount.left", { amount }) : amount;
   };

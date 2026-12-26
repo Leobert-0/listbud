@@ -1,5 +1,5 @@
 import type { Category, ExpenseFilter, Repositories } from "@listbud/data";
-import type { AppError, CategoryKind, HouseholdInput, LocalDate, Member, Result } from "@listbud/domain";
+import type { AppError, CategoryKind, ClockTime, HouseholdInput, LocalDate, Member, Result } from "@listbud/domain";
 import {
   billSummaries,
   budgetUse,
@@ -12,6 +12,7 @@ import {
   monthsUpTo,
   monthTotals,
   nextDue,
+  remindersOn,
   sameDaysLastMonth,
   stillToPay,
 } from "@listbud/ledger";
@@ -47,7 +48,7 @@ export const queryKeys = {
   },
   receipts: { all: ["receipts"], one: (id: string) => ["receipts", id] },
   /** Worked out from the bills too, but not under `ledger`: the phone needs the new plan at once. See useRefresh(). */
-  reminders: { all: ["reminders"], plan: (today: LocalDate) => ["reminders", "plan", today] },
+  reminders: { all: ["reminders"], plan: (today: LocalDate, time: ClockTime) => ["reminders", "plan", today, time] },
   /** What this phone allows. No record changes it. */
   notificationPermission: ["device", "notifications"],
   /** Everything that is worked out from several kinds of records. */
@@ -184,6 +185,8 @@ export function useHome(today: LocalDate) {
       return {
         hasBills: bills.length > 0,
         next: nextDue(summaries, today),
+        /** For a phone or a browser that shows no notifications. */
+        remindersToday: remindersOn(summaries, today),
         /** Bills of this month, and older ones that are still overdue. */
         monthBills: summaries.filter(
           ({ period, status }) => monthOf(period.dueOn) === monthOf(today) || status === "overdue",

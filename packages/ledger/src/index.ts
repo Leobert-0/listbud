@@ -28,7 +28,7 @@ export {
   sameDaysLastMonth,
 } from "./monthTotals";
 export { mostUsedFirst } from "./mostUsedFirst";
-export { planReminders } from "./planReminders";
+export { planReminders, remindersOn } from "./planReminders";
 export {
   filterReceipts,
   type ReceiptFilter,

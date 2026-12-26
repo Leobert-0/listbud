@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ensureBillPeriods, replanBillPeriods } from "./billPeriods";
 import { billSummaries } from "./billSummary";
 import { MAX_SCHEDULED_REMINDERS } from "./constants";
-import { planReminders } from "./planReminders";
+import { planReminders, remindersOn } from "./planReminders";
 
 const synced = { householdId: "home", rev: 0, updatedAt: "2026-12-01T00:00:00.000Z", deletedAt: null };
 const TODAY = "2026-12-25";
@@ -143,5 +143,19 @@ describe("planReminders", () => {
       "internet_2026-12-28 -1 2026-12-27T01:00:00.000Z",
       "rent_2026-12-30 -3 2026-12-27T01:00:00.000Z",
     ]);
+  });
+});
+
+describe("remindersOn", () => {
+  const on = (today: string, payments: Payment[] = []) =>
+    remindersOn(billSummaries({ bills: [internet], periods: periodsOf(internet), payments, today }), today).map(
+      ({ period }) => period.id,
+    );
+  it("has the bills of that day only, until they are paid", () => {
+    expect(on("2026-12-25")).toEqual(["internet_2026-12-28"]);
+    expect(on("2026-12-26")).toEqual([]);
+    expect(on("2026-12-28")).toEqual(["internet_2026-12-28"]);
+    expect(on("2026-12-29")).toEqual([]);
+    expect(on("2026-12-28", [payment("internet_2026-12-28", 1699_00)])).toEqual([]);
   });
 });
