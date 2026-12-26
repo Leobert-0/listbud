@@ -31,9 +31,9 @@ describe("Home with the sample household", () => {
   });
 
   it("asks about what is overdue", async () => {
-    const { user, path } = openApp("/");
+    const { user } = openApp("/");
     await user.click(await screen.findByRole("button", { name: "Ask about your records What's overdue?" }));
-    await waitFor(() => expect(path()).toBe("/ask"));
+    await screen.findByRole("dialog", { name: "Ask" });
   });
 
   it("gives a viewer the bill without a button", async () => {

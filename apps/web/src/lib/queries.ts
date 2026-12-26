@@ -60,6 +60,7 @@ export const queryKeys = {
     payments: ["ledger", "payments"],
     spending: (today: LocalDate) => ["ledger", "spending", today],
     receipts: ["ledger", "receipts"],
+    ask: (today: LocalDate) => ["ledger", "ask", today],
   },
 } as const;
 

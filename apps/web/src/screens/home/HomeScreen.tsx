@@ -15,6 +15,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useCategoryLookup, useCurrentMember, useHome } from "@/lib/queries";
 import { useToday } from "@/lib/useToday";
+import { useAsk } from "@/providers/AskProvider";
 import { BillSummaryRow } from "@/screens/bills/BillSummaryRow";
 import { BudgetList } from "@/screens/budgets/BudgetList";
 import { TodaysReminders } from "@/screens/reminders/TodaysReminders";
@@ -28,6 +29,7 @@ const BILLS_SHOWN = 4;
 export function HomeScreen() {
   const { t } = useTranslation(["home", "errors", "expenses", "ask", "budgets"]);
   const today = useToday();
+  const { setOpen: openAsk } = useAsk();
   const navigate = useNavigate();
   const home = useHome(today);
   const categoryOf = useCategoryLookup();
@@ -50,7 +52,9 @@ export function HomeScreen() {
       <NextDue next={next} hasBills={hasBills} today={today} canEdit={canEdit} />
       {/* The card above already says it about its own bill. */}
       <TodaysReminders
-        reminders={remindersToday.filter((summary) => next.kind !== "bill" || summary !== next.summary)}
+        reminders={remindersToday.filter(
+          (summary) => next.kind !== "bill" || summary.period.id !== next.summary.period.id,
+        )}
         categoryOf={categoryOf}
         today={today}
       />
@@ -113,7 +117,7 @@ export function HomeScreen() {
         />
       )}
 
-      <AskField example={exampleQuestion()} onPress={() => void navigate({ to: "/ask" })} />
+      <AskField example={exampleQuestion()} onPress={() => openAsk(true)} />
       <MonthWordmark month={today} />
     </>
   );

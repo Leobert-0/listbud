@@ -14,6 +14,7 @@ import { createMemoryHistory, type RouterHistory } from "@tanstack/react-router"
 import { act } from "@testing-library/react";
 import { vi } from "vitest";
 import { AppRouter } from "@/AppRouter";
+import { AskProvider } from "@/providers/AskProvider";
 import { DataProvider } from "@/providers/DataProvider";
 import { DeviceProvider } from "@/providers/DeviceProvider";
 import { createQueryClient } from "@/providers/QueryProvider";
@@ -52,7 +53,9 @@ export function openAppWith(
     <QueryClientProvider client={createQueryClient()}>
       <DeviceProvider mode="mock" device={{ ...device, camera, documents, system, network, share, notifications }}>
         <DataProvider db={db}>
-          <AppRouter history={history} />
+          <AskProvider>
+            <AppRouter history={history} />
+          </AskProvider>
         </DataProvider>
       </DeviceProvider>
     </QueryClientProvider>,

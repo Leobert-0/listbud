@@ -1,10 +1,32 @@
 export const ask = {
   title: "Ask about your records",
+  /** For the title bar, which also has a button. */
+  short: "Ask",
   example: {
     overdue: "What's overdue?",
     due: "When is {{name}} due?",
     spent: "How much did we spend this month?",
+    toPay: "How much do we still need to pay this month?",
+    budget: "How much is left in the budget for {{category}}?",
   },
+  empty: "Ask when a bill is due, how much was spent, or where a receipt is.",
+  conversation: "Questions and answers",
+  you: "You asked:",
+  field: "Your question",
+  placeholder: "Type a question",
+  send: "Send",
+  suggestions: "You can ask",
+  looking: "Looking through your records",
+  slow: "Still working",
+  fullScreen: "Full screen",
+  clear: "Clear",
+  cleared: "Conversation cleared",
+  privacy: "Questions and answers stay on this device.",
+  cannot: {
+    offline: "I need a connection for that one. These work now:",
+    device: "I can only answer common questions about your records. These work now:",
+  },
+  receipts: "Receipts",
   answer: {
     due: {
       on: "{{name}} is due {{date}}.",

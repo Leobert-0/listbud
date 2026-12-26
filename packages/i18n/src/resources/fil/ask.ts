@@ -1,10 +1,31 @@
 export const ask = {
   title: "Magtanong tungkol sa mga tala mo",
+  short: "Magtanong",
   example: {
     overdue: "Ano ang lagpas na?",
     due: "Kailan ang bayaran ng {{name}}?",
     spent: "Magkano ang nagastos natin ngayong buwan?",
+    toPay: "Magkano pa ang kailangan nating bayaran ngayong buwan?",
+    budget: "Magkano pa ang natitira sa budget sa {{category}}?",
   },
+  empty: "Itanong kung kailan ang bayaran ng bill, magkano ang nagastos, o nasaan ang resibo.",
+  conversation: "Mga tanong at sagot",
+  you: "Tanong mo:",
+  field: "Tanong mo",
+  placeholder: "Ano ang tanong?",
+  send: "Ipadala",
+  suggestions: "Puwede mong itanong",
+  looking: "Hinahanap sa mga tala mo",
+  slow: "Naghahanap pa rin",
+  fullScreen: "Palakihin",
+  clear: "Burahin",
+  cleared: "Nabura ang usapan",
+  privacy: "Sa device na ito lang ang mga tanong at sagot.",
+  cannot: {
+    offline: "Kailangan ko ng koneksyon para diyan. Gumagana ang mga ito ngayon:",
+    device: "Mga karaniwang tanong lang tungkol sa mga tala mo ang kaya kong sagutin. Gumagana ang mga ito ngayon:",
+  },
+  receipts: "Mga resibo",
   answer: {
     due: {
       on: "Sa {{date}} ang bayaran ng {{name}}.",
