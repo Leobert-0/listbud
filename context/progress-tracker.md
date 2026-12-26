@@ -188,7 +188,7 @@ One row per feature from the project brief. Status values: `planned`, `ui`, `loc
 | Payment reminders | 36 to 38 | built, not yet tried on a real phone overnight | Yes | Android notifications; inside the app in a browser |
 | Android APK | 04, 65 | planned | | |
 | Offline-first storage | 22, 26 | planned | Yes | |
-| Automatic sync with Supabase | 43 to 52 | planned | Catches up later | |
+| Automatic sync with Supabase | 43 to 52 | built, not yet tried on a real project | Catches up later | Item 43 needs the owner of a Supabase account |
 | Several devices and family sharing | 47, 53 | planned | Catches up later | |
 | Ask (AI chat) | 39 to 42, 54 to 56 | local | Common questions | |
 
@@ -364,8 +364,8 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-26 | `supabase/` is a workspace, and its tests build the database from the migrations in PGlite | Docker is not on every computer, and these tests run with `bun run test` in 2 seconds | supabase/tests, check-deps.ts |
 | 2026-12-26 | `bun run check:secrets` looks for keys in every file that Git knows or would add, and the app refuses to start with a key that is not `sb_publishable_` | The repository is public, and one pasted secret key would open every household | infra/scripts/check-secrets.ts, AGENTS.md |
 | 2026-12-26 | Ask makes no draft of a payment. "I paid the electricity bill" gets the questions that work instead | A payment belongs on its bill, and M-08 has checks that a chat form does not have | packages/agent/src/brain/drafts |
-- 2026-12-26: A form that edits a bill or an expense tells `save` which version it started from (`basedOn`, its `updatedAt`). When sync brought a newer one meanwhile, the record is saved with the `rev` before it, so the push finds two versions and keeps both. Undo and menu actions work on what is stored and do not need it. Changed: `architecture.md`.
-- 2026-12-26: A conflict is told with a notice on any screen, because nobody looks for one on a screen they never open. Settings has a "Sync" row that says what waits or what to compare. "Keep this one" and "Use mine" are both slate: mint would recommend one of them.
+| 2026-12-26 | A form that edits a bill or an expense tells `save` which version it started from (`basedOn`, its `updatedAt`). When sync brought a newer one meanwhile, both are kept | Saving replaced the newer version without a word. Undo and menu actions work on what is stored and do not need it | architecture.md |
+| 2026-12-26 | A conflict is told with a notice on any screen, and Settings has a "Sync" row that says what to compare or what waits. "Keep this one" and "Use mine" are both slate | Nobody looks for a conflict on a screen they never open. Mint would recommend one of the two versions | ui-registry.md |
 
 ---
 
