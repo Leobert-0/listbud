@@ -41,7 +41,7 @@ Due dates, proof of payment and the spending record in one place that every fami
 - Ask answers questions about the household's own records and drafts forms. It never saves, and never shows an amount that is not in the records.
 - Words on screen: bill, payment, expense, receipt, household. Never "transaction", "entry" or "document".
 - Out of scope for version 1: paying bills, bank connections, reading receipts automatically, income, investments, iOS.
-- Undecided: the logo, the AI provider, where the browser version is hosted.
+- Version 1 uses email sign-in and on-device Ask. The logo is still undecided.
 
 ## Brand Commitments
 

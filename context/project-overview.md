@@ -21,7 +21,7 @@ The product has four parts. All of them live in this repository.
 
 1. **The app.** One React app built with Vite and TypeScript. It runs in any modern browser and is packaged as an Android APK with Capacitor. The same screens serve both.
 2. **The local store.** A database and a file store on the device. Every bill, expense, payment and receipt photo is saved here first, so the app never waits for the network.
-3. **The cloud backend.** Supabase: PostgreSQL for the records, Supabase Storage for receipt images, Supabase Auth for accounts, and one Edge Function for the AI assistant. Records sync when a connection is available.
+3. **The cloud backend.** Supabase: PostgreSQL for the records, Supabase Storage for receipt images and Supabase Auth for email accounts. Records sync when a connection is available.
 4. **Ask.** A chat assistant inside the app. The person types a question such as "When is my electricity bill due?" and gets an answer taken from the household's own records. Common questions work offline.
 
 ### Current build target
@@ -66,7 +66,7 @@ A household is the unit of sharing. Each person has one role in each household t
 
 | Role | Who | Where they work | What they do in the app |
 |---|---|---|---|
-| **Owner** | The person who set up the household, usually whoever handles the bills | Phone, sometimes a laptop | Everything a member does, plus inviting and removing people, changing roles, setting budgets and deleting the household |
+| **Owner** | The person who set up the household, usually whoever handles the bills | Phone, sometimes a laptop | Everything a member does, plus inviting and removing people, changing roles and setting budgets. Household deletion is deferred to item 73 |
 | **Member** | Spouse, partner, adult child, sibling | Phone, often outside the house | Adds and edits bills, expenses, payments and receipts; uses Ask |
 | **Viewer** | A grandparent, a relative abroad who sends money, an older child | Phone or browser | Sees bills, totals and receipts. Cannot add or change anything |
 
@@ -276,7 +276,7 @@ No screens. See `architecture.md`, Backend.
 2. The app looks up the records on the device. The answer names the bill or the total, and shows the records it used as rows that can be opened.
 3. **Questions it answers:** what is due, when a named bill is due, what is overdue, how much was spent in a period or category, how much budget is left, when something was last paid, where a receipt is.
 4. **Statements it understands:** "I have an electricity bill of 2,450 due on the 28th" opens a filled-in bill form inside the chat. Nothing is saved until the person taps Save.
-5. **Offline,** the common questions above are answered on the device by fixed rules. Longer or unusual questions say they need a connection and offer the closest question that works now.
+5. Ask works on the device, including after sign-in. For an unsupported question it offers examples that work now.
 6. Ask never makes up an amount, never gives investment, loan or tax advice, and never pays anything. The full specification is in `architecture.md` under Ask.
 
 ### Share the household (M-22)
@@ -333,7 +333,7 @@ Full schemas with field types are in `architecture.md` and are implemented as Zo
 - Reminders before a due date as Android notifications, and inside the app everywhere
 - Everything above working with no connection
 - Accounts, household sharing with three roles, and automatic sync with Supabase
-- Ask: offline answers to common questions, and an AI model behind an Edge Function for the rest
+- Ask answers common questions and drafts forms on the device. Online answers are deferred.
 - English and Filipino
 - A wide layout for browsers
 
