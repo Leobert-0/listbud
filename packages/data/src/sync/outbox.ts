@@ -4,7 +4,7 @@ import type { ListBudDb } from "../db";
 import { type AnyRecord, rowsOf, type SyncedEntity } from "./recordTables";
 
 /** A payment needs its period on the server, and a period its bill. */
-const ORDER: readonly SyncedEntity[] = [
+export const SYNC_ORDER: readonly SyncedEntity[] = [
   "customCategories",
   "bills",
   "billPeriods",
@@ -42,6 +42,8 @@ export type Outbox = {
   nextRetry(): Promise<Date | null>;
   /** The person wants to try the ones that were given up. */
   retryAll(): Promise<void>;
+  /** Calls when something new has to be sent. What waits already, or is tried again, is not new. */
+  onNew(listener: () => void): () => void;
   /** Calls at once and after every change, also of another tab. Returns how to stop. */
   watch(listener: (waiting: { count: number; stuck: OutboxEntry[] }) => void): () => void;
 };
@@ -56,7 +58,7 @@ export function createOutbox(db: ListBudDb): Outbox {
         const entries = await db.outbox.orderBy("createdAt").toArray();
         const changes: Change[] = [];
         const seen = new Set<string>();
-        for (const entity of ORDER) {
+        for (const entity of SYNC_ORDER) {
           for (const entry of entries) {
             if (entry.entity !== entity) continue;
             const key = `${entity} ${entry.entityId}`;
@@ -99,17 +101,17 @@ export function createOutbox(db: ListBudDb): Outbox {
         await db.outbox.delete(entry.id);
         const later = entriesOf(entity, entry.entityId);
         if ((await later.count()) > 0) await later.modify({ op: "insert" });
-        else await rowsOf(db, entity).put(theirs);
+        else if (await rowsOf(db, entity).get(entry.entityId)) await rowsOf(db, entity).put(theirs);
       }),
 
     conflict: ({ entry, entity }, theirs) =>
       db.transaction("rw", db.tables, async () => {
         const rows = rowsOf(db, entity);
         const mine = await rows.get(entry.entityId);
-        if (mine) {
-          const createdAt = new Date().toISOString();
-          await db.conflicts.add({ id: newId(), entity, entityId: entry.entityId, mine, theirs, createdAt });
-        }
+        // Gone when another household was opened meanwhile.
+        if (!mine) return;
+        const createdAt = new Date().toISOString();
+        await db.conflicts.add({ id: newId(), entity, entityId: entry.entityId, mine, theirs, createdAt });
         await rows.put(theirs);
         await entriesOf(entity, entry.entityId).delete();
       }),
@@ -128,6 +130,17 @@ export function createOutbox(db: ListBudDb): Outbox {
 
     async retryAll() {
       await db.outbox.filter(({ failures }) => failures > 0).modify({ failures: 0, retryAt: null });
+    },
+
+    onNew(listener) {
+      let known: Set<string> | null = null;
+      const subscription = liveQuery(() => db.outbox.toCollection().primaryKeys()).subscribe({
+        next: (ids) => {
+          if (known && ids.some((id) => !known?.has(id))) listener();
+          known = new Set(ids);
+        },
+      });
+      return () => subscription.unsubscribe();
     },
 
     watch(listener) {

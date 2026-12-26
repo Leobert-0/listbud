@@ -1,7 +1,7 @@
 import type { AnyRecord, Change, Outbox } from "@listbud/data";
 import { track } from "@listbud/domain";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { toAppError } from "./errors";
+import { asError, toAppError } from "./errors";
 import { fromRow, isSameContent, syncedTables, toRow } from "./tables";
 
 /** A first sync has hundreds of new records. */
@@ -9,19 +9,25 @@ const MOST_AT_ONCE = 100;
 
 export type PushResult = { pushed: number; failed: number; conflicts: number };
 type Outcome = "applied" | "refused" | "conflict";
-type Parts = { supabase: SupabaseClient; outbox: Outbox; now: () => Date };
+type Parts = {
+  supabase: SupabaseClient;
+  outbox: Outbox;
+  now: () => Date;
+  /** Called when a record on this device was replaced by the one of the server. */
+  onReplaced?: () => void;
+};
 type Answer<T> = { data: T; error: { code?: string; message: string } | null; status: number };
 
 /** Not about this record: the connection, the server, the session or too many requests. The whole run waits. */
 const concernsTheRun = (status: number) => status === 0 || status === 401 || status === 429 || status >= 500;
 
 function orStop<T>({ data, error, status }: Answer<T>): Answer<T> {
-  if (error && concernsTheRun(status)) throw Object.assign(new Error(error.message), { code: error.code ?? "" });
+  if (error && concernsTheRun(status)) throw asError(error);
   return { data, error, status };
 }
 
 /** Sends everything that waits. Throws when the run has to stop; what was sent until then counts. */
-export async function pushChanges({ supabase, outbox, now }: Parts): Promise<PushResult> {
+export async function pushChanges({ supabase, outbox, now, onReplaced }: Parts): Promise<PushResult> {
   const result: PushResult = { pushed: 0, failed: 0, conflicts: 0 };
   const startedAt = now();
 
@@ -84,11 +90,13 @@ export async function pushChanges({ supabase, outbox, now }: Parts): Promise<Pus
     const theirs = fromRow(entity, row);
     if (isSameContent(entity, record, theirs) || (record.rev === 0 && isUntouchedPeriod(change, record))) {
       await outbox.tookTheirs(change, theirs);
+      onReplaced?.();
       return "applied";
     }
     // Both phones made the due date by themselves, and only this one knows the amount.
     if (record.rev === 0 && isUntouchedPeriod(change, theirs)) return update({ ...change, record }, row.rev);
     await outbox.conflict(change, theirs);
+    onReplaced?.();
     track("sync_conflict", { entity });
     return "conflict";
   }

@@ -26,8 +26,11 @@ export type CopyPhoto = (from: string, to: string) => Promise<void>;
 export type DeviceHousehold = {
   /** Null on a new device. `me` is the person who uses it. */
   current(): Promise<Result<{ household: Household; me: Member | undefined } | null>>;
-  /** The server knows this household now. Takes over its members, and puts the account in the place of `me`. */
-  keep(online: OnlineHousehold, userId: string): Promise<Result<void>>;
+  /**
+   * The server knows this household. Takes over its members, and the first time the account takes the place of `me`.
+   * True when something is different now.
+   */
+  keep(online: OnlineHousehold, userId: string): Promise<Result<boolean>>;
   /** Somebody else has these IDs on the server. Makes new ones and returns the new household. */
   renewIds(copyPhoto: CopyPhoto): Promise<Result<Household>>;
   /** Moves the records to another household and opens it. Budgets and changed categories stay behind. */
@@ -84,15 +87,20 @@ export function createDeviceHousehold(db: ListBudDb): DeviceHousehold {
       attempt("[data/deviceHousehold.keep]", () =>
         db.transaction("rw", db.tables, async () => {
           const { household, me } = await requireCurrent();
-          const person = { from: me?.userId, to: userId };
-          if (person.from !== userId) {
+          // Only a household that was never online has a person without an account. Later, somebody else of the
+          // family can sign in on the same phone, and what the first one paid stays theirs.
+          if (household.createdBy === null) {
+            const person = { from: me?.userId, to: userId };
             const change = (row: { paidBy: string | null }) => {
               row.paidBy = payerAfter(row.paidBy, person);
             };
             await db.payments.filter(({ householdId }) => householdId === household.id).modify(change);
             await db.expenses.filter(({ householdId }) => householdId === household.id).modify(change);
           }
+          const seen = async () => JSON.stringify([await read(), await db.members.toArray()]);
+          const before = await seen();
           await open(online, userId);
+          return (await seen()) !== before;
         }),
       ),
 

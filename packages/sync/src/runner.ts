@@ -35,13 +35,21 @@ export type SyncRunner = {
 const AFTER_A_CHANGE_MS = 5_000;
 const REGULARLY_MS = 5 * 60_000;
 
+type Parts = {
+  /** Null when there is nothing to sync, such as a household that is only on this device. */
+  run: () => Promise<RunResult | null>;
+  /** Calls when something was saved. Returns how to stop. */
+  onNewWork?: (listener: () => void) => () => void;
+};
+
 /** One run at a time. A failed run comes again after 5 seconds, then after twice as long, up to 15 minutes. */
-export function createSyncRunner({ run }: { run: () => Promise<RunResult> }): SyncRunner {
+export function createSyncRunner({ run, onNewWork }: Parts): SyncRunner {
   let state: SyncState = { running: false, finishedAt: null, error: null };
   let started = false;
   let again = false;
   let busy: Promise<void> | null = null;
   let failures = 0;
+  let stopListening: (() => void) | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let timerAt = Number.POSITIVE_INFINITY;
   const listeners = new Set<() => void>();
@@ -67,13 +75,15 @@ export function createSyncRunner({ run }: { run: () => Promise<RunResult> }): Sy
   async function once(): Promise<void> {
     const startedAt = Date.now();
     try {
-      const { retryAt, ...counts } = await run();
+      const result = await run();
       failures = 0;
+      plan(REGULARLY_MS);
+      if (!result) return change({ error: null });
+      const { retryAt, ...counts } = result;
       change({ finishedAt: new Date(), error: null });
       if (counts.pushed + counts.pulled + counts.failed > 0) {
         track("sync_finished", { ...counts, durationMs: Date.now() - startedAt });
       }
-      plan(REGULARLY_MS);
       if (retryAt) plan(retryAt.getTime() - Date.now());
     } catch (cause) {
       failures += 1;
@@ -106,17 +116,21 @@ export function createSyncRunner({ run }: { run: () => Promise<RunResult> }): Sy
     return busy;
   }
 
+  const soon = () => plan(AFTER_A_CHANGE_MS);
+
   return {
     now,
-    soon: () => plan(AFTER_A_CHANGE_MS),
+    soon,
     start() {
       if (started) return;
       started = true;
       failures = 0;
+      stopListening = onNewWork?.(soon);
       void now();
     },
     stop() {
       started = false;
+      stopListening?.();
       cancelPlan();
     },
     state: () => state,

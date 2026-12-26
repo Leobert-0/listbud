@@ -625,38 +625,7 @@ export async function uploadReceipt(supabase: SupabaseClient, path: string, imag
 
 ### Reading changes
 
-```ts
-// packages/sync/src/pullTable.ts
-import type { SupabaseClient } from "@supabase/supabase-js";
-
-const PULL_PAGE_SIZE = 500;
-
-export async function pullTable<Row extends { id: string; updated_at: string }>(
-  supabase: SupabaseClient,
-  table: string,
-  householdId: string,
-  since: string,
-  applyPage: (rows: Row[]) => Promise<void>,
-): Promise<string> {
-  let cursor = since;
-  for (let page = 0; ; page += 1) {
-    const from = page * PULL_PAGE_SIZE;
-    const { data, error } = await supabase
-      .from(table)
-      .select("*")
-      .eq("household_id", householdId)
-      .gt("updated_at", since)
-      .order("updated_at")
-      .order("id")
-      .range(from, from + PULL_PAGE_SIZE - 1);
-    if (error) throw error;
-    const rows = data as Row[];
-    if (rows.length > 0) await applyPage(rows); // skips records that still have a waiting edit
-    cursor = rows.at(-1)?.updated_at ?? cursor;
-    if (rows.length < PULL_PAGE_SIZE) return cursor;
-  }
-}
-```
+`packages/sync/src/pull.ts` asks for the rows after the last one: `.or('updated_at.gt."…",and(updated_at.eq."…",id.gt."…")')`. `or()` sends the text as it is, so values with a colon, a comma or a bracket need double quotes. Do not use `range()`: when a row is edited between two pages, the others move up by one, and one of them is never read.
 
 The API returns at most 1,000 rows by default, so always page. `since` is the saved cursor minus two minutes.
 

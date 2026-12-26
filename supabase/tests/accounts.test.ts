@@ -253,6 +253,22 @@ describe("a household that is online already", () => {
     expect(dataOf(await phone.records.receipts.leftOver(new Date()))).toEqual(["01KDA0000000000000000000BB"]);
   });
 
+  it("keeps who paid when another member signs in on the same phone", async () => {
+    const phone = openPhone(project);
+    await startOnDevice(phone);
+    await phone.account.createAccount(ana);
+    dataOf(await phone.connection.putOnline());
+    const code = await invite(phone);
+    const paidBy = async () => dataOf(await phone.records.expenses.list({}))[0]?.paidBy;
+    const liza = await paidBy();
+    dataOf(await phone.account.signOut());
+
+    await phone.account.createAccount({ ...ana, email: `second-${ana.email}` });
+    expect(dataOf(await phone.connection.join({ code, displayName: "Marco" })).kind).toBe("ready");
+    expect(await paidBy()).toBe(liza);
+    expect(dataOf(await phone.records.members.currentUserId())).not.toBe(liza);
+  });
+
   it("does not take records from a viewer", async () => {
     const code = await ownerWithCode();
     const phone = openPhone(project);

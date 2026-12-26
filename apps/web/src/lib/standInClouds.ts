@@ -1,6 +1,16 @@
 import { err, ok } from "@listbud/domain";
-import type { Cloud } from "@listbud/sync";
+import type { Cloud, SyncRunner } from "@listbud/sync";
 import { useSession } from "@/stores/session";
+
+/** Nothing to send and nothing to read. */
+const idle: SyncRunner = {
+  now: async () => {},
+  soon: () => {},
+  start: () => {},
+  stop: () => {},
+  state: () => ({ running: false, finishedAt: null, error: null }),
+  subscribe: () => () => {},
+};
 
 /** For the sample household: any email, password and code work. Joining makes the person the sample member. */
 export function createSampleCloud(): Cloud {
@@ -11,6 +21,7 @@ export function createSampleCloud(): Cloud {
   };
   const ready = async () => ok({ kind: "ready" } as const);
   return {
+    sync: idle,
     account: {
       signIn: async ({ email }) => signIn(email),
       async createAccount({ email }) {
@@ -46,6 +57,7 @@ export function createMissingCloud(): Cloud {
   const refuse = async () =>
     err({ code: "not-signed-in", messageKey: "errors:account.notReady", context: "[web/cloud]" });
   return {
+    sync: idle,
     account: {
       signIn: refuse,
       createAccount: refuse,
