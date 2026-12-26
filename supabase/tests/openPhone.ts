@@ -1,6 +1,6 @@
-import { createLocalRepositories, createOutbox, openDb } from "@listbud/data";
+import { createInbox, createLocalRepositories, createOutbox, openDb } from "@listbud/data";
 import type { Result } from "@listbud/domain";
-import { createCloud, openProject, pushChanges } from "@listbud/sync";
+import { createCloud, openProject, pullChanges, pushChanges } from "@listbud/sync";
 import { vi } from "vitest";
 import type { FakeProject } from "./fakeProject";
 
@@ -41,15 +41,22 @@ export function openPhone(project: FakeProject) {
   });
   const db = openDb(`phone-${phones}`);
   const copyPhoto = vi.fn(async (_from: string, _to: string) => {});
+  const onChanged = vi.fn();
   const outbox = createOutbox(db);
+  const inbox = createInbox(db);
   return {
-    ...createCloud({ supabase, db, copyPhoto }),
+    ...createCloud({ supabase, db, copyPhoto, onChanged }),
+    onChanged,
     db,
     records: createLocalRepositories(db),
     supabase,
     copyPhoto,
     network,
     outbox,
+    async pull(options: { pageSize?: number } = {}) {
+      const householdId = (await db.syncState.get("currentHouseholdId"))?.value ?? "";
+      return pullChanges({ supabase, inbox, householdId, ...options });
+    },
     push: () => pushChanges({ supabase, outbox, now: () => new Date() }),
   };
 }

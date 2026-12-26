@@ -34,10 +34,18 @@ export function isOffline(error: unknown): boolean {
   return textOf(error, "code") === "" && /^(TypeError|FetchError|AbortError)/.test(textOf(error, "message"));
 }
 
+const isAppError = (cause: unknown): cause is AppError =>
+  typeof cause === "object" && cause !== null && "messageKey" in cause && "code" in cause;
+
 export function toAppError(cause: unknown, context: string): AppError {
+  if (isAppError(cause)) return cause;
   if (isOffline(cause)) return { code: "offline", messageKey: "errors:network.offline", cause, context };
   const serverCode = typeof cause === "object" && cause !== null ? textOf(cause, "code") : "";
   const [code, messageKey] = KNOWN[serverCode] ?? (["unknown", "errors:network.failed"] as const);
   logWarn(context, serverCode === "" ? "no code" : serverCode);
   return { code, messageKey, cause, context };
 }
+
+/** The server library returns plain objects. This one can be thrown. */
+export const asError = ({ message, code }: { message: string; code?: string }): Error =>
+  Object.assign(new Error(message), { code: code ?? "" });

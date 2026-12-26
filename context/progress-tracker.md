@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 8 (Supabase Foundation)
-**Last completed:** Item 49 Push (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
+**Last completed:** Item 50 Pull (2026-12-26). Two phones and the server are the same after 500 random edits with a bad connection. Phase 6 still needs one night on a real phone: see item 37
 **In progress:** Item 43 Supabase project and CLI: the part in the repository is done (feat/43-supabase-setup). Item 44 still needs the generated types
-**Next:** Item 50 Pull
+**Next:** Item 51 Receipt upload and download
 **Blocked:** The online project of item 43 needs the owner of a Supabase account. The steps are in `supabase/README.md`
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -137,7 +137,7 @@ Fill this in as items install packages. The planning references are in `library-
 
 - [x] 48 Outbox runner (2026-12-26, feat/48-outbox-runner)
 - [x] 49 Push (2026-12-26, feat/49-push)
-- [ ] 50 Pull
+- [x] 50 Pull (2026-12-26, feat/50-pull)
 - [ ] 51 Receipt upload and download
 - [ ] 52 Conflicts and sync screen (M-24)
 - [ ] 53 Household sharing (M-22)
@@ -352,6 +352,7 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-26 | Suggestions are tried on the records before they are offered | "Only questions Ask can answer" is then also true for a bill with an unusual name | packages/agent/src/brain/workingQuestions.ts |
 | 2026-12-26 | Clearing the conversation has Undo instead of a question. A question without an answer is not saved, and the last 100 turns are kept | Undo is what the rest of the app does. The conversation is a help, not a record | packages/agent/src/conversation/askMachine.ts |
 | 2026-12-26 | A draft may have no name and no category | "I have a bill of 500 due tomorrow" is worth a form. The form does not save without them | architecture.md, packages/agent/src/schemas.ts |
+| 2026-12-26 | Pull reads on after the last row, not at a row number as the first sample did | A record that is edited between two pages would make the pull miss another one for good | pull.ts, library-docs.md |
 | 2026-12-26 | A new account and a new password use a 6-digit code from an email, not a link | A link opens the browser, and the APK has no address of its own. The person stays in the app | context/architecture.md, supabase/templates |
 | 2026-12-26 | Records that are added to another household do not bring budgets and changed categories | That household has its own, and only its owner sets budgets | movedRecords.ts |
 | 2026-12-26 | Signing out keeps the records on the device | Nothing that was typed may be lost. A new account on the same phone cannot open them, and is told why | connection.ts |
@@ -551,3 +552,5 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-26: Item 46 was tested in PGlite with a small copy of the storage tables, so the rules are checked but the storage service is not. Its limits for size and type have to be tried on the real project: a file of 6 MB, a PNG, and the same path twice.
 - 2026-12-26: Item 47 was tried in Chrome with two people against `bun run fake:cloud`, at 360, 390 and 430 px, in both languages and with larger text. **Needs a person:** the same steps on the real project, with real emails: a new account, a code that is too old, a new password, and signing in again after a night.
 - 2026-12-26: An account can be in several households. The app opens the one that was joined last. Changing between them is not in version 1.
+- 2026-12-26: Items 48 to 50 were tried with two browsers against `bun run fake:cloud`: a new phone showed the records 0.4 seconds after opening, and an expense that was saved without a connection arrived after it came back.
+- 2026-12-26: Open for item 52: when a pull replaces a record while its edit form is open, saving the form would overwrite the newer version without a conflict. The form has to say which `rev` it started from.

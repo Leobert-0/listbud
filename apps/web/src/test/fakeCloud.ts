@@ -33,5 +33,13 @@ export function createFakeCloud(state: ConnectionState = { kind: "empty" }) {
     addRecords: vi.fn<Cloud["connection"]["addRecords"]>(done),
     leaveRecords: vi.fn<Cloud["connection"]["leaveRecords"]>(async () => ok({ kind: "ready" })),
   };
-  return { account, connection };
+  const sync = {
+    now: vi.fn(async () => {}),
+    soon: vi.fn(),
+    start: vi.fn(),
+    stop: vi.fn(),
+    state: () => ({ running: false, finishedAt: null, error: null }),
+    subscribe: () => () => {},
+  } satisfies Cloud["sync"];
+  return { account, connection, sync };
 }

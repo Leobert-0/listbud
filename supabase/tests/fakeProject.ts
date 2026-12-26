@@ -111,8 +111,20 @@ export async function createFakeProject({ confirmEmail = false } = {}): Promise<
       if (!sign) throw new Error(`Unknown filter: ${test}`);
       return `${name(column)} ${sign} ${literal(value.replace(/^"(.*)"$/, "$1"))}`;
     };
+    /** `(a.gt."1",and(a.eq."1",b.gt."2"))`, as far as ListBud uses it: no comma or bracket inside a value. */
+    const group = (text: string, sign: string): string => {
+      const parts = text.slice(1, -1).match(/and\([^)]*\)|[^,]+/g) ?? [];
+      const each = parts.map((part) => {
+        if (part.startsWith("and(")) return group(part.slice(3), " and ");
+        const dot = part.indexOf(".");
+        return one(part.slice(0, dot), part.slice(dot + 1));
+      });
+      return `(${each.join(sign)})`;
+    };
     const special = new Set(["select", "order", "limit", "offset", "columns", "on_conflict"]);
-    const parts = [...search].filter(([key]) => !special.has(key)).map(([column, test]) => one(column, test));
+    const parts = [...search]
+      .filter(([key]) => !special.has(key))
+      .map(([column, test]) => (column === "or" ? group(test, " or ") : one(column, test)));
     return parts.length > 0 ? ` where ${parts.join(" and ")}` : "";
   }
 

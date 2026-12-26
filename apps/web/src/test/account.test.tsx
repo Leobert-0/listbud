@@ -159,6 +159,26 @@ describe("the records on this device", () => {
   });
 });
 
+describe("syncing", () => {
+  it("runs while somebody is signed in, and at once when the app or the connection comes back", async () => {
+    const cloud = createFakeCloud();
+    const app = openAppWith(createMemoryHistory({ initialEntries: ["/settings"] }), { cloud });
+    await screen.findByRole("heading", { name: "Settings" });
+    expect(cloud.sync.start).not.toHaveBeenCalled();
+    act(() => useSession.getState().setAccount({ userId: "account", email: "ana@example.com" }));
+    expect(cloud.sync.start).toHaveBeenCalledTimes(1);
+    act(() => void document.dispatchEvent(new Event("visibilitychange")));
+    expect(cloud.sync.now).toHaveBeenCalledTimes(1);
+    act(() => app.network.set({ connected: false, connection: "none" }));
+    act(() => app.network.set({ connected: true, connection: "wifi" }));
+    expect(cloud.sync.now).toHaveBeenCalledTimes(2);
+    act(() => useSession.getState().setAccount(null));
+    expect(cloud.sync.stop).toHaveBeenCalledTimes(1);
+    act(() => void document.dispatchEvent(new Event("visibilitychange")));
+    expect(cloud.sync.now).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe("Settings", () => {
   beforeEach(fill);
 
