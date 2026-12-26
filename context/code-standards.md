@@ -413,7 +413,7 @@ A test maps every sample record to a row and back, and compares the two.
 - Lookups are pure reads built on `@listbud/ledger`. A lookup never writes.
 - The local brain is data (intents, words, templates), not a chain of `if` statements.
 - Every example question in `architecture.md` has a test in both languages.
-- Every answer passes `askAnswerSchema` and `amountsAreGrounded()` before it reaches a screen. There is no way around them.
+- Every answer passes `askAnswerSchema` and `amountsAreGrounded()` before it reaches a screen. There is no way around them. The text of a model passes `isSafeModelText()` too.
 - `answerRemotely()` receives a `callAsk` function. It does not import Supabase.
 - Adding a lookup means updating the schema, the tool list in the Edge Function, the table in `architecture.md`, and the tests.
 - No AI provider call from the app, ever.

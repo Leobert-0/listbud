@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { amountsAreGrounded, amountsFound, amountsIn, typedAmounts } from "./amountCheck";
+import { amountsAreGrounded, amountsFound, amountsIn, namesFound, typedAmounts, withoutNames } from "./amountCheck";
 
 describe("amountsAreGrounded", () => {
   const allowed = new Set([2450_75, 1699_00]);
@@ -38,11 +38,13 @@ it("takes every number that was typed, with or without a sign", () => {
   expect(typedAmounts("I have a bill of 2,450 due on the 28th")).toEqual([2450_00, 28_00]);
 });
 
-it("finds the amounts of a lookup, also in a name, but not its counts and IDs", () => {
+it("finds the amounts of a lookup and its names, but not its counts and IDs", () => {
   const result = {
     count: 3,
     leftCentavos: 500_00,
     rows: [{ id: "P12_2026", merchant: "₱99 Store", amountCentavos: 1_00, paidCentavos: null, receiptIds: ["P7"] }],
   };
-  expect(amountsFound(result)).toEqual([500_00, 99_00, 1_00]);
+  expect(amountsFound(result)).toEqual([500_00, 1_00]);
+  expect(namesFound(result)).toEqual(["₱99 Store"]);
+  expect(withoutNames("₱5.00 at ₱99 Store", namesFound(result)).trim()).toBe("₱5.00 at");
 });

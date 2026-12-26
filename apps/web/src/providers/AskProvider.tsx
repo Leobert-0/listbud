@@ -33,6 +33,8 @@ const CANNOT: Partial<Record<AppErrorCode, "cannot.device" | "cannot.offline" | 
   offline: "cannot.offline",
   "limit-reached": "cannot.limit",
   "not-found": "cannot.device",
+  // Advice, or something that is not in the records.
+  "invalid-data": "cannot.device",
 };
 
 const AskContext = createContext<AskContextValue | null>(null);

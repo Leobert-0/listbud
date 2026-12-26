@@ -1,6 +1,6 @@
 import type { LookupResult } from "../lookups/runLookup";
 import { type AskAnswer, askAnswerSchema } from "../schemas";
-import { amountsAreGrounded, amountsFound, typedAmounts } from "./amountCheck";
+import { amountsAreGrounded, amountsFound, namesFound, typedAmounts, withoutNames } from "./amountCheck";
 
 type Basis = {
   /** What the person typed. */
@@ -18,7 +18,8 @@ export function acceptAnswer(candidate: unknown, { question, results }: Basis): 
   const { text, records, draft, suggestions } = parsed.data;
   const typed = typedAmounts(question);
   const allowed = new Set([...typed, ...amountsFound(results)]);
-  if (![text, ...suggestions].every((words) => amountsAreGrounded(words, allowed))) return null;
+  const names = namesFound(results);
+  if (![text, ...suggestions].every((words) => amountsAreGrounded(withoutNames(words, names), allowed))) return null;
   // A draft is what the person said, so an amount from their records does not belong in it.
   if (draft && draft.amountCentavos !== null && !typed.includes(draft.amountCentavos)) return null;
   const found = new Set(results.flatMap((result) => result.records.map(({ entity, id }) => `${entity}/${id}`)));

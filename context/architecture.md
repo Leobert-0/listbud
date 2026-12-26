@@ -822,6 +822,17 @@ The code is in `packages/agent/src/brain/`. `answerLocally(question, records, wo
 - The amount of a draft was typed by the person. An amount from the records does not count there.
 - Every record in it came from a lookup. Others are left out.
 
+What a model wrote passes `isSafeModelText()` in `modelText.ts` first. It stops:
+
+- an amount without a sign, in words or as a percentage: "5000", "5k", "five thousand pesos", "12% more". Numbers up to 31 are left alone;
+- a date that is not in a lookup, in the question, or next to today;
+- a claim that something was saved, paid, changed or deleted, or will be;
+- advice, and opinions about how much the family spends.
+
+A name from the records is skipped only in quotes, because anybody in the family can call a shop "Rent is ₱5,000". The word lists are short and in both languages. They stop some true sentences too, and then the records are shown in fixed words. With a form, the words are always ours.
+
+The 40 questions of item 56 are in `apps/web/src/test/askQuestions.ts`. Run them again after every change of the prompt, the word lists or the model.
+
 When it returns null, `plainAnswer()` says what the lookup found, in fixed words.
 
 ### System prompt (draft v0 for the Edge Function)
