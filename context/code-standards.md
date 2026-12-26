@@ -464,6 +464,8 @@ Defined once, imported everywhere. Never repeat these numbers in code.
 | `PULL_OVERLAP_MS` | 120000 | `@listbud/sync` |
 | `ASK_MAX_LOOKUP_ROUNDS` | 4 | `@listbud/agent` |
 | `ASK_HISTORY_TURNS` | 10 | `@listbud/agent` |
+| `MAX_LOOKUP_ROWS` | 20 | `@listbud/agent` |
+| `MAX_EXPENSES_FOUND` | 10 | `@listbud/agent` |
 | `UNDO_MS` | 5000 | `@listbud/ui` |
 | `MIN_TOUCH_PX` | 48 | `@listbud/ui` |
 

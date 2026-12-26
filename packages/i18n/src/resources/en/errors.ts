@@ -70,6 +70,9 @@ export const errors = {
     failed: "Reminders could not be set. Try again.",
     browser: "Reminders appear inside the app when you use a browser",
   },
+  ask: {
+    failed: "Your records could not be looked up. Ask in another way.",
+  },
   network: {
     unknown: "The connection could not be checked",
   },

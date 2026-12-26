@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 7 (Ask on the Device)
-**Last completed:** Item 38 Reminders screen (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
+**Last completed:** Item 39 Ask lookups and answer rules (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
 **In progress:** None
-**Next:** Item 39 Ask lookups and answer rules
+**Next:** Item 40 Local brain
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -119,7 +119,7 @@ Fill this in as items install packages. The planning references are in `library-
 
 ### Phase 7: Ask on the Device
 
-- [ ] 39 Ask lookups and answer rules
+- [x] 39 Ask lookups and answer rules (2026-12-26, feat/39-ask-lookups)
 - [ ] 40 Local brain
 - [ ] 41 Ask sheet and screen (M-21)
 - [ ] 42 Drafts from chat
@@ -189,7 +189,7 @@ One row per feature from the project brief. Status values: `planned`, `ui`, `loc
 | Offline-first storage | 22, 26 | planned | Yes | |
 | Automatic sync with Supabase | 43 to 52 | planned | Catches up later | |
 | Several devices and family sharing | 47, 53 | planned | Catches up later | |
-| Ask (AI chat) | 39 to 42, 54 to 56 | planned | Common questions | |
+| Ask (AI chat) | 39 to 42, 54 to 56 | in progress | Common questions | |
 
 ---
 
@@ -342,6 +342,9 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-26 | "Open settings" is a Capacitor plugin of our own, a few lines of Java | No approved package opens Android's page for the notifications of an app | apps/web/android, architecture.md |
 | 2026-12-26 | The time, the days before for a new bill and hidden amounts are kept on this phone, not in the household | Each person has their own phone and their own mornings | apps/web/src/stores/preferences.ts |
 | 2026-12-26 | "Reminders for today" is on Home only where no notifications come: in a browser, or on a phone that does not allow them. It leaves out the bill that is in the navy card | Otherwise Home says the same thing twice | apps/web/src/screens/reminders/TodaysReminders.tsx |
+| 2026-12-26 | The records of an answer use the entity names of the domain (`billPeriods`, not `bill-period`) | A saved conversation is checked with those names. The sketch in architecture.md had others | architecture.md, packages/agent/src/schemas.ts |
+| 2026-12-26 | Templates pass the same check as the model: `acceptAnswer()` | "There is no way around them", also not for our own mistakes | packages/agent/src/guardrails |
+| 2026-12-26 | A total shows its records only when there are 5 or fewer | A part of a list looks like all of it | packages/agent/src/lookups |
 
 ---
 
@@ -383,6 +386,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 - Tab labels: Home, Bills, Gastos, Resibo, Ulat
 - Example strings in `code-standards.md` (`bills.ts`)
 - Example questions for Ask in `architecture.md`
+- `ask:answer` (item 39), `errors:ask.failed`
 - `reminders:off`, `reminders:settings`, `reminders:noneComing`, `reminders:coming` (item 38)
 - `reminders:request`, `reminders:notification` (item 37)
 - `common:optional` (opsyonal), `common:notifications` (Mga abiso)
@@ -512,3 +516,4 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-26: **Item 37 needs a person:** put the app on a real phone, add a bill that is due in 3 days, lock the phone for a night, and look after 10 in the morning. Do the same with a bill that is paid: nothing may come. The emulator does not have the battery savers of phone makers. Android may show a reminder up to an hour after its time, because exact alarms are not requested.
 - 2026-12-26: The emulator's clock can be moved without root: `adb shell settings put global auto_time 0`, then `adb shell cmd alarm set-time <milliseconds>`. Turn `auto_time` on again afterwards.
 - 2026-12-26: The detector's one finding on Reminders and Home is the accepted 10 px "Sample data" badge.
+- 2026-12-26: Item 39 has no screen. The answers in both languages are tested in `apps/web/src/lib/askAnswers.test.ts`, because `@listbud/agent` may use `i18n` for types only.
