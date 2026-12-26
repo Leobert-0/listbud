@@ -3,7 +3,7 @@ import { sumCentavos } from "@listbud/domain";
 import { type BillSummary, balance, billSummaries } from "@listbud/ledger";
 import type { AskRecords } from "../records";
 import type { LookupArgs, RecordRef } from "../schemas";
-import { fits, fitsCategory } from "../words";
+import { fits, fitsCategory, isInName } from "../words";
 import { MAX_LOOKUP_ROWS } from "./constants";
 
 export type BillRow = {
@@ -73,14 +73,19 @@ export function listBills(
   };
 }
 
-/** A bill with that name or company comes before all the bills of a category. */
+/**
+ * A bill with that name or company comes before all the bills of a category.
+ * A name that has all the words comes before a shorter one: "Rent, Lola's house" is not "Rent".
+ */
 export function billsFor(
   search: string | undefined,
   { bills, categories }: Pick<AskRecords, "bills" | "categories">,
 ): readonly Bill[] {
   if (search === undefined || search.trim() === "") return bills;
-  const byName = bills.filter(({ name, provider }) => fits(name, search) || fits(provider ?? "", search));
-  if (byName.length > 0) return byName;
+  for (const isIt of [(name: string) => isInName(search, name), (name: string) => fits(name, search)]) {
+    const byName = bills.filter(({ name, provider }) => isIt(name) || isIt(provider ?? ""));
+    if (byName.length > 0) return byName;
+  }
   const categoryById = new Map(categories.map((category) => [category.id, category]));
   return bills.filter(({ categoryId }) => fitsCategory(categoryById.get(categoryId), search));
 }

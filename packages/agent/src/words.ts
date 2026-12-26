@@ -20,11 +20,15 @@ export function wordsOf(category: AskCategory): string[] {
   return words.map(plain).filter((word) => word !== "");
 }
 
-/** "water" finds "Manila Water", and "the water bill" finds "Water". */
-export function fits(name: string, search: string): boolean {
-  const [inRecord, typed] = [plain(name), plain(search)];
-  return typed !== "" && (` ${inRecord}`.includes(` ${typed}`) || hasWords(typed, inRecord));
+/** "water" and "man" are in "Manila Water". Both are typed or saved text. */
+export function isInName(search: string, name: string): boolean {
+  const typed = plain(search);
+  return typed !== "" && ` ${plain(name)}`.includes(` ${typed}`);
 }
+
+/** The same, and also a longer search such as "the water bill" for "Water". */
+export const fits = (name: string, search: string): boolean =>
+  isInName(search, name) || hasWords(plain(search), plain(name));
 
 export const fitsCategory = (category: AskCategory | undefined, search: string): boolean =>
   category !== undefined && wordsOf(category).some((word) => fits(word, search));

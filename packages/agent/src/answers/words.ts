@@ -23,6 +23,21 @@ export function monthIn({ language, today }: AnswerWords, month: Month): string 
   return month.slice(0, 4) === today.slice(0, 4) ? name : `${name} ${month.slice(0, 4)}`;
 }
 
+/** For bills: "in January", "tomorrow", "from Dec 21 to Dec 27". */
+export function dueWhenIn(words: AnswerWords, from: LocalDate, to: LocalDate): string {
+  const { t, today } = words;
+  if (from === to) {
+    if (from === today) return t("answer.dueWhen.today");
+    if (from === addDays(today, 1)) return t("answer.dueWhen.tomorrow");
+    return t("answer.dueWhen.day", { date: dateIn(words, from) });
+  }
+  const month = monthOf(from);
+  if (from === firstDayOf(month) && to === lastDayOf(month)) {
+    return t("answer.dueWhen.month", { month: monthIn(words, month) });
+  }
+  return t("answer.dueWhen.range", { from: dateIn(words, from), to: dateIn(words, to) });
+}
+
 /** "so far in December", "in November", "yesterday", "from Dec 1 to Dec 7". */
 export function whenIn(words: AnswerWords, from: LocalDate, to: LocalDate): string {
   const { t, today } = words;

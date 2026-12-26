@@ -1,7 +1,6 @@
 import {
   type AnswerWords,
   type AskAnswer,
-  type AskRecords,
   type AskToolCall,
   acceptAnswer,
   amountDueAnswer,
@@ -18,29 +17,15 @@ import {
   spentAnswer,
   toPayAnswer,
 } from "@listbud/agent";
-import { initI18n, type Language } from "@listbud/i18n";
-import { builtInCategories } from "@listbud/ledger";
-import { createSampleHousehold } from "@listbud/mocks";
+import type { Language } from "@listbud/i18n";
 import { beforeAll, describe, expect, it } from "vitest";
+import { askSample, TODAY } from "@/test/askSample";
 
 /** The texts are in i18n, which the agent package may not run. So its answers are read here, in both languages. */
-const TODAY = "2026-12-25";
-const sample = createSampleHousehold({ seed: 1, today: TODAY });
-const words = {} as Record<Language, AnswerWords>;
-const records = {} as Record<Language, AskRecords>;
-
+const samples = {} as Record<Language, Awaited<ReturnType<typeof askSample>>>;
 beforeAll(async () => {
-  for (const language of ["en", "fil"] as const) {
-    const i18n = await initI18n(language);
-    const name = i18n.getFixedT(language, ["common", "categories"] as const);
-    words[language] = { t: i18n.getFixedT(language, "ask"), language, today: TODAY };
-    records[language] = {
-      ...sample,
-      periods: sample.billPeriods,
-      today: TODAY,
-      categories: builtInCategories.map(({ id, kind, nameKey }) => ({ id, kind, name: name(nameKey) })),
-    };
-  }
+  samples.en = await askSample("en");
+  samples.fil = await askSample("fil");
 });
 
 type Found<Name> = Extract<LookupResult, { name: Name }>;
@@ -53,9 +38,9 @@ function say<Name extends AskToolCall["name"]>(
   template: Say<Name>,
   language: Language = "en",
 ) {
-  const result = runLookup({ name, args }, records[language]);
+  const result = runLookup({ name, args }, samples[language].records);
   if (!result.ok) throw new Error("The lookup was refused");
-  const answer = template(result.data as Found<Name>, words[language]);
+  const answer = template(result.data as Found<Name>, samples[language].words);
   const accepted = acceptAnswer(answer, { question: "", results: [result.data] });
   expect(accepted, answer.text).toEqual(answer);
   expect(answer.text).not.toMatch(/answer\.|\{\{|undefined/);

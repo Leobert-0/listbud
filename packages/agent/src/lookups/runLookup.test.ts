@@ -54,6 +54,24 @@ describe("list_bills", () => {
     expect(billIds({ search: "Meralco", status: "due-soon" })).toEqual(["light_2026-12-28"]);
   });
 
+  it("takes a name with all the words before a shorter one", () => {
+    const [first] = testRecords.bills;
+    if (!first) throw new Error("There are bills");
+    const bills = [
+      { ...first, id: "light", name: "Rent" },
+      { ...first, id: "net", name: "Rent, Lola's house" },
+    ];
+    const billsOf = (search: string) => {
+      const result = runLookup({ name: "list_bills", args: { search } }, { ...testRecords, bills });
+      return (
+        result.ok && result.data.name === "list_bills" && [...new Set(result.data.rows.map(({ billId }) => billId))]
+      );
+    };
+    expect(billsOf("rent lola s house")).toEqual(["net"]);
+    expect(billsOf("the rent bill")).toEqual(["light"]);
+    expect(billsOf("rent")).toEqual(["net", "light"]);
+  });
+
   it("brings the receipts of the bill and of its payments, and nothing private", () => {
     const found = look("list_bills", { search: "Meralco", status: "paid" });
     expect(found.rows[0]?.receiptIds).toEqual(["r1", "r2"]);
