@@ -5,11 +5,12 @@ import {
   type AskRecords,
   type AskTurn,
   answerLocally,
+  answerRemotely,
   createAskMachine,
   draftLocally,
   workingQuestions,
 } from "@listbud/agent";
-import { type AppError, type LocalDate, logError, track } from "@listbud/domain";
+import { type AppError, type AppErrorCode, type LocalDate, logError, logWarn, track } from "@listbud/domain";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useActorRef, useSelector } from "@xstate/react";
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
@@ -19,12 +20,21 @@ import { useCategoryNames, useCurrentMember, useHousehold } from "@/lib/queries"
 import { useOnline } from "@/lib/useOnline";
 import { useToday } from "@/lib/useToday";
 import { usePreferences } from "@/stores/preferences";
+import { useSession } from "@/stores/session";
 import { useRepositories } from "./DataProvider";
+import { useCloud } from "./SyncProvider";
 
 /** At most this many are offered at a time. */
 const SUGGESTIONS = 3;
 
 type AskContextValue = { actor: AskActor; isOpen: boolean; setOpen: (open: boolean) => void };
+/** What to say when the server gave no answer. Everything else may work the next time. */
+const CANNOT: Partial<Record<AppErrorCode, "cannot.device" | "cannot.offline" | "cannot.limit">> = {
+  offline: "cannot.offline",
+  "limit-reached": "cannot.limit",
+  "not-found": "cannot.device",
+};
+
 const AskContext = createContext<AskContextValue | null>(null);
 
 /** One conversation for the app: in the sheet over any screen, and on M-21. */
@@ -35,7 +45,7 @@ export function AskProvider({ children }: { children: ReactNode }) {
   const [machine] = useState(() =>
     createAskMachine({
       load: () => loadTurns(repositories),
-      answer: ({ question }) => answer.current(question),
+      answer: (asked, signal) => answer.current(asked, signal),
       save: (turns) =>
         void saveTurns(repositories, turns).then((saved) => {
           if (!saved.ok && saved.error.code !== "not-found") logError("[web/ask.save]", saved.error);
@@ -59,29 +69,50 @@ function useForgetWithHousehold(actor: AskActor): void {
   }, [actor, householdId]);
 }
 
-function useAnswer(): (question: string) => Promise<AskAnswer> {
+/** Whether a question may leave this device when it cannot answer: somebody is signed in and did not turn it off. */
+export function useMayAskOnline(): boolean {
+  const { isAvailable } = useCloud();
+  const isSignedIn = useSession((state) => state.account !== null);
+  const onDeviceOnly = usePreferences((state) => state.askOnDeviceOnly);
+  return isAvailable && isSignedIn && !onDeviceOnly;
+}
+
+type Asked = { question: string; earlier: readonly AskTurn[] };
+
+function useAnswer(): (asked: Asked, signal: AbortSignal) => Promise<AskAnswer> {
   const repositories = useRepositories();
   const queryClient = useQueryClient();
   const today = useToday();
   const online = useOnline();
+  const { ask: callAsk } = useCloud();
+  const mayAskOnline = useMayAskOnline();
   const words = useAnswerWords(today);
   const names = useCategoryNames();
   const role = useCurrentMember()?.role;
-  return async (question) => {
+  const say = (text: string): AskAnswer => ({ text, records: [], draft: null, suggestions: [] });
+  return async ({ question, earlier }, signal) => {
     // Read again for every question. An answer about yesterday's records would be a wrong one.
     const data = await queryClient.fetchQuery({ ...askDataQuery(repositories, today), staleTime: 0 });
     const records = withCategoryNames(data, (category) => names(category).name);
     const draft = draftLocally(question, records, words);
-    if (draft && role === "viewer") {
-      return { text: words.t("draft.viewer"), records: [], draft: null, suggestions: [] };
-    }
+    if (draft && role === "viewer") return say(words.t("draft.viewer"));
     const local = answerLocally(question, records, words) ?? draft;
     if (local) {
       track("ask_answered", { brain: "local", intent: local.intent, hasDraft: local.answer.draft !== null });
       return local.answer;
     }
-    const text = words.t(online ? "cannot.device" : "cannot.offline");
-    return { text, records: [], draft: null, suggestions: [] };
+    if (!mayAskOnline) return say(words.t("cannot.device"));
+    if (!online) return say(words.t("cannot.offline"));
+    const remote = await answerRemotely({ question, earlier }, { records, words, callAsk, signal });
+    if (!remote.ok) {
+      // The status only. The cause may contain what was asked.
+      logWarn(remote.error.context, remote.error.code);
+      return say(words.t(CANNOT[remote.error.code] ?? "cannot.failed"));
+    }
+    const { intent, answer } = remote.data;
+    if (answer.draft && role === "viewer") return say(words.t("draft.viewer"));
+    track("ask_answered", { brain: "remote", intent, hasDraft: answer.draft !== null });
+    return answer;
   };
 }
 

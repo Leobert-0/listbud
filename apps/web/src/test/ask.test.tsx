@@ -1,13 +1,15 @@
 import "fake-indexeddb/auto";
 import { createLocalRepositories, openDb } from "@listbud/data";
-import { newId } from "@listbud/domain";
+import { err, newId, ok } from "@listbud/domain";
 import { changeLanguage, initI18n } from "@listbud/i18n";
 import { toast } from "@listbud/ui";
+import { createMemoryHistory } from "@tanstack/react-router";
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { usePreferences } from "@/stores/preferences";
 import { useSession } from "@/stores/session";
-import { openApp, openLocalApp } from "./openApp";
+import { createFakeCloud } from "./fakeCloud";
+import { openApp, openAppWith, openLocalApp } from "./openApp";
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-25T00:00:00Z") });
@@ -56,6 +58,8 @@ describe("Ask", () => {
     const app = openApp("/ask");
     await ask(app, "Why is it so high?");
     await screen.findByText("I can only answer common questions about your records. These work now:");
+    // Without an account a connection would not help.
+    act(() => useSession.setState({ account: { userId: "sample", email: "ana@example.com" } }));
     act(() => app.network.set({ connected: false, connection: "none" }));
     await ask(app, "Why is it so high?");
     await screen.findByText("I need a connection for that one. These work now:");
@@ -237,4 +241,60 @@ it("keeps the conversation on the device, and uses new records at once", async (
   await screen.findByRole("button", { name: /^Suki/ });
   second.unmount();
   await db.delete();
+});
+
+describe("a question for the server", () => {
+  const question = "Is Meralco dearer than before?";
+  const reply = (text: string) => ok({ kind: "answer", answer: { text, records: [], draft: null, suggestions: [] } });
+  function openWithServer() {
+    const cloud = createFakeCloud({ kind: "ready" });
+    cloud.ask.mockResolvedValue(reply("It is the same as in November."));
+    const app = openAppWith(createMemoryHistory({ initialEntries: ["/ask"] }), { cloud });
+    act(() => useSession.setState({ account: { userId: "sample", email: "ana@example.com" } }));
+    return { ...app, cloud };
+  }
+
+  it("goes there only when this device cannot answer it", async () => {
+    const app = openWithServer();
+    await screen.findByText(/^Questions that this device cannot answer go to an AI service/);
+    await ask(app, "What's overdue?");
+    await within(log()).findByText(/^Internet is 5 days overdue/);
+    expect(app.cloud.ask).not.toHaveBeenCalled();
+    await ask(app, question);
+    await within(log()).findByText("It is the same as in November.");
+    expect(app.cloud.ask).toHaveBeenCalledOnce();
+  });
+
+  it("stays here when Settings say so", async () => {
+    usePreferences.setState({ askOnDeviceOnly: true });
+    const app = openWithServer();
+    await screen.findByText("Questions and answers stay on this device.");
+    await ask(app, question);
+    await screen.findByText(/^I can only answer common questions/);
+    expect(app.cloud.ask).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["limit-reached", /^You have reached the limit for today/],
+    ["not-found", /^I can only answer common questions/],
+    ["offline", /^I need a connection/],
+    ["unknown", /^I could not get an answer to that one/],
+  ] as const)("without an answer (%s) says why, and offers what works", async (code, text) => {
+    const app = openWithServer();
+    app.cloud.ask.mockResolvedValue(err({ code, messageKey: "errors:ask.failed", context: "test" }));
+    await ask(app, question);
+    await screen.findByText(text);
+    expect(screen.getAllByRole("button", { name: /\?$/ })).toHaveLength(3);
+  });
+
+  it("gives a viewer no form", async () => {
+    useSession.setState({ sampleRole: "viewer" });
+    const app = openWithServer();
+    const draft = { kind: "expense", merchant: "", categoryId: "", amountCentavos: null, spentOn: null };
+    app.cloud.ask.mockResolvedValue(
+      ok({ kind: "answer", answer: { text: "Here it is.", records: [], draft, suggestions: [] } }),
+    );
+    await ask(app, "We had lunch outside");
+    await screen.findByText("You can look at these records, but not add to them.");
+  });
 });

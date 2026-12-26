@@ -9,6 +9,7 @@ import {
 import type { Receipt, Result } from "@listbud/domain";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { type AccountClient, createAccountClient } from "./account";
+import { type Ask, createAsk } from "./ask";
 import { type Connection, createConnection } from "./connection";
 import { createHouseholdClient } from "./households";
 import { createMembers, type Members } from "./members";
@@ -30,6 +31,7 @@ export type Cloud = {
   };
   /** A photo that another phone took. */
   fetchPhoto(receipt: Receipt, size: PhotoSize): Promise<Result<Blob>>;
+  ask: Ask;
 };
 
 export function createCloud({
@@ -92,5 +94,6 @@ export function createCloud({
       },
     },
     fetchPhoto: (receipt, size) => fetchPhoto(supabase, receipt, size),
+    ask: createAsk(supabase),
   };
 }

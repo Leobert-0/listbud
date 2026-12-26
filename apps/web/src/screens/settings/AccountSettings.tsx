@@ -26,7 +26,7 @@ export function AccountSettings() {
   const { t } = useTranslation(["settings", "sync", "household"]);
   const navigate = useNavigate();
   const { isAvailable, sync } = useCloud();
-  const { uploadOnWifiOnly, setUploadOnWifiOnly } = usePreferences();
+  const { uploadOnWifiOnly, setUploadOnWifiOnly, askOnDeviceOnly, setAskOnDeviceOnly } = usePreferences();
   const isSample = useIsSample();
   const account = useSession((state) => state.account);
   const household = useHousehold();
@@ -54,6 +54,12 @@ export function AccountSettings() {
                 setUploadOnWifiOnly(wifiOnly);
                 if (!wifiOnly) void sync.now();
               }}
+            />
+            <SwitchRow
+              label={t("account.askHere")}
+              helper={t("account.askHereHelp")}
+              checked={askOnDeviceOnly}
+              onChange={setAskOnDeviceOnly}
             />
             <SettingRow label={t("account.signOut")} onPress={() => setLeaving(true)} />
           </>

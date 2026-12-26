@@ -1,4 +1,5 @@
 import type { PGlite, Transaction } from "@electric-sql/pglite";
+import { type AskModel, handleAsk } from "../functions/ask/handleAsk.ts";
 import { actAs, openTestDb } from "./openTestDb";
 
 /** The code in every email. Nothing is sent. */
@@ -17,7 +18,13 @@ const name = (text: string) => {
 };
 const literal = (text: string) => `'${text.replaceAll("'", "''")}'`;
 
-export async function createFakeProject({ confirmEmail = false } = {}): Promise<FakeProject> {
+type Options = {
+  confirmEmail?: boolean;
+  /** Who answers in the Edge Function. Without one it is "not-ready", as in the real project today. */
+  askModel?: AskModel | null;
+};
+
+export async function createFakeProject({ confirmEmail = false, askModel = null }: Options = {}): Promise<FakeProject> {
   const db = await openTestDb();
   const users = new Map<string, User>();
 
@@ -213,8 +220,22 @@ export async function createFakeProject({ confirmEmail = false } = {}): Promise<
     return { status: 200, body: { Key: `${bucket}/${file}` } };
   }
 
+  /** In the place of supabase/functions/ask/index.ts, which only Deno can run. */
+  async function ask(request: Request): Promise<Response> {
+    const person = userOf(request);
+    if (!person) return Response.json({ code: "MISSING_CREDENTIALS" }, { status: 401 });
+    const mayAsk = async () => {
+      const { rows } = await actAs(db, person, (tx) =>
+        tx.query<{ allowed: boolean }>("select public.use_ask_quota() as allowed"),
+      );
+      return rows[0]?.allowed === true;
+    };
+    return handleAsk(request, { askModel, mayAsk, log: () => {} });
+  }
+
   async function answer(request: Request): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname === "/functions/v1/ask") return ask(request);
     const [, part, , ...rest_] = url.pathname.split("/");
     const path = rest_.join("/");
     const { status, body } =

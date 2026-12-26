@@ -4,7 +4,7 @@
 
 ListBud helps a family record what it spends, keep track of monthly bills, keep photos of receipts, and see what is due next. Everything is saved on the device first, so no screen waits for the internet. The app is in English and Filipino, and amounts are in Philippine pesos.
 
-> **Status: in development.** 52 of the items in the [build plan](context/build-plan.md) are done. The [progress tracker](context/progress-tracker.md) has the details.
+> **Status: in development.** 53 of the items in the [build plan](context/build-plan.md) are done. The [progress tracker](context/progress-tracker.md) has the details.
 
 ## What works now
 
@@ -22,7 +22,7 @@ ListBud helps a family record what it spends, keep track of monthly bills, keep 
 ## Planned
 
 - Accounts, a shared household and sync, with Supabase.
-- Ask: answers to harder questions, with a connection.
+- Ask: answers to harder questions, with a connection. The app and the server function are ready, and wait for the choice of an AI provider.
 
 ## Built with
 

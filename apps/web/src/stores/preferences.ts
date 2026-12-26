@@ -34,6 +34,9 @@ type Preferences = {
   /** Photos wait for Wi-Fi. Records are small and never wait. */
   uploadOnWifiOnly: boolean;
   setUploadOnWifiOnly: (uploadOnWifiOnly: boolean) => void;
+  /** Questions that the fixed rules cannot answer are not sent to the server. */
+  askOnDeviceOnly: boolean;
+  setAskOnDeviceOnly: (askOnDeviceOnly: boolean) => void;
   /** Which forms have "More details" open. */
   detailsOpen: Partial<Record<FormName, boolean>>;
   setDetailsOpen: (form: FormName, open: boolean) => void;
@@ -60,6 +63,8 @@ export const usePreferences = create<Preferences>()(
       setHideReminderAmounts: (hideReminderAmounts) => set({ hideReminderAmounts }),
       uploadOnWifiOnly: false,
       setUploadOnWifiOnly: (uploadOnWifiOnly) => set({ uploadOnWifiOnly }),
+      askOnDeviceOnly: false,
+      setAskOnDeviceOnly: (askOnDeviceOnly) => set({ askOnDeviceOnly }),
       detailsOpen: {},
       setDetailsOpen: (form, open) => set(({ detailsOpen }) => ({ detailsOpen: { ...detailsOpen, [form]: open } })),
     }),

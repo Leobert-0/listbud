@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { ActionBand } from "@/layout/ActionBand";
 import { StackShell } from "@/layout/StackShell";
 import { useKeyboardOpen } from "@/lib/useKeyboardOpen";
-import { useAsk } from "@/providers/AskProvider";
+import { useAsk, useMayAskOnline } from "@/providers/AskProvider";
 import { AskConversation } from "./AskConversation";
 import { AskInput } from "./AskInput";
 
@@ -11,6 +11,7 @@ import { AskInput } from "./AskInput";
 export function AskScreen() {
   const { t } = useTranslation(["ask", "common"]);
   const { turns, isAnswering, send } = useAsk();
+  const mayAskOnline = useMayAskOnline();
   const keyboardOpen = useKeyboardOpen();
   const clear = () => {
     send({ type: "CLEAR" });
@@ -30,7 +31,13 @@ export function AskScreen() {
       }
       footer={
         <ActionBand
-          secondary={keyboardOpen ? null : <p className="justify-self-start text-caption text-mute">{t("privacy")}</p>}
+          secondary={
+            keyboardOpen ? null : (
+              <p className="justify-self-start text-caption text-mute">
+                {t(mayAskOnline ? "privacyOnline" : "privacy")}
+              </p>
+            )
+          }
         >
           <AskInput />
         </ActionBand>

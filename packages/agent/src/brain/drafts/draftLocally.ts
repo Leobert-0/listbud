@@ -1,11 +1,9 @@
 import type { AnswerWords } from "../../answers/words";
-import { acceptAnswer } from "../../guardrails/acceptAnswer";
-import { runLookup } from "../../lookups/runLookup";
 import type { AskRecords } from "../../records";
 import type { AskDraft } from "../../schemas";
 import { hasWords, plain } from "../../words";
 import type { LocalAnswer } from "../answerLocally";
-import { findSubject } from "../findSubject";
+import { draftAnswer } from "./draftAnswer";
 import { billNameIn, categoryIn, companyIn, shopIn } from "./findNames";
 import { takeAmount } from "./takeAmount";
 import { takeDay } from "./takeDay";
@@ -65,8 +63,7 @@ function expenseDraft(question: string, said: string, records: AskRecords, words
     // As in the form: without a date, it was today.
     spentOn: mentioned ? day : records.today,
   };
-  const candidate = { text: words.t("draft.expense"), records: [], draft, suggestions: [] };
-  const answer = acceptAnswer(candidate, { question, results: [] });
+  const answer = draftAnswer(draft, { question, about: "" }, records, words);
   return answer && { intent: "add-expense", answer };
 }
 
@@ -87,20 +84,6 @@ function billDraft(question: string, said: string, records: AskRecords, words: A
     dueOn: day,
   };
 
-  // It may be the amount of a bill that is there already. A second one would remind the family twice.
-  const subject = findSubject(plain(rest), records);
-  const found =
-    subject && subject.bills.length > 0
-      ? runLookup({ name: "list_bills", args: { search: subject.words } }, records)
-      : null;
-  const same =
-    found?.ok && found.data.name === "list_bills" ? found.data.rows.find(({ status }) => status !== "paid") : undefined;
-  const candidate = {
-    text: same ? words.t("draft.billExists", { name: same.name }) : words.t("draft.bill"),
-    records: same ? [{ entity: "billPeriods", id: same.id }] : [],
-    draft,
-    suggestions: [],
-  };
-  const answer = acceptAnswer(candidate, { question, results: found?.ok ? [found.data] : [] });
+  const answer = draftAnswer(draft, { question, about: plain(rest) }, records, words);
   return answer && { intent: "add-bill", answer };
 }

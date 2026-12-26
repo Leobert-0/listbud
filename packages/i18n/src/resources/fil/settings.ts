@@ -18,6 +18,9 @@ export const settings = {
     putOnline: "Ilagay online ang sambahayang ito",
     wifiOnly: "Sa Wi-Fi lang ipadala ang mga litrato",
     wifiOnlyHelp: "Maliliit ang mga tala, at laging ipinapadala.",
+    askHere: "Sa device na ito lang magtanong",
+    askHereHelp:
+      "Kapag naka-off, pumupunta sa isang AI service ang tanong na hindi kayang sagutin ng ListBud, kasama ang mga pangalan, petsa at halagang kailangan. Hindi kasama ang litrato, note at reference number.",
     signOut: "Mag-sign out",
     signOutAsk: "Mag-sign out?",
     signOutHelp: "Mananatili sa device na ito ang mga tala mo. Ipapadala ulit ang mga pagbabago kapag nag-sign in ka.",

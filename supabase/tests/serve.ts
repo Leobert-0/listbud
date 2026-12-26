@@ -1,13 +1,18 @@
 /**
  * The stand-in project over HTTP, to try accounts and sync in a browser or on the emulator without Docker.
  * Usage: bun run fake:cloud, and in apps/web/.env.local the address and any key that starts with sb_publishable_.
+ * With --ask, a few fixed lines take the place of the AI model.
  * Everything is gone when it stops. The code of every email is 123456.
  */
 import { createServer } from "node:http";
 import { createFakeProject } from "./fakeProject";
+import { scriptedModel } from "./scriptedModel";
 
 const PORT = 54321;
-const project = await createFakeProject({ confirmEmail: process.argv.includes("--confirm") });
+const project = await createFakeProject({
+  confirmEmail: process.argv.includes("--confirm"),
+  askModel: process.argv.includes("--ask") ? scriptedModel : null,
+});
 
 createServer(async (incoming, outgoing) => {
   const chunks: Buffer[] = [];

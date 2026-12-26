@@ -22,9 +22,12 @@ export const ask = {
   clear: "Clear",
   cleared: "Conversation cleared",
   privacy: "Questions and answers stay on this device.",
+  privacyOnline: "Questions that this device cannot answer go to an AI service. Settings can turn that off.",
   cannot: {
     offline: "I need a connection for that one. These work now:",
     device: "I can only answer common questions about your records. These work now:",
+    failed: "I could not get an answer to that one. Try again later. These work now:",
+    limit: "You have reached the limit for today. These still work:",
   },
   receipts: "Receipts",
   draft: {

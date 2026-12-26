@@ -185,6 +185,7 @@ export type AppErrorCode =
   | "conflict"
   | "invalid-data"
   | "storage-full"
+  | "limit-reached"
   | "unknown";
 export type AppError = { code: AppErrorCode; messageKey: ErrorKey; cause?: unknown; context: string };
 export type Result<T, E extends AppError = AppError> = { ok: true; data: T } | { ok: false; error: E };
@@ -413,7 +414,7 @@ A test maps every sample record to a row and back, and compares the two.
 - The local brain is data (intents, words, templates), not a chain of `if` statements.
 - Every example question in `architecture.md` has a test in both languages.
 - Every answer passes `askAnswerSchema` and `amountsAreGrounded()` before it reaches a screen. There is no way around them.
-- `RemoteBrain` receives a `callAsk` function. It does not import Supabase.
+- `answerRemotely()` receives a `callAsk` function. It does not import Supabase.
 - Adding a lookup means updating the schema, the tool list in the Edge Function, the table in `architecture.md`, and the tests.
 - No AI provider call from the app, ever.
 

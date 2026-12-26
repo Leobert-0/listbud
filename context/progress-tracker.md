@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 10 (Ask Online). Phase 9 is done, except on a real Supabase project
-**Last completed:** Item 53 Household sharing (2026-12-26). Item 54 is done except the AI provider. Phase 6 still needs one night on a real phone: see item 37
+**Last completed:** Item 55 Remote brain and lookup loop (2026-12-26). Item 54 is done except the AI provider. Phase 6 still needs one night on a real phone: see item 37
 **In progress:** Item 43 Supabase project and CLI: the part in the repository is done (feat/43-supabase-setup). Item 44 still needs the generated types
-**Next:** Item 55 Remote brain and lookup loop
+**Next:** Item 56 Ask safety and quality pass
 **Blocked:** The online project of item 43 needs the owner of a Supabase account. The steps are in `supabase/README.md`
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -145,7 +145,7 @@ Fill this in as items install packages. The planning references are in `library-
 ### Phase 10: Ask Online
 
 - [ ] 54 Ask Edge Function: everything except the AI provider is done (2026-12-26, feat/54-ask-function). `provider.ts` waits for question 5
-- [ ] 55 Remote brain and lookup loop
+- [x] 55 Remote brain and lookup loop (2026-12-26, feat/55-remote-brain). Tried with a scripted model, not with a real one
 - [ ] 56 Ask safety and quality pass
 
 ### Phase 11: Wide Layout
@@ -371,6 +371,11 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-26 | An invite code goes from the screen when the members change, and "Copied" stands on the button, not in a toast | The code is used up or cancelled then. The toast lay over Share on a phone | ui-registry.md |
 | 2026-12-26 | `openModel()` in `provider.ts` returns null until a provider is chosen. The function then answers "not-ready", before it counts, and Ask keeps to what the device can answer | Everything else can be built and tested without a key | architecture.md, library-docs.md |
 | 2026-12-26 | The schemas of Ask are in the function a second time, and a test compares them with `@listbud/agent`. The tests of `supabase` may import `agent` for that | Deno cannot resolve the packages of the workspace | architecture.md, check-deps.ts |
+| 2026-12-26 | Ask sends a question only when somebody is signed in, "Ask on this device only" is off, and the fixed rules have no answer. A line under the question says so. Without an account it says that it answers common questions, not that it needs a connection | The person knows before typing that a question may leave the phone. A connection would not help without an account | AskProvider.tsx, AccountSettings.tsx |
+| 2026-12-26 | A form from the model always comes with our own words, never with those of the model | "I saved it" next to a form would be false | draftAnswer.ts |
+| 2026-12-26 | When the model fails after a lookup, that lookup is shown in fixed words. When it fails before one, Ask says why and offers questions that work | The records are right even when the sentence was not | answerRemotely.ts |
+| 2026-12-26 | New error code `limit-reached` | "Try again later" is wrong advice when the day is used up | result.ts |
+
 
 ---
 
@@ -394,6 +399,7 @@ These were made while writing the context files. Each can still change cheaply b
 | 14 | Two cases of editing a bill where the rules may surprise someone. (a) An overdue, unpaid due date that was simply entered wrong stays after the date is corrected, because past periods are kept; today the way out is to delete the bill. (b) An amount typed for 28 December does not move along when the due date becomes 30 December. Should an edit replace a past period that is unpaid, and carry a typed amount to the new date of the same month? | Team | Before the family trial (Phase 12) |
 | 15 | On Android, records that are only on the phone have no protection when the phone runs out of space: the WebView refuses persistent storage, so Android may clear the database. Choices: (a) keep Dexie and rely on sync, which protects only families with an account; (b) Dexie plus a copy of the records in the app's own files, which Android does not clear; (c) SQLite, which needs a new native plugin. Recommended: (b), before any real family uses the app. Goes together with question 4 | Team, adviser | Before Phase 12, best before Phase 9 |
 | 16 | "Delete the household" is on the screen list of M-22 in `ui-rules.md` and in the roles table, but not in item 53 of the build plan. Item 73, after version 1, deletes an account and all household data. It cannot be undone for a whole family, and the photos need a job on the server, so it was left out. Is it needed in version 1? | Team | Item 62 |
+| 17 | Ask may send a question and the names, dates and amounts it needs to an AI service once somebody is signed in. This is on by default, as `architecture.md` says, with a line on the Ask screen and a switch in Settings. Should ListBud ask for permission before the first time instead? | Team | Before an AI provider is connected |
 
 ---
 
@@ -431,6 +437,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 - `common:leave`, `common:notBuilt`, `nav:add`, `nav:openSettings`, `bills:overdueCount` (item 12)
 - `common:spoken`, `common:form`, `common:method`, `common:search`, `bills:repeat`, `bills:reminder` (item 10)
 - **All of `packages/i18n/src/resources/fil/`** (item 07, machine-drafted). Look first at `errors.ts`, at `common.ts` under `day`, at "Sambahayan" for household, and at "pa ang kulang" for the balance
+- `settings:account.askHere`, `settings:account.askHereHelp`, `ask:privacyOnline`, `ask:cannot.failed`, `ask:cannot.limit` (item 55)
 
 ---
 
@@ -574,3 +581,4 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-26: Bug found in item 53, older than it: after "Clear this device" the reminders of the household stayed planned, because clearing the query cache does not read again what stays on the screen. Fixed in `useAfterSignIn.ts` (`resetQueries`).
 - 2026-12-26: The emulator reaches the stand-in project with `adb reverse tcp:54321 tcp:54321` and a build with `VITE_SUPABASE_URL=http://localhost:54321`. Android allows plain http to localhost in the WebView.
 - 2026-12-26: Item 54: `index.ts` was type-checked and started with Deno 2 (`npx deno`, outside the project). A session signed with the key of the project gets through, another key, an old session and no session get 401. The log had only the status and the time. **Needs a person:** the AI provider with its key and monthly limit (question 5), and `supabase functions deploy ask`.
+- 2026-12-26: Item 55 was tried in Chrome against `bun run fake:cloud --ask`, where a few fixed lines take the place of the model: an answer with its record, a made-up amount that did not reach the screen, no connection, and the switch in Settings. 360, 390 and 1024 px, English and Filipino with larger text.

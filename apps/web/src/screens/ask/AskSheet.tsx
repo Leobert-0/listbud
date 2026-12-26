@@ -3,14 +3,15 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { useAsk } from "@/providers/AskProvider";
+import { useAsk, useMayAskOnline } from "@/providers/AskProvider";
 import { AskConversation } from "./AskConversation";
 import { AskInput } from "./AskInput";
 
 /** In the root layout, for any screen. It closes when a record of an answer opens. */
 export function AskSheet() {
   const { t } = useTranslation(["ask", "common"]);
-  const { isOpen, setOpen } = useAsk();
+  const { isOpen, setOpen, turns } = useAsk();
+  const mayAskOnline = useMayAskOnline();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs again for each screen
   useEffect(() => setOpen(false), [pathname, setOpen]);
@@ -32,6 +33,9 @@ export function AskSheet() {
         </div>
         <DrawerBody className="pb-4">
           <AskConversation />
+          {mayAskOnline && turns.length === 0 ? (
+            <p className="mt-6 text-caption text-mute">{t("privacyOnline")}</p>
+          ) : null}
         </DrawerBody>
         <div className="-mx-4 border-hairline border-t px-4 pt-4">
           <AskInput autoFocus />
