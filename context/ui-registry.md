@@ -86,7 +86,7 @@ Status `built`, in the gallery sections Money and dates, Badges, List, Category 
 | Component | Props | Notes |
 |---|---|---|
 | Card | `as`, `className` | Cannot be tapped. A group that can is a ListRow |
-| ListCard / ListRow | `label`; `leading`, `title`, `subtitle`, `trailing`, `onPress`, `disabled` | One card per list. The whole row is the target |
+| ListCard / ListRow | `label`; `leading`, `title`, `subtitle`, `trailing`, `onPress`, `disabled` | One card per list. The whole row is the target. `trailing` goes below when it does not fit beside the longest word |
 | SectionHeading | `title`, `action` | A real `h2`, with no label above it |
 | StatusBadge | `status` | The only way to show a bill status. Wrap it in `Swap` where it can change |
 | LabelBadge | text | 10 px, for "Sample data" |

@@ -9,7 +9,7 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 **Phase:** 12 (Release). Phase 10 waits for the choice of an AI provider, and Phase 8 and 9 for a real Supabase project
 **Last completed:** Item 62 Screenshot pass (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
 **In progress:** Item 43 Supabase project and CLI: the part in the repository is done (feat/43-supabase-setup). Item 44 still needs the generated types
-**Next:** Item 64 Device QA. Item 63 waits for a native speaker of Filipino
+**Next:** Item 65 Release build. Item 63 waits for a native speaker of Filipino, and item 64 for two real phones
 **Blocked:** The online project of item 43 needs the owner of a Supabase account. The steps are in `supabase/README.md`
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -160,7 +160,7 @@ Fill this in as items install packages. The planning references are in `library-
 - [x] 61 Sample household (2026-12-26, feat/61-sample-household)
 - [x] 62 Screenshot pass (2026-12-26, feat/62-screenshots)
 - [ ] 63 Accessibility and Impeccable pass: everything except the native speaker is done (2026-12-26, feat/63-accessibility)
-- [ ] 64 Device QA
+- [ ] 64 Device QA: done on the emulator (2026-12-26, feat/64-device-qa). Two real phones and one night wait for a person; the list is under the Device QA Log
 - [ ] 65 Release build
 
 ### After Version 1 (Phases 13 to 16)
@@ -400,6 +400,8 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-26 | A focused control keeps 4.5 rem free above it and 9 rem below it, in windows at least 28 rem high | With the Tab key, rows went under the title bar, the tab bar and the Save button | packages/ui/src/styles/base.css |
 | 2026-12-26 | In the wide layout the page and its panel are one `main`, and the title bar of a panel is not a second banner | A screen reader lists these parts, and two of the same kind say nothing | layout/StackShell.tsx |
 | 2026-12-26 | The large amount field shows focus as a thicker line under it, not as an outline | It has no box, and the line is what makes it a field. It does not move the layout | AmountField.tsx |
+| 2026-12-26 | After a failed opening, the database is closed so that the next read or save opens it again | A full phone closes it, and Dexie kept that error until a restart. "Free some space, then try again" did not work | packages/data/src/db.ts |
+| 2026-12-26 | A row of a list puts its amount below the name when the longest word and the amount do not fit side by side | At 130 percent text a name broke inside a word: "Supermarke-t". Nothing changes at the usual sizes | ListRow.tsx |
 
 ---
 
@@ -472,6 +474,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 
 | Date | Phone model | Android | Item | Camera and picker | Notifications | Notes |
 |---|---|---|---|---|---|---|
+| 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 64 | Take a photo and save it; the picker opens and Back closes it | Not tried this time, see 37 and 38 | WebView, debug build. Clean install, and an update that kept every record. Cold start 2.1 to 2.5 s in five tries. Android text at 130 percent in both languages: nothing wider than the screen on 15 screens. Two devices with Chrome and the stand-in project: records made without a connection on both sides were on both afterwards, none twice. Full phone: three faults found and fixed, see the notes |
 | 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 63 | Not tried | Not tried | TalkBack 17, in English: swiped through parts of Home, Bills, Add a bill, Reports, Expenses, Receipts, Reminders, Ask, Household, Settings, Budgets and Categories, and read what it says in its log. Rows, chips, switches and amounts have a name and a role. Not done with a finger, by a person who uses it, or in Filipino |
 | 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 43 to 53 | Not tried | After leaving a household, Android had no reminders planned | Filipino, larger text, with the stand-in project. Create an account, put the household online, invite. Copy reaches the clipboard, Share opens the sheet with the code. A second person joined from Chrome |
 | 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 42 | Not tried | Not tried | Airplane mode, Filipino, larger text. A sentence filled in an expense. The shop that was typed was still there after the app was closed by force. Saved from the sheet. Fixed: a sheet that opened with the keyboard stayed short after it closed |
@@ -485,6 +488,20 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 | 2026-12-25 | Emulator at 720 x 1280 (360 x 640 px) | 17 | 20 | Not tried | Not tried | Add an expense from Home with real taps: 4 taps and an amount. With the keyboard open, 341 px are left: amount, the first row of categories and Save are visible. With a slow keyboard Android scrolled the amount under the title bar; fixed and tried 10 times |
 | 2026-12-25 | Emulator, 720 x 1560, 2 GB | 17 | 16 to 21 | Not tried | Not tried | Airplane mode, Filipino, larger text. Larger text survives a restart. Back closes the keyboard, the sheet, then the screen |
 | 2026-12-25 | vivo V2038 (6 GB) | 13 | 04 | Works: take, choose, cancel, and take or cancel after Android closed the app | Arrived within seconds of its time | WebView 159. File write, read and delete work. Network shows Wi-Fi; offline not tried on the phone |
+
+### Item 64: What a Person Still Has to Check
+
+On two real Android phones, one of them cheap. Add a row above for each phone.
+
+- [ ] Install the APK. Note the time from the tap on the icon to Home.
+- [ ] Airplane mode: add a bill, a payment and an expense, close the app from the list of recent apps, open it again.
+- [ ] Camera with a real receipt: the text can be read after zooming in. Then the photo picker.
+- [ ] Reminders: set one for the next morning, lock the phone, and leave it for the night. Note when it came. This also finishes item 37.
+- [ ] Phones that stop apps in the background (vivo, Oppo, Xiaomi, realme): the same after swiping the app away.
+- [ ] Back button on a form, a sheet and a photo.
+- [ ] The largest text of Android, and "Larger text" in Settings.
+- [ ] Filipino on every tab.
+- [ ] Both phones in one household, on the real project: one on mobile data with "Send photos on Wi-Fi only" turned on.
 
 ---
 
@@ -629,3 +646,7 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-26: Accepted detector finding: `flat-type-hierarchy` on Receipts and Reminders. The sizes 16, 18 and 20 px come from `DESIGN.md`.
 - 2026-12-26: Fixed in item 63: focused rows under the bars, sort buttons narrower than 48 px, an empty heading on the wide page for a draft, a second banner, buttons outside `main`, an English key name after "Notifications", and "1990 pesos over 7990 pesos" read without a pause on Budgets.
 - 2026-12-26: **Needs a native speaker:** every Filipino string, starting with the review list above. Item 63 is ticked after that.
+- 2026-12-26: Item 64, the full phone: the disk of the emulator was filled with an empty file. Fixed: (1) after "Your phone is full", saving failed until a restart, also with space again; (2) a photo that did not fit said "Try again" in place of "Your phone is full"; (3) such a photo left its first part behind, which the app would have shown as the whole one. Afterwards, on the emulator: the message, the typed amount and the photo stay, and the same button saves once there is space.
+- 2026-12-26: To fill the emulator: `adb shell fallocate -l <size> /data/local/tmp/fill`, and keep writing small files, because Android empties caches to make space. Delete them afterwards.
+- 2026-12-26: Airplane mode does not cut `adb reverse`. To try the app without the stand-in project, use `adb reverse --remove tcp:54321` as well.
+- 2026-12-26: A change from another device can take up to a minute to show while the app is open. It took 49 s once.
