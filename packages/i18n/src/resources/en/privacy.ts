@@ -17,7 +17,7 @@ export const privacy = {
   },
   ask: {
     title: "Ask",
-    text: "Most questions are answered on this device. When you are signed in, a question that it cannot answer goes to an AI service, with the names, dates and amounts it needs. Photos, notes and reference numbers are never sent. You can turn this off in Settings.",
+    text: "Ask answers questions on this device using your household records. Your questions and answers stay here, even when you sign in.",
   },
   erase: {
     title: "Erasing",

@@ -16,7 +16,7 @@ export const privacy = {
   },
   ask: {
     title: "Ask",
-    text: "Karamihan ng tanong ay sinasagot sa device na ito. Kapag naka-sign in ka, pumupunta sa isang AI service ang tanong na hindi nito kayang sagutin, kasama ang mga pangalan, petsa at halagang kailangan. Hindi kailanman ipinapadala ang litrato, note at reference number. Puwede mo itong i-off sa Settings.",
+    text: "Dito sa device na ito sumasagot ang Ask gamit ang mga tala ng sambahayan mo. Dito lang nananatili ang mga tanong at sagot mo kahit naka-sign in ka.",
   },
   erase: {
     title: "Pagbura",

@@ -6,7 +6,7 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 
 ## Current Status
 
-**Phase:** 12 (Release). Phase 10 waits for the choice of an AI provider, and Phase 8 and 9 for a real Supabase project
+**Phase:** 12 (Release). Online Ask is deferred. Phases 8 and 9 still need hosted verification.
 **Last completed:** Item 62 Screenshot pass (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
 **In progress:** Item 43 Supabase project and CLI: the part in the repository is done (feat/43-supabase-setup). Item 44 still needs the generated types
 **Next:** The parts that need a person: a native speaker of Filipino (63), two real phones (64), the signing key, hosting and the release gates (65)
@@ -144,9 +144,9 @@ Fill this in as items install packages. The planning references are in `library-
 
 ### Phase 10: Ask Online
 
-- [ ] 54 Ask Edge Function: everything except the AI provider is done (2026-12-26, feat/54-ask-function). `provider.ts` waits for question 5
+- [ ] 54 Ask Edge Function. Live provider and deployment deferred beyond version 1.
 - [x] 55 Remote brain and lookup loop (2026-12-26, feat/55-remote-brain). Tried with a scripted model, not with a real one
-- [ ] 56 Ask safety and quality pass: the 40 questions pass with a model that lies on purpose (2026-12-26, feat/56-ask-safety). The same questions with the real model wait for question 5
+- [ ] 56 Ask safety checks pass with a scripted provider. Live model tests deferred beyond version 1.
 
 ### Phase 11: Wide Layout
 
@@ -233,6 +233,7 @@ These were made while writing the context files. Each can still change cheaply b
 
 | Date | Decision | Reason | Files |
 |---|---|---|---|
+| 2026-12-26 | Free services only. Email sign-in, no Google, no online Ask, household deletion in item 73 | Owner decision on questions 5, 8, 16 and 17. The old Ask preference cannot send a question online. Review consent again before any future provider. | project-overview.md, architecture.md, build-plan.md, ui-rules.md, ui-registry.md |
 | 2026-12-25 | Bun uses the `hoisted` layout and exact versions (`bunfig.toml`) | New Bun workspaces default to `isolated`. The Android project that Capacitor generates points into `node_modules` | bunfig.toml |
 | 2026-12-25 | Biome skips Markdown, `.claude/` and `.impeccable/` | Its formatter rewrites the context files and `DESIGN.md`, which must not be edited | biome.json |
 | 2026-12-25 | `.claude/` is not committed; `.impeccable/config.json` is | The skill and its hook are installed per machine with `npx impeccable install`. The font exceptions are shared | .gitignore |
@@ -417,10 +418,8 @@ These were made while writing the context files. Each can still change cheaply b
 | 2 | Team members and adviser for `project-overview.md` | Team | Before any submission |
 | 3 | Which other Android phones will be used for testing? Since 2026-12-25 the everyday checks use an emulator, at the owner's request. A real phone, best a low-end one, is still needed for speed, the real camera and overnight reminders | Team | Item 04 |
 | 4 | Is Dexie accepted as the local database, or does the project require SQLite? Item 22 is built with Dexie, as decided below. Another database would replace `packages/data/src/local/` and the `repository.ts` files; the screens would not change | Team, adviser | As early as possible |
-| 5 | AI provider and monthly budget for Ask. It must support tool calls and not train on the data | Team | Item 54 |
 | 6 | SMTP provider for account emails | Team | Item 47 |
 | 7 | Where the browser version is hosted, and its address | Team | Item 65 |
-| 8 | Sign in with Google as well as email? It needs a deep link back into the APK | Team | Item 47 |
 | 9 | Budgets, export and the viewer role are additions to the brief. Keep them in version 1? | Team | Items 34, 35, 53 |
 | 10 | Which families will try the app, and how is their consent recorded? | Team | Phase 12 |
 | 11 | Check the two survey figures in `project-overview.md` against the PSA release | Team | Before any paper or pitch |
@@ -428,12 +427,12 @@ These were made while writing the context files. Each can still change cheaply b
 | 13 | Must an expense show who added it? `ui-rules.md` (M-11) lists "added by", but the record only has "paid by". Adding it changes the data model, so decide before item 22 if possible | Team | Item 22 |
 | 14 | Two cases of editing a bill where the rules may surprise someone. (a) An overdue, unpaid due date that was simply entered wrong stays after the date is corrected, because past periods are kept; today the way out is to delete the bill. (b) An amount typed for 28 December does not move along when the due date becomes 30 December. Should an edit replace a past period that is unpaid, and carry a typed amount to the new date of the same month? | Team | Before the family trial (Phase 12) |
 | 15 | On Android, records that are only on the phone have no protection when the phone runs out of space: the WebView refuses persistent storage, so Android may clear the database. Choices: (a) keep Dexie and rely on sync, which protects only families with an account; (b) Dexie plus a copy of the records in the app's own files, which Android does not clear; (c) SQLite, which needs a new native plugin. Recommended: (b), before any real family uses the app. Goes together with question 4 | Team, adviser | Before Phase 12, best before Phase 9 |
-| 16 | "Delete the household" is on the screen list of M-22 in `ui-rules.md` and in the roles table, but not in item 53 of the build plan. Item 73, after version 1, deletes an account and all household data. It cannot be undone for a whole family, and the photos need a job on the server, so it was left out. Is it needed in version 1? | Team | Item 62 |
-| 17 | Ask may send a question and the names, dates and amounts it needs to an AI service once somebody is signed in. This is on by default, as `architecture.md` says, with a line on the Ask screen and a switch in Settings. Should ListBud ask for permission before the first time instead? | Team | Before an AI provider is connected |
 
 ---
 
 ## Filipino Strings Needing Native Review
+
+- Review the new on-device wording in `privacy.ask.text` (2026-12-26).
 
 _List i18n keys whose Filipino value is missing or machine-drafted. Remove them once reviewed._
 
@@ -512,6 +511,8 @@ On two real Android phones, one of them cheap. Add a row above for each phone.
 ---
 
 ## Notes
+
+- 2026-12-26: Items 41–65 merged into `dev` in order through PRs #13–#37. The tree matched `ee48d1d`. The remaining release checks still apply.
 
 _Add notes here as the build progresses: workarounds, patterns, anything that differs from the context files._
 

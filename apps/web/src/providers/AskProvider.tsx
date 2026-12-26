@@ -71,12 +71,12 @@ function useForgetWithHousehold(actor: AskActor): void {
   }, [actor, householdId]);
 }
 
-/** Whether a question may leave this device when it cannot answer: somebody is signed in and did not turn it off. */
+/** A session and a preference from a previous build cannot enable a service on their own. */
 export function useMayAskOnline(): boolean {
-  const { isAvailable } = useCloud();
+  const { isAvailable, supportsOnlineAsk } = useCloud();
   const isSignedIn = useSession((state) => state.account !== null);
   const onDeviceOnly = usePreferences((state) => state.askOnDeviceOnly);
-  return isAvailable && isSignedIn && !onDeviceOnly;
+  return supportsOnlineAsk && isAvailable && isSignedIn && !onDeviceOnly;
 }
 
 type Asked = { question: string; earlier: readonly AskTurn[] };

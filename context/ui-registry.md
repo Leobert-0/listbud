@@ -174,7 +174,7 @@ Status `built`.
 | PasswordForm, ConfirmEmailForm, ResetForm | `apps/web/src/screens/welcome/` | The forms of M-02. A code from an email finishes a new account and a new password |
 | JoinStep | `apps/web/src/screens/welcome/JoinStep.tsx` | The invite code, in M-03 and for a device that has records already |
 | RecordsChoiceScreen | `apps/web/src/screens/welcome/RecordsChoiceScreen.tsx` | `/sign-in/records`. What happens to the records on this device. Rows for the choices, a dialog before anything moves |
-| AccountSettings | `apps/web/src/screens/settings/AccountSettings.tsx` | The Account group of M-23, with the switches for photos on Wi-Fi and "Ask on this device only". Hidden in a build without a project |
+| AccountSettings | `apps/web/src/screens/settings/AccountSettings.tsx` | The Account group of M-23, with the Wi-Fi photo switch. Version 1 hides the online Ask switch. Hidden in a build without a project |
 
 ### Shells and navigation (item 12)
 
@@ -279,7 +279,7 @@ Status `built` (items 41 and 42). All in `apps/web/src/screens/ask/`.
 | Component | Notes | Used by |
 |---|---|---|
 | Ask button | Header icon button, `message-square-text`, named "Ask about your records". Part of AppShell | AppShell, SidebarShell |
-| AskSheet | Drawer at full height with the conversation, "Full screen" and a close icon. On the canvas colour, so record cards look as on M-21. In the root layout; `useAsk().setOpen(true)` opens it. It closes when the screen changes. Before the first question it says that questions may go to an AI service, when they may | Any screen |
+| AskSheet | Drawer at full height with the conversation, "Full screen" and a close icon. On the canvas colour, so record cards look as on M-21. In the root layout; `useAsk().setOpen(true)` opens it. It closes when the screen changes. Version 1 keeps all questions on the device | Any screen |
 | AskConversation | Questions, answers, records, suggestions, waiting and failure; a `log`, so new answers are announced. The last question scrolls to the top | M-21, AskSheet, SidePanel |
 | Answer | `turn`, `records`, `isLatestDraft`. The text, the records and the form of one answer. After Save or Discard it moves into view and takes the focus | AskConversation |
 | AnswerRecords | `refs`, `records`. Bills, payments and expenses as normal rows, receipts as small photos. Shows them as they are now, and leaves out deleted ones | AskConversation |
@@ -300,7 +300,7 @@ Status `built` (items 41 and 42). All in `apps/web/src/screens/ask/`.
 | SyncProblems | `apps/web/src/screens/sync/SyncProblems.tsx`. A ListCard with what the server refused and why, and one "Try again" (slate) | M-24 |
 | SettingRow, SwitchRow | `packages/ui/src/components/setting-row/SettingRow.tsx`. A row that opens a screen, with a value and a chevron; and a row that is a switch, with an optional `helper`, whose whole height is the touch target | M-20, M-23 |
 | IconPicker | `packages/ui/src/components/icon-picker/IconPicker.tsx`. The 16 category pictures as radio buttons, each with a name for screen readers | M-19 |
-| AboutSettings, PrivacyScreen | `apps/web/src/screens/settings/AboutSettings.tsx`, `apps/web/src/screens/privacy/PrivacyScreen.tsx`. The version and the privacy notice. Without a project the parts about the server are left out | M-23 |
+| AboutSettings, PrivacyScreen | `apps/web/src/screens/settings/AboutSettings.tsx`, `apps/web/src/screens/privacy/PrivacyScreen.tsx`. The version and privacy notice explain on-device Ask, including after sign-in. Without a project the parts about the server are left out | M-23 |
 | ReadingSettings | `apps/web/src/screens/settings/ReadingSettings.tsx`. Language, larger text, reduce motion | M-01, M-23 |
 | useChangeCategory, useAddCategory | `apps/web/src/lib/categoryQueries.ts`. A switch shows its change at once; a failure puts it back and says why | M-19 |
 

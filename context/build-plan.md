@@ -530,6 +530,8 @@ All items in this phase use sample repositories. Compositions are in `ui-rules.m
 
 ## Phase 10: Ask Online
 
+Version 1 uses on-device Ask only. Keep the scripted tests for this phase. Provider selection, deployment and live model checks are deferred.
+
 ### 54 Ask Edge Function
 
 **Logic (cloud):** `ask` function with sign-in check, daily limit, system prompt, provider adapter, time limit of 20 seconds.
@@ -670,7 +672,7 @@ These phases are planned so the architecture leaves room for them. Detail them w
 **Release gates before anyone outside the team uses the app with real records:**
 - [ ] Every table and the storage bucket have access tests that pass.
 - [ ] No secret key in the repository, the APK or the browser build.
-- [ ] Privacy notice written for RA 10173, including the AI provider's name.
+- [ ] Privacy notice reviewed for RA 10173. Version 1 has no AI provider.
 - [ ] Custom SMTP set up for account emails.
 - [ ] A backup of the Supabase database has been restored once as a test.
 - [ ] Filipino copy reviewed by a native speaker.

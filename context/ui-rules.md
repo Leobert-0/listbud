@@ -266,9 +266,9 @@ Applies to M-13 and M-15.
 - The answer comes first, in one to three sentences. The records it used follow as normal list rows that open.
 - A draft is the same form as M-06 or M-10, filled in, inside the conversation. Buttons: "Save bill" and "Discard". Fields Ask could not fill are empty and marked "Add this".
 - While waiting for the server, show "Looking through your records" with a small loader. After 8 seconds, add "Still working" and a Cancel button.
-- Offline and not understood: "I need a connection for that one. These work now:" and three example chips.
+- Offer up to three example questions when the device cannot answer.
 - At most three suggestions, and only questions Ask can answer.
-- A line at the bottom of M-21 says what leaves the phone, with a link to the setting.
+- A link at the bottom of M-21 opens Privacy and says that questions and answers stay on this device.
 
 ---
 
@@ -523,18 +523,18 @@ Top-to-bottom composition of every screen. Use these components (names from `ui-
 1. Conversation.
 2. Suggestions, at most three.
 3. Field and Send button, fixed above the keyboard.
-4. One line about privacy with a link.
+4. One line about on-device privacy.
 
 ### M-22 Household (StackShell)
 
 1. Household name.
 2. Members with role.
 3. Owner: "Invite someone" shows the code in Space Mono, large, with Copy and Share.
-4. Danger section: leave, delete household.
+4. Danger section for leaving. Household deletion is deferred to item 73.
 
 ### M-23 Settings (StackShell)
 
-Grouped lists: Language, Larger text, Reduce motion; Reminders, Budgets, Categories; Household, Sync, Upload photos on Wi-Fi only; Export; Ask on this device only; Privacy, About, Sample data tools (development only); Sign out.
+Grouped lists: Language, Larger text, Reduce motion; Reminders, Budgets, Categories; Household, Sync, Upload photos on Wi-Fi only; Export; Privacy, About, Sample data tools (development only); Sign out.
 
 ### M-24 Sync (StackShell)
 

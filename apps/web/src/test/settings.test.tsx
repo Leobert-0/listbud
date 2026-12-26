@@ -17,6 +17,13 @@ beforeEach(async () => {
 });
 
 describe("reading settings", () => {
+  it("shows photo sync but no online Ask control in version 1", async () => {
+    useSession.setState({ account: { userId: "sample", email: "ana@example.com" } });
+    openApp("/settings");
+    await screen.findByRole("switch", { name: /Wi-Fi/ });
+    expect(screen.queryByRole("switch", { name: /Ask/ })).toBeNull();
+  });
+
   it("work at once on every screen, and are still there after a restart", async () => {
     const { user, unmount } = openApp("/settings");
     await user.click(await screen.findByRole("switch", { name: "Larger text" }));
@@ -58,6 +65,7 @@ describe("the privacy notice", () => {
     await user.click(await screen.findByRole("link", { name: "How ListBud keeps your records" }));
     await waitFor(() => expect(path()).toBe("/welcome/privacy"));
     await screen.findByRole("heading", { name: "With an account" });
+    await screen.findByText(/Ask answers questions on this device/);
   });
 });
 

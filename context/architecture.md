@@ -28,7 +28,7 @@ How ListBud is built: stack, monorepo layout, package boundaries, data flow, the
 | Local database | **Dexie** over IndexedDB | The same code in the browser and in the Android WebView |
 | Local files | **@capacitor/filesystem** on Android; blobs in Dexie in a browser | Behind one `FileStore` interface |
 | Backend | **Supabase** | PostgreSQL, Auth, Storage, one Edge Function |
-| AI model | Provider to be decided | Called only from the `ask` Edge Function |
+| AI model | Deferred | Scripted tests only in version 1 |
 | Internationalisation | **i18next** plus **react-i18next** | English (`en`) default, Filipino (`fil`) |
 | Fonts | **Inter**, **Space Grotesk**, **Space Mono** | Self-hosted from Fontsource packages |
 | Toasts | **sonner** | Through the shadcn wrapper |
@@ -652,6 +652,8 @@ export function sumCentavos(amounts: readonly Centavos[]): Centavos {
 
 ## Ask
 
+**Version 1** runs on the device only. All app adapters set `supportsOnlineAsk` to false, regardless of sign-in and saved preferences. The remote flow below describes the deferred implementation exercised with scripted tests.
+
 ### Purpose
 
 Ask answers questions about the household's own records and turns a sentence into a filled-in form. It is the fastest way to a fact, not a character. It has no name beyond "Ask", no face and no small talk.
@@ -970,7 +972,7 @@ export async function noteChange(
 
 1. The text goes to `askMachine`. `LocalBrain` tries first.
 2. If it answers, the text and the record rows are shown.
-3. If not, and the person is online and signed in, `answerRemotely()` sends the question, the language, the names of the categories and the last 10 turns, without their records, to the `ask` function.
+3. In version 1, an unsupported question gets local examples. Only in tests with online Ask enabled can `answerRemotely()` pass the question and context to the scripted service.
 4. The function returns lookups. `runTool()` checks each with `askToolCallSchema`, runs it on local data, and sends the results back. At most four rounds.
 5. The final answer is parsed with `askAnswerSchema` and checked by `amountsAreGrounded()`.
 6. The turn is saved to the local conversation. `track("ask_answered")` records the brain and the intent, not the text.
@@ -1277,7 +1279,7 @@ Secrets: `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, set with `supabase secrets 
 - **Least data.** No full account or card numbers. No contacts. No location. GPS data is removed from photos.
 - **Access.** Row Level Security on every table and on Storage. Each rule has a test with a stranger, a viewer and a member.
 - **Secrets.** Only the publishable key and the project URL are in the app.
-- **AI.** Questions and lookup results go to the model provider only when the local brain cannot answer. Settings explains this and has a switch that keeps Ask on the device. Pick a provider that does not train on the data, and name it in the privacy notice.
+- **Ask.** Questions and lookup results stay on the device. Revisit consent, provider terms and the notice before any future online use.
 - **Logs.** No names, amounts, notes, shop names or questions in logs.
 - **Signing out** asks whether to keep or remove the records on the device, and warns when changes have not been sent.
 - **Account deletion** must be possible from inside the app before a Play Store release.

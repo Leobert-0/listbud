@@ -72,11 +72,11 @@ describe("Ask", () => {
     const app = openApp("/ask");
     await ask(app, "Why is it so high?");
     await screen.findByText("I can only answer common questions about your records. These work now:");
-    // Without an account a connection would not help.
+    // Signing in while offline does not make this a question for a server.
     act(() => useSession.setState({ account: { userId: "sample", email: "ana@example.com" } }));
     act(() => app.network.set({ connected: false, connection: "none" }));
     await ask(app, "Why is it so high?");
-    await screen.findByText("I need a connection for that one. These work now:");
+    await waitFor(() => expect(screen.getAllByText(/^I can only answer common questions/)).toHaveLength(2));
     expect(screen.getAllByRole("button", { name: /\?$/ })).toHaveLength(3);
   });
 
@@ -262,13 +262,23 @@ it("keeps the conversation on the device, and uses new records at once", async (
 describe("a question for the server", () => {
   const question = "Is Meralco dearer than before?";
   const reply = (text: string) => ok({ kind: "answer", answer: { text, records: [], draft: null, suggestions: [] } });
-  function openWithServer() {
+  function openWithServer(onlineAsk = true) {
     const cloud = createFakeCloud({ kind: "ready" });
+    cloud.supportsOnlineAsk = onlineAsk;
     cloud.ask.mockResolvedValue(reply("It is the same as in November."));
     const app = openAppWith(createMemoryHistory({ initialEntries: ["/ask"] }), { cloud });
     act(() => useSession.setState({ account: { userId: "sample", email: "ana@example.com" } }));
     return { ...app, cloud };
   }
+
+  it("keeps unsupported questions local in version 1 even with an account and the old preference", async () => {
+    usePreferences.setState({ askOnDeviceOnly: false });
+    const app = openWithServer(false);
+    await screen.findByText("Questions and answers stay on this device.");
+    await ask(app, question);
+    await screen.findByText(/^I can only answer common questions/);
+    expect(app.cloud.ask).not.toHaveBeenCalled();
+  });
 
   it("goes there only when this device cannot answer it", async () => {
     const app = openWithServer();

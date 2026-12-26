@@ -26,7 +26,7 @@ import { useSession } from "@/stores/session";
 export function AccountSettings() {
   const { t } = useTranslation(["settings", "sync", "household"]);
   const navigate = useNavigate();
-  const { isAvailable, sync } = useCloud();
+  const { isAvailable, supportsOnlineAsk, sync } = useCloud();
   const { uploadOnWifiOnly, setUploadOnWifiOnly, askOnDeviceOnly, setAskOnDeviceOnly } = usePreferences();
   const isSample = useIsSample();
   const account = useSession((state) => state.account);
@@ -60,12 +60,14 @@ export function AccountSettings() {
                 if (!wifiOnly) void sync.now();
               }}
             />
-            <SwitchRow
-              label={t("account.askHere")}
-              helper={t("account.askHereHelp")}
-              checked={askOnDeviceOnly}
-              onChange={setAskOnDeviceOnly}
-            />
+            {supportsOnlineAsk ? (
+              <SwitchRow
+                label={t("account.askHere")}
+                helper={t("account.askHereHelp")}
+                checked={askOnDeviceOnly}
+                onChange={setAskOnDeviceOnly}
+              />
+            ) : null}
             <SettingRow label={t("account.signOut")} onPress={() => setLeaving(true)} />
           </>
         ) : (

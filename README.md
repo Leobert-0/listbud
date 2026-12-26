@@ -23,7 +23,7 @@ ListBud helps a family record what it spends, keep track of monthly bills, keep 
 ## Planned
 
 - Accounts, a shared household and sync, with Supabase.
-- Ask: answers to harder questions, with a connection. The app and the server function are ready, and wait for the choice of an AI provider.
+- Online Ask is deferred. Version 1 keeps questions and answers on the device, including after email sign-in.
 
 ## Built with
 

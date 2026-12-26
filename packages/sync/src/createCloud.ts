@@ -31,6 +31,8 @@ export type Cloud = {
   };
   /** A photo that another phone took. */
   fetchPhoto(receipt: Receipt, size: PhotoSize): Promise<Result<Blob>>;
+  /** Version 1 has no model provider. Only scripted tests enable online answers. */
+  supportsOnlineAsk: boolean;
   ask: Ask;
 };
 
@@ -94,6 +96,7 @@ export function createCloud({
       },
     },
     fetchPhoto: (receipt, size) => fetchPhoto(supabase, receipt, size),
+    supportsOnlineAsk: false,
     ask: createAsk(supabase),
   };
 }
