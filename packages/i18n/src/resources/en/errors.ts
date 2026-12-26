@@ -72,6 +72,8 @@ export const errors = {
     storageFull: "Your phone is full. Free some space, then try again.",
     failed: "The photo could not be saved. Try again.",
     missing: "This photo is not on this device",
+    needsConnection: "This photo shows when you have a connection",
+    notSent: "This photo is still on the phone that took it",
     pdfTooLarge: "This PDF is larger than 5 MB. Choose a smaller one, or take a photo of it.",
     notAPhoto: "This file could not be opened as a photo. Choose another one.",
   },

@@ -12,4 +12,5 @@ export type * from "./repositories";
 export { createSampleRepositories } from "./sample/createSampleRepositories";
 export { createInbox, type Inbox } from "./sync/inbox";
 export { type Change, createOutbox, type Outbox, SYNC_ORDER, waitAfter } from "./sync/outbox";
+export { createPhotoQueue, type PhotoQueue } from "./sync/photoQueue";
 export type { AnyRecord, SyncedEntity } from "./sync/recordTables";

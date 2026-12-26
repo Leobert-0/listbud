@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 8 (Supabase Foundation)
-**Last completed:** Item 50 Pull (2026-12-26). Two phones and the server are the same after 500 random edits with a bad connection. Phase 6 still needs one night on a real phone: see item 37
+**Last completed:** Item 51 Receipt upload and download (2026-12-26). Item 50: Two phones and the server are the same after 500 random edits with a bad connection. Phase 6 still needs one night on a real phone: see item 37
 **In progress:** Item 43 Supabase project and CLI: the part in the repository is done (feat/43-supabase-setup). Item 44 still needs the generated types
-**Next:** Item 51 Receipt upload and download
+**Next:** Item 52 Conflicts and sync screen (M-24)
 **Blocked:** The online project of item 43 needs the owner of a Supabase account. The steps are in `supabase/README.md`
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -138,7 +138,7 @@ Fill this in as items install packages. The planning references are in `library-
 - [x] 48 Outbox runner (2026-12-26, feat/48-outbox-runner)
 - [x] 49 Push (2026-12-26, feat/49-push)
 - [x] 50 Pull (2026-12-26, feat/50-pull)
-- [ ] 51 Receipt upload and download
+- [x] 51 Receipt upload and download (2026-12-26, feat/51-receipt-sync)
 - [ ] 52 Conflicts and sync screen (M-24)
 - [ ] 53 Household sharing (M-22)
 
@@ -352,6 +352,8 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-26 | Suggestions are tried on the records before they are offered | "Only questions Ask can answer" is then also true for a bill with an unusual name | packages/agent/src/brain/workingQuestions.ts |
 | 2026-12-26 | Clearing the conversation has Undo instead of a question. A question without an answer is not saved, and the last 100 turns are kept | Undo is what the rest of the app does. The conversation is a help, not a record | packages/agent/src/conversation/askMachine.ts |
 | 2026-12-26 | A draft may have no name and no category | "I have a bill of 500 due tomorrow" is worth a form. The form does not save without them | architecture.md, packages/agent/src/schemas.ts |
+| 2026-12-26 | `remotePath` is gone from receipts, and `uploadStatus` stays on the device | The path follows from the household, the year and the ID. A phone that wrote it after an upload changed the record by itself, and that could look like a conflict between two people | 0010_receipt_thumbnails.sql, photos.ts |
+| 2026-12-26 | The small photo is sent too | Otherwise the grid of another phone would load every large photo | 0010_receipt_thumbnails.sql |
 | 2026-12-26 | Pull reads on after the last row, not at a row number as the first sample did | A record that is edited between two pages would make the pull miss another one for good | pull.ts, library-docs.md |
 | 2026-12-26 | A new account and a new password use a 6-digit code from an email, not a link | A link opens the browser, and the APK has no address of its own. The person stays in the app | context/architecture.md, supabase/templates |
 | 2026-12-26 | Records that are added to another household do not bring budgets and changed categories | That household has its own, and only its owner sets budgets | movedRecords.ts |
@@ -403,6 +405,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 - Tab labels: Home, Bills, Gastos, Resibo, Ulat
 - Example strings in `code-standards.md` (`bills.ts`)
 - Example questions for Ask in `architecture.md`
+- `settings:account.wifiOnly`, `errors:files.needsConnection`, `errors:files.notSent` (item 51)
 - `welcome:records`, the codes in `welcome:account`, `settings:account`, and the new ones in `errors:account`, `errors:network` (item 47)
 - `ask:draft`, `ask:emptyAdd`, and the Filipino words in `packages/agent/src/brain/drafts/` (item 42)
 - The rest of the `ask` namespace: `ask:short`, `ask:empty`, `ask:cannot`, `ask:looking`, `ask:example.toPay`, `ask:example.budget` (item 41)
@@ -554,3 +557,4 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-26: An account can be in several households. The app opens the one that was joined last. Changing between them is not in version 1.
 - 2026-12-26: Items 48 to 50 were tried with two browsers against `bun run fake:cloud`: a new phone showed the records 0.4 seconds after opening, and an expense that was saved without a connection arrived after it came back.
 - 2026-12-26: Open for item 52: when a pull replaces a record while its edit form is open, saving the form would overwrite the newer version without a conflict. The form has to say which `rev` it started from.
+- 2026-12-26: Item 51 was tried with two browsers against `bun run fake:cloud`: a photo from one showed on the other, the small one in the grid and the large one when it was opened. **Needs a person:** the same on the real project, with a photo from a phone on mobile data and "Send photos on Wi-Fi only" turned on.

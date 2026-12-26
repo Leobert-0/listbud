@@ -28,7 +28,7 @@ export function createInbox(db: ListBudDb): Inbox {
           if (waiting.has(id)) continue;
           // Pages overlap, so most of what comes is known already.
           if (((await rows.get(id))?.rev ?? 0) >= record.rev) continue;
-          await rows.put(record);
+          await rows.replace(record);
           changed += 1;
         }
         await db.syncState.put({ key: CURSOR_PREFIX + entity, value: cursor });

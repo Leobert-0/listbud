@@ -16,7 +16,7 @@ export function createSampleReceipts({ receipts }: SampleStore): ReceiptReposito
       const room = checkRoom(receipts.list(), input.id, input.linkedTo);
       if (!room.ok) return room;
       announced.delete(input.id);
-      return receipts.save({ ...input, uploadStatus: "local", remotePath: null });
+      return receipts.save({ ...input, uploadStatus: "local" });
     },
     async announce(id, now) {
       announced.set(id, now);

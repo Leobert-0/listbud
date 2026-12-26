@@ -306,7 +306,7 @@ No screens. See `architecture.md`, Backend.
 | `BillPeriod` | id, billId, dueOn, amount, usage | One occurrence. Its ID is derived from the bill and the due date |
 | `Payment` | id, billPeriodId, amount, paidOn, method, paidBy, reference | Several payments can cover one period |
 | `Expense` | id, categoryId, amount, spentOn, merchant, method, paidBy, note | One purchase |
-| `Receipt` | id, kind (`bill`, `payment`, `purchase`), linkedTo, capturedAt, uploadStatus, remotePath | The image itself is in the file store |
+| `Receipt` | id, kind (`bill`, `payment`, `purchase`), linkedTo, capturedAt, uploadStatus | The image itself is in the file store |
 | `CustomCategory` | id, name, kind, icon, hidden | Built-in categories are code, not rows |
 | `Budget` | id, categoryId or overall, month, amount | Monthly limit |
 | `Reminder` | id, billPeriodId, fireAt | Device only, never synced |

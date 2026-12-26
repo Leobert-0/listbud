@@ -8,6 +8,7 @@ import {
   ListCard,
   SectionHeading,
   SettingRow,
+  SwitchRow,
   toast,
 } from "@listbud/ui";
 import { useNavigate } from "@tanstack/react-router";
@@ -16,13 +17,15 @@ import { useTranslation } from "react-i18next";
 import { useHousehold } from "@/lib/queries";
 import { useIsSample } from "@/providers/DataProvider";
 import { useCloud } from "@/providers/SyncProvider";
+import { usePreferences } from "@/stores/preferences";
 import { useSession } from "@/stores/session";
 
 /** Who is signed in. Nothing at all in a build without a project. */
 export function AccountSettings() {
   const { t } = useTranslation("settings");
   const navigate = useNavigate();
-  const { isAvailable } = useCloud();
+  const { isAvailable, sync } = useCloud();
+  const { uploadOnWifiOnly, setUploadOnWifiOnly } = usePreferences();
   const isSample = useIsSample();
   const account = useSession((state) => state.account);
   const household = useHousehold();
@@ -38,6 +41,15 @@ export function AccountSettings() {
             {isOnlyHere ? (
               <SettingRow label={t("account.putOnline")} onPress={() => void navigate({ to: "/sign-in/records" })} />
             ) : null}
+            <SwitchRow
+              label={t("account.wifiOnly")}
+              helper={t("account.wifiOnlyHelp")}
+              checked={uploadOnWifiOnly}
+              onChange={(wifiOnly) => {
+                setUploadOnWifiOnly(wifiOnly);
+                if (!wifiOnly) void sync.now();
+              }}
+            />
             <SettingRow label={t("account.signOut")} onPress={() => setLeaving(true)} />
           </>
         ) : (

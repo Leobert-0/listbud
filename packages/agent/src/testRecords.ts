@@ -62,7 +62,6 @@ const receipt = (id: string, linkedTo: Receipt["linkedTo"]): Receipt => ({
   sizeBytes: 1000,
   capturedAt: "2026-11-20T00:00:00.000Z",
   uploadStatus: "local",
-  remotePath: null,
   ...synced,
 });
 const budget = (id: string, categoryId: string | null, amountCentavos: number): Budget => ({

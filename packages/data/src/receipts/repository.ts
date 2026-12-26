@@ -19,7 +19,7 @@ export function createLocalReceipts({ db, receipts }: LocalTables): ReceiptRepos
       attempt("[data/receipts.create]", () =>
         db.transaction("rw", receipts.tables, async () => {
           dataOf(checkRoom(await receipts.list(), input.id, input.linkedTo));
-          const receipt = await receipts.save({ ...input, uploadStatus: "local", remotePath: null });
+          const receipt = await receipts.save({ ...input, uploadStatus: "local" });
           await forgetAnnounced(db, input.id);
           return receipt;
         }),

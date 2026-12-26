@@ -32,7 +32,6 @@ export function createSampleReceipts(records: Records): { receipts: Receipt[]; r
       sizeBytes: svg.length,
       capturedAt: momentOn(takenOn),
       uploadStatus: "local",
-      remotePath: null,
       ...syncedOn(takenOn),
     });
   });

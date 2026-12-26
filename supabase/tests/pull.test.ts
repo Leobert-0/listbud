@@ -19,13 +19,7 @@ const notesOf = async (phone: Phone) =>
   dataOf(await phone.records.expenses.list({}))
     .map(({ note }) => note)
     .sort();
-/** One run, as the app does it. */
-async function sync(phone: Phone) {
-  phone.sync.start();
-  await phone.sync.now();
-  phone.sync.stop();
-  return phone.sync.state();
-}
+const sync = (phone: Phone) => phone.runSync();
 
 describe("reading", () => {
   it("brings every kind of record to the other phone, and only once", async () => {

@@ -607,21 +607,11 @@ In version 3, `db push`, `db reset` and `gen types` work on the **local** databa
 
 ### Storage
 
-```ts
-// packages/sync/src/uploadReceipt.ts
-import type { SupabaseClient } from "@supabase/supabase-js";
-
-/** Safe to repeat: a file that is already there means an earlier attempt worked. */
-export async function uploadReceipt(supabase: SupabaseClient, path: string, image: Blob): Promise<void> {
-  const { error } = await supabase.storage
-    .from("receipts")
-    .upload(path, image, { contentType: image.type, upsert: false });
-  if (error && error.statusCode !== "409") throw error;
-}
-```
+`packages/sync/src/photos.ts` sends and fetches the photos.
 
 - `upsert: false` needs only an insert policy. `upsert: true` also needs select and update.
-- The bucket is private. Show images with `createSignedUrl(path, 3600)` and then keep the file on the device, so it is fetched once.
+- The bucket is private. `download(path)` returns a `Blob` with the rights of the person who is signed in, so no signed address is needed. The app keeps the file on the device, so it is fetched once.
+- Storage often answers with status 400 and has the real number as text in `statusCode`: `"409"` for a file that is there already, `"404"` for one that is not there or not for this person, `"403"` for a refused upload. Without a connection the error has no status, and `originalError` says why.
 
 ### Reading changes
 

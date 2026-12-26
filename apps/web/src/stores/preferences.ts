@@ -31,6 +31,9 @@ type Preferences = {
   /** Leaves amounts out of notifications, which anyone can read on a locked phone. */
   hideReminderAmounts: boolean;
   setHideReminderAmounts: (hideReminderAmounts: boolean) => void;
+  /** Photos wait for Wi-Fi. Records are small and never wait. */
+  uploadOnWifiOnly: boolean;
+  setUploadOnWifiOnly: (uploadOnWifiOnly: boolean) => void;
   /** Which forms have "More details" open. */
   detailsOpen: Partial<Record<FormName, boolean>>;
   setDetailsOpen: (form: FormName, open: boolean) => void;
@@ -55,6 +58,8 @@ export const usePreferences = create<Preferences>()(
       setReminderDays: (reminderDays) => set({ reminderDays }),
       hideReminderAmounts: false,
       setHideReminderAmounts: (hideReminderAmounts) => set({ hideReminderAmounts }),
+      uploadOnWifiOnly: false,
+      setUploadOnWifiOnly: (uploadOnWifiOnly) => set({ uploadOnWifiOnly }),
       detailsOpen: {},
       setDetailsOpen: (form, open) => set(({ detailsOpen }) => ({ detailsOpen: { ...detailsOpen, [form]: open } })),
     }),

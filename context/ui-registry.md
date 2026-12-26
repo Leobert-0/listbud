@@ -156,6 +156,7 @@ Status `built`.
 | ExpenseFields, useExpenseHabits | `apps/web/src/screens/expenses/ExpenseFields.tsx`, `apps/web/src/lib/expenseQueries.ts` | The fields of M-10. The habits are the categories, most used first in 90 days, and the last method |
 | useFieldAboveKeyboard | `apps/web/src/lib/useFieldAboveKeyboard.ts` | In StackShell. Brings the focused field back when a slow keyboard makes Android scroll it under the title bar |
 | useBillCycle | `apps/web/src/lib/useBillCycle.ts` | In RootLayout. Makes the coming bills at app start and when a new day begins |
+| useOpenReceipt | `apps/web/src/lib/useReceiptUrl.ts` | `(receipt, "small" or "full")`. Opens a photo from the device, or fetches the one of another phone and keeps it |
 | ReceiptPhoto, useReceiptUrl | `apps/web/src/screens/receipts/ReceiptPhoto.tsx`, `apps/web/src/lib/useReceiptUrl.ts` | A receipt at full width. Keeps its place while loading, and says so when the photo is not on this device |
 | ReminderRequest | `apps/web/src/layout/ReminderRequest.tsx` | In the root layout. Explains reminders once, before Android asks. A dialog with slate and link buttons, like `LeaveDialog` |
 | ComingReminders, ReminderSettings, PermissionNote | `apps/web/src/screens/reminders/` | The three parts of M-20. The note says why no reminder comes, with one slate button |
