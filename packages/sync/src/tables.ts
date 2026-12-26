@@ -1,17 +1,14 @@
+import type { SyncedEntity } from "@listbud/data";
 import {
   billPeriodSchema,
   billSchema,
   budgetSchema,
   categoryPreferenceSchema,
   customCategorySchema,
-  type EntityName,
   expenseSchema,
   paymentSchema,
   receiptSchema,
 } from "@listbud/domain";
-
-/** Households are made by a function of the server, and not sent as rows. */
-export type SyncedEntity = Exclude<EntityName, "households">;
 
 type TableDefinition = {
   table: string;

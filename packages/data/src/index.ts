@@ -10,3 +10,5 @@ export { createLocalRepositories } from "./local/createLocalRepositories";
 export { loadSampleHousehold } from "./local/loadSampleHousehold";
 export type * from "./repositories";
 export { createSampleRepositories } from "./sample/createSampleRepositories";
+export { type Change, createOutbox, type Outbox, waitAfter } from "./sync/outbox";
+export type { AnyRecord, SyncedEntity } from "./sync/recordTables";

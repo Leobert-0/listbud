@@ -1,6 +1,7 @@
 import { type BackupRecords, type EntityName, newId } from "@listbud/domain";
 import type { ListBudDb } from "../db";
 import type { LocalTables } from "../local/localTables";
+import { NEVER_SENT } from "../local/noteChange";
 
 /** Every record that was not deleted. */
 export async function readRecords(tables: LocalTables, householdId: string): Promise<BackupRecords> {
@@ -56,8 +57,7 @@ function outboxOf({ categoryPreferences, ...records }: BackupRecords) {
     entityId,
     op: "insert" as const,
     createdAt,
-    attempts: 0,
-    lastError: null,
+    ...NEVER_SENT,
   });
   return [
     ...(Object.entries(records) as [keyof typeof records, readonly { id: string }[]][]).flatMap(([entity, rows]) =>

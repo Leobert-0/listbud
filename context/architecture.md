@@ -1008,7 +1008,7 @@ Every synced entity also has `householdId`, `rev`, `updatedAt` and `deletedAt`.
 | `Budget` | id, categoryId (null for overall), fromMonth (`2026-12`), amountCentavos |
 | `Reminder` | id (number), billPeriodId, daysBefore, fireAt. Device only |
 | `Conversation` | id, turns [{ role, text, records[], draft?, at }]. Device only |
-| `OutboxEntry` | id (ULID, also the mutation ID), entity, entityId, op (`insert`, `update`), createdAt, attempts, lastError? |
+| `OutboxEntry` | id (ULID, also the mutation ID), entity, entityId, op (`insert`, `update`), createdAt, attempts, failures, retryAt?, lastError? |
 | `SyncConflict` | id, entity, entityId, mine, theirs, createdAt |
 
 `accountLabel` is a short name such as "ending 4417". The form tells people not to type a full account number.
@@ -1125,7 +1125,7 @@ Adding an index or a table means a new `db.version(n)`. A version that has shipp
 
 - **Model.** Local first. Each save writes the record and an outbox entry in the same transaction.
 - **One entry per record.** A new edit reuses a waiting entry that has never been sent, because the entry sends the newest version of the record. An entry that has been sent once is never reused, since the server may already have applied it.
-- **Order.** Entries are sent oldest first: households, bills, periods, payments, expenses, then receipts.
+- **Order.** By kind: custom categories, bills, periods, payments, expenses, budgets, changed categories, then receipts, because a payment needs its period on the server. Within a kind the oldest first. A record has one entry on its way at a time.
 - **Insert.** `upsert` with `ignoreDuplicates` and `last_mutation_id`. When no row comes back, the ID already exists and the app reads the server row. If `last_mutation_id` is this entry's ID, an earlier attempt worked. If not, another phone created the same bill period first: a local period nobody has edited takes the server's version, and one with an amount or usage goes through the update path below. The second phone's amount is never dropped.
 - **Update.** Applied only when the server's `rev` equals the `rev` this device last saw. If no row matches, the app reads the server row. When `last_mutation_id` is this entry's ID, the first attempt did succeed. Otherwise it is a conflict.
 - **Delete.** Sets `deleted_at`. Other devices need to learn about it, so rows are never removed by the app.
@@ -1133,7 +1133,7 @@ Adding an index or a table means a new `db.version(n)`. A version that has shipp
 - **Local edits are protected.** Pull skips a record that has a waiting outbox entry. The push that follows finds the conflict, if there is one.
 - **Conflicts.** The server's version becomes the current one. The local version is stored in `conflicts` and listed on M-24.
 - **Images.** Uploaded after records, one at a time, only on Wi-Fi if that setting is on. "Already exists" counts as success. Other devices fetch thumbnails when they are shown and full images when opened.
-- **Failures.** Wait 5 seconds, then double up to 15 minutes. After 10 failed attempts an entry is marked and shown on M-24 with its reason. The others continue.
+- **Failures.** Wait 5 seconds, then double up to 15 minutes. Without a connection the whole run waits like this, and nothing counts against an entry. An entry that the server refuses waits on its own and the others continue. After 10 refusals it is shown on M-24 with its reason. `createOutbox()` in `@listbud/data` and `createSyncRunner()` in `@listbud/sync` do this.
 
 ```ts
 // packages/sync/src/pushUpdate.ts

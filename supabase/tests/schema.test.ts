@@ -1,6 +1,7 @@
 import type { PGlite } from "@electric-sql/pglite";
+import type { SyncedEntity } from "@listbud/data";
 import { createSampleHousehold } from "@listbud/mocks";
-import { columnsOf, type SyncedEntity, syncedTables, toRow } from "@listbud/sync";
+import { columnsOf, syncedTables, toRow } from "@listbud/sync";
 import { beforeAll, describe, expect, it } from "vitest";
 import { insertRow, openTestDb } from "./openTestDb";
 
