@@ -38,9 +38,10 @@ export function createSampleReceipts(records: Records): { receipts: Receipt[]; r
   return { receipts, receiptImages };
 }
 
-/** Bills that show usage come on paper: electricity and water. */
+/** Bills that show usage come on paper: the latest of electricity and water. */
 function paperBills({ bills, billPeriods, today }: Records): Source[] {
-  return billPeriods.flatMap(({ id, billId, dueOn, amountCentavos, usage, updatedAt }) => {
+  const latest = bills.flatMap(({ id }) => billPeriods.filter(({ billId }) => billId === id).slice(-3));
+  return latest.flatMap(({ id, billId, dueOn, amountCentavos, usage, updatedAt }) => {
     const bill = bills.find((candidate) => candidate.id === billId);
     if (!bill || !usage || amountCentavos === null) return [];
     const arrivedOn = updatedAt.slice(0, 10);

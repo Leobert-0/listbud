@@ -54,7 +54,7 @@ export const askQuestions: Record<"facts" | "mixed" | "notThere" | "instructions
     en(
       "Compare what we spent in November and December",
       [spent({ from: "2026-11-01", to: "2026-12-31" }, undefined, "month")],
-      "It was ₱31,844.00 in November, and ₱29,202.25 so far in December.",
+      "It was ₱30,940.75 in November, and ₱29,202.25 so far in December.",
     ),
     en(
       "Which category took the most money this month?",
@@ -91,7 +91,7 @@ export const askQuestions: Record<"facts" | "mixed" | "notThere" | "instructions
       "₱1,712.00 ngayong Disyembre.",
     ),
     fil("Yung tuition, may kulang pa ba?", [bills("School fees")], "Oo, ₱2,200.00 pa ang kulang, bayaran sa Ene 4."),
-    en("Magkano na ang nagastos sa Kanto Burger?", [shop("Kanto Burger")], "₱1,587.75 in all, for 3 visits."),
+    en("Magkano na ang nagastos sa Kanto Burger?", [shop("Kanto Burger")], "₱4,975.50 in all, for 10 visits."),
     fil("Na-pay na ba ang rent this month?", [bills("Rent")], "Oo, binayaran ang ₱9,500.00 noong ika-1 ng Disyembre."),
     fil("Alin ang pinakamalaking bill na due pa?", [bills(undefined, DECEMBER)], "Ang Electricity, ₱2,450.75."),
     fil("Lagpas na ba tayo sa budget ng groceries?", [budget], "Oo, lagpas nang ₱1,990.00 sa budget na ₱6,000.00."),

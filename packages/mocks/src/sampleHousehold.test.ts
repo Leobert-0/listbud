@@ -10,6 +10,7 @@ import {
   paymentSchema,
   receiptSchema,
   sumCentavos,
+  syncConflictSchema,
 } from "@listbud/domain";
 import { describe, expect, it } from "vitest";
 import { createSampleHousehold } from "./sampleHousehold";
@@ -21,10 +22,11 @@ const sample = createSampleHousehold({ seed: 1, today });
 const days = [today, "2026-12-01", "2027-01-31", "2027-03-01", "2027-03-31", "2028-02-29"];
 
 describe("the Reyes household", () => {
-  it("has the size that build-plan.md asks for", () => {
+  it("has six months of records", () => {
     expect(sample.bills).toHaveLength(6);
-    expect(sample.billPeriods).toHaveLength(18);
-    expect(sample.expenses).toHaveLength(60);
+    expect(sample.billPeriods).toHaveLength(36);
+    expect(sample.expenses).toHaveLength(126);
+    expect(new Set(sample.expenses.map(({ spentOn }) => spentOn.slice(0, 7))).size).toBe(6);
     expect(sample.receipts).toHaveLength(12);
     expect(sample.receiptImages.map(({ receiptId }) => receiptId)).toEqual(sample.receipts.map(({ id }) => id));
   });
@@ -71,6 +73,35 @@ describe("the Reyes household", () => {
     const period = sample.billPeriods.find(({ id }) => id === receipt?.linkedTo?.id);
     expect(sample.receiptImages[0]?.svg).toContain(formatPesos(period?.amountCentavos ?? 0));
     for (const { svg } of sample.receiptImages) expect(svg).toContain("NOT A REAL RECEIPT");
+  });
+});
+
+describe("the story of the household", () => {
+  it.each(days)("has groceries over their budget in one month only when today is %s", (day) => {
+    const { expenses, budgets } = createSampleHousehold({ seed: 1, today: day });
+    const totals = new Map<string, number>();
+    for (const { categoryId, spentOn, amountCentavos } of expenses) {
+      const month = spentOn.slice(0, 7);
+      if (categoryId === "groceries") totals.set(month, (totals.get(month) ?? 0) + amountCentavos);
+    }
+    expect([...totals.values()].filter((total) => total > (budgets[0]?.amountCentavos ?? 0))).toHaveLength(1);
+  });
+
+  it("has electricity that costs more every month, and then less", () => {
+    const amounts = sample.billPeriods
+      .filter(({ billId }) => billId === sample.bills[0]?.id)
+      .map(({ amountCentavos }) => amountCentavos ?? 0);
+    const highest = amounts.indexOf(Math.max(...amounts));
+    expect(highest).toBe(3);
+    expect(amounts.slice(0, 4)).toEqual(amounts.slice(0, 4).sort((a, b) => a - b));
+    expect(amounts.slice(3)).toEqual(amounts.slice(3).sort((a, b) => b - a));
+  });
+
+  it("has one expense that two phones changed", () => {
+    expect(syncConflictSchema.array().parse(sample.conflicts)).toHaveLength(1);
+    const [conflict] = sample.conflicts;
+    expect(sample.expenses.find(({ id }) => id === conflict?.entityId)).toEqual(conflict?.theirs);
+    expect(expenseSchema.parse(conflict?.mine)).not.toEqual(conflict?.theirs);
   });
 });
 

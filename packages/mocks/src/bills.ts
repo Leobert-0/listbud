@@ -11,8 +11,8 @@ import {
 } from "@listbud/domain";
 import { LIZA, MARCO, sampleId, syncedOn } from "./records";
 
-/** Two months ago, last month, this month. Null means that the bill has not arrived. */
-type Amounts = readonly [Centavos, Centavos, Centavos | null];
+/** Six months: the first is five months ago, and the last is this month. */
+type SixMonths<T> = readonly [T, T, T, T, T, T];
 
 type BillStory = {
   name: string;
@@ -21,13 +21,17 @@ type BillStory = {
   accountLabel?: string;
   sameAmount?: Centavos;
   dueThisMonth: (today: LocalDate) => LocalDate;
-  amounts: Amounts;
-  usage?: { unit: Usage["unit"]; quantities: readonly [number, number, number | null] };
+  /** Null means that the bill has not arrived. */
+  amounts: SixMonths<Centavos | null>;
+  usage?: { unit: Usage["unit"]; quantities: SixMonths<number | null> };
   paidBy: string;
   method: PaymentMethod;
-  /** What was paid toward each period, in parts. */
-  payments: readonly [readonly Centavos[], readonly Centavos[], readonly Centavos[]];
+  /** In parts. The months before were paid at once. */
+  paidLastMonth: readonly Centavos[];
+  paidThisMonth: readonly Centavos[];
 };
+
+const MONTHS = 6;
 
 const inDays =
   (days: number) =>
@@ -35,20 +39,23 @@ const inDays =
     addDays(today, days);
 const firstOfMonth = (today: LocalDate): LocalDate => `${today.slice(0, 7)}-01`;
 
+const always = (amount: Centavos): SixMonths<Centavos> => [amount, amount, amount, amount, amount, amount];
+
 /** Each bill shows one state. Item 61 in build-plan.md lists them. */
 const stories: readonly BillStory[] = [
   {
-    // Due soon, with usage
+    // Due soon, with usage. Higher every month, and then down
     name: "Electricity",
     provider: "Meralco",
     categoryId: "electricity",
     accountLabel: "ending 4417",
     dueThisMonth: inDays(3),
-    amounts: [2687_40, 2561_90, 2450_75],
-    usage: { unit: "kWh", quantities: [231, 220, 211] },
+    amounts: [1987_60, 2214_30, 2468_15, 2687_40, 2561_90, 2450_75],
+    usage: { unit: "kWh", quantities: [171, 190, 212, 231, 220, 211] },
     paidBy: LIZA,
     method: "gcash",
-    payments: [[2687_40], [2561_90], []],
+    paidLastMonth: [2561_90],
+    paidThisMonth: [],
   },
   {
     // Overdue
@@ -57,10 +64,11 @@ const stories: readonly BillStory[] = [
     categoryId: "internet",
     sameAmount: 1699_00,
     dueThisMonth: inDays(-5),
-    amounts: [1699_00, 1699_00, 1699_00],
+    amounts: always(1699_00),
     paidBy: MARCO,
     method: "maya",
-    payments: [[1699_00], [1699_00], []],
+    paidLastMonth: [1699_00],
+    paidThisMonth: [],
   },
   {
     // Amount not known yet
@@ -68,11 +76,12 @@ const stories: readonly BillStory[] = [
     provider: "Maynilad",
     categoryId: "water",
     dueThisMonth: inDays(6),
-    amounts: [486_20, 512_35, null],
-    usage: { unit: "m³", quantities: [18, 19, null] },
+    amounts: [498_75, 471_10, 505_40, 486_20, 512_35, null],
+    usage: { unit: "m³", quantities: [18, 17, 19, 18, 19, null] },
     paidBy: LIZA,
     method: "cash",
-    payments: [[486_20], [512_35], []],
+    paidLastMonth: [512_35],
+    paidThisMonth: [],
   },
   {
     // Always paid on the 1st
@@ -81,10 +90,11 @@ const stories: readonly BillStory[] = [
     categoryId: "rent",
     sameAmount: 9500_00,
     dueThisMonth: firstOfMonth,
-    amounts: [9500_00, 9500_00, 9500_00],
+    amounts: always(9500_00),
     paidBy: LIZA,
     method: "bank",
-    payments: [[9500_00], [9500_00], [9500_00]],
+    paidLastMonth: [9500_00],
+    paidThisMonth: [9500_00],
   },
   {
     // Paid in two parts last month, half paid now
@@ -93,10 +103,11 @@ const stories: readonly BillStory[] = [
     categoryId: "tuition",
     sameAmount: 4200_00,
     dueThisMonth: inDays(10),
-    amounts: [4200_00, 4200_00, 4200_00],
+    amounts: always(4200_00),
     paidBy: LIZA,
     method: "cash",
-    payments: [[4200_00], [2000_00, 2200_00], [2000_00]],
+    paidLastMonth: [2000_00, 2200_00],
+    paidThisMonth: [2000_00],
   },
   {
     // Upcoming
@@ -105,10 +116,11 @@ const stories: readonly BillStory[] = [
     categoryId: "mobile",
     sameAmount: 599_00,
     dueThisMonth: inDays(13),
-    amounts: [599_00, 599_00, 599_00],
+    amounts: always(599_00),
     paidBy: MARCO,
     method: "gcash",
-    payments: [[599_00], [599_00], []],
+    paidLastMonth: [599_00],
+    paidThisMonth: [],
   },
 ];
 
@@ -119,7 +131,7 @@ export function createSampleBills(today: LocalDate) {
 
   stories.forEach((story, storyIndex) => {
     const billId = sampleId("B", storyIndex + 1);
-    const firstDueOn = addMonths(story.dueThisMonth(today), -2);
+    const firstDueOn = addMonths(story.dueThisMonth(today), 1 - MONTHS);
     bills.push({
       id: billId,
       name: story.name,
@@ -146,7 +158,9 @@ export function createSampleBills(today: LocalDate) {
         ...syncedOn(addDays(dueOn, -14)),
       });
 
-      const parts = story.payments[month] ?? [];
+      const monthsAgo = MONTHS - 1 - month;
+      const inFull = amountCentavos === null ? [] : [amountCentavos];
+      const parts = monthsAgo === 0 ? story.paidThisMonth : monthsAgo === 1 ? story.paidLastMonth : inFull;
       parts.forEach((part, partIndex) => {
         const planned = addDays(dueOn, partIndex - parts.length + 1);
         const paidOn = planned < today ? planned : today;

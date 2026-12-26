@@ -6,7 +6,7 @@ export const MARCO = "00000000-0000-4000-8000-000000000002";
 export const NENA = "00000000-0000-4000-8000-000000000003";
 
 /** Looks like a ULID and passes as one, but is the same in every run. */
-export function sampleId(kind: "H" | "B" | "P" | "E" | "R" | "G", index: number): string {
+export function sampleId(kind: "H" | "B" | "P" | "E" | "R" | "G" | "C", index: number): string {
   return `01SAMP${kind}${String(index).padStart(19, "0")}`;
 }
 

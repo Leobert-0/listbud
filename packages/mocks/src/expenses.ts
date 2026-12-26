@@ -1,9 +1,20 @@
-import { addDays, type BuiltInCategoryId, type Expense, type LocalDate, type PaymentMethod } from "@listbud/domain";
+import {
+  addDays,
+  addMonths,
+  type BuiltInCategoryId,
+  type Centavos,
+  type Expense,
+  type LocalDate,
+  type PaymentMethod,
+  sumCentavos,
+} from "@listbud/domain";
 import type { Random } from "./random";
 import { LIZA, MARCO, sampleId, syncedOn } from "./records";
 
-const EXPENSE_COUNT = 60;
-const DAYS_COVERED = 85;
+const MONTHS = 6;
+/** Twelve expenses in 17 days. */
+const DAYS_BETWEEN = 17 / 12;
+export const GROCERIES_BUDGET: Centavos = 6000_00;
 const AMOUNT_STEP = 25; // shops round to 25 centavos
 
 type Shopping = {
@@ -38,7 +49,7 @@ const eatingOut: Shopping = {
   toCentavos: 780_00,
 };
 
-/** Repeats through the 60 expenses, so the common categories come up more often. */
+/** Repeats through the expenses, so the common categories come up more often. */
 const pattern: readonly [Shopping, ...Shopping[]] = [
   groceries,
   transport,
@@ -59,13 +70,15 @@ const pattern: readonly [Shopping, ...Shopping[]] = [
 
 const methods: readonly [PaymentMethod, ...PaymentMethod[]] = ["cash", "cash", "cash", "gcash", "maya", "card"];
 
-/** Newest first. The newest is always from today. */
+/** Newest first, for this month and the five before it. The newest is always from today. */
 export function createSampleExpenses(random: Random, today: LocalDate): Expense[] {
-  return Array.from({ length: EXPENSE_COUNT }, (_, index) => {
+  const from = `${addMonths(today, 1 - MONTHS).slice(0, 7)}-01`;
+  const days: LocalDate[] = [];
+  for (let day = today; day >= from; day = addDays(today, -Math.floor(days.length * DAYS_BETWEEN))) days.push(day);
+  const expenses = days.map((spentOn, index): Expense => {
     const { categoryId, shops, fromCentavos, toCentavos } = pattern[index % pattern.length] ?? pattern[0];
-    const spentOn = addDays(today, -Math.floor((index * DAYS_COVERED) / EXPENSE_COUNT));
     return {
-      id: sampleId("E", EXPENSE_COUNT - index),
+      id: sampleId("E", days.length - index),
       amountCentavos: random.between(fromCentavos / AMOUNT_STEP, toCentavos / AMOUNT_STEP) * AMOUNT_STEP,
       categoryId,
       spentOn,
@@ -75,5 +88,23 @@ export function createSampleExpenses(random: Random, today: LocalDate): Expense[
       note: "",
       ...syncedOn(spentOn),
     };
+  });
+  return passBudgetOnce(expenses, today);
+}
+
+/** The groceries pass their budget in one month only: this one, or the one before while this one is young. */
+function passBudgetOnce(expenses: Expense[], today: LocalDate): Expense[] {
+  const isYoung = Number(today.slice(8)) < 20;
+  const monthOverBudget = (isYoung ? addMonths(today, -1) : today).slice(0, 7);
+  const isGroceriesOf = (month: string) => (expense: Expense) =>
+    expense.categoryId === "groceries" && expense.spentOn.startsWith(month);
+  return expenses.map((expense) => {
+    const month = expense.spentOn.slice(0, 7);
+    if (!isGroceriesOf(month)(expense)) return expense;
+    const total = sumCentavos(expenses.filter(isGroceriesOf(month)).map(({ amountCentavos }) => amountCentavos));
+    const wanted =
+      month === monthOverBudget ? Math.max(total, GROCERIES_BUDGET * 1.1) : Math.min(total, GROCERIES_BUDGET * 0.9);
+    const steps = Math.round((expense.amountCentavos * wanted) / total / AMOUNT_STEP);
+    return { ...expense, amountCentavos: steps * AMOUNT_STEP };
   });
 }
