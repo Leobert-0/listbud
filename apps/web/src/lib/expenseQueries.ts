@@ -66,12 +66,14 @@ export function useExpenseHabits(today: LocalDate, chosenId?: string) {
 type SaveOptions = {
   /** The expense before the change, or null for a new one. */
   original: Expense | null;
+  /** The `updatedAt` that the form started from. */
+  basedOn?: string | undefined;
   photos: PhotoChanges;
   /** Left out where the form stays on the screen and says itself that it was saved. */
   onAddAnother?: () => void;
 };
 
-export function useSaveExpense({ original, photos, onAddAnother }: SaveOptions) {
+export function useSaveExpense({ original, basedOn, photos, onAddAnother }: SaveOptions) {
   const { t } = useTranslation("expenses");
   const { expenses } = useRepositories();
   const refresh = useRefresh(queryKeys.expenses.all);
@@ -80,7 +82,7 @@ export function useSaveExpense({ original, photos, onAddAnother }: SaveOptions) 
   return useMutation({
     // Both can be done again after a failure, because the IDs stay the same.
     mutationFn: async (input: ExpenseInput) => {
-      const expense = unwrap(await expenses.save(input));
+      const expense = unwrap(await expenses.save(input, { basedOn }));
       unwrap(await applyPhotos(photos, { entity: "expense", id: expense.id }));
       return expense;
     },

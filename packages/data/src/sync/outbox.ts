@@ -1,6 +1,7 @@
 import { type AppError, newId, type OutboxEntry } from "@listbud/domain";
 import { liveQuery } from "dexie";
 import type { ListBudDb } from "../db";
+import { FINISHED_KEY } from "../local/currentHousehold";
 import { type AnyRecord, rowsOf, type SyncedEntity } from "./recordTables";
 
 /** A payment needs its period on the server, and a period its bill. */
@@ -25,6 +26,18 @@ export const waitAfter = (failures: number): number =>
 
 export type Change = { entry: OutboxEntry; entity: SyncedEntity; record: AnyRecord };
 
+/** What the person can know about sync. */
+export type SyncProgress = {
+  /** Records that wait to be sent. */
+  records: number;
+  /** Photos that wait to be sent. */
+  photos: number;
+  /** What the server refused, with the record that it is about. */
+  problems: Change[];
+  /** When a run last got to its end. Null before the first time. */
+  finishedAt: string | null;
+};
+
 export type Outbox = {
   /** What can be sent now, in the order in which the server needs it. One entry for each record. */
   ready(now: Date): Promise<Change[]>;
@@ -40,12 +53,14 @@ export type Outbox = {
   refused(change: Change, reason: AppError["messageKey"], now: Date): Promise<void>;
   /** When the next refused entry may be tried again. */
   nextRetry(): Promise<Date | null>;
-  /** The person wants to try the ones that were given up. */
+  /** The person wants to try the refused ones now. */
   retryAll(): Promise<void>;
   /** Calls when something new has to be sent. What waits already, or is tried again, is not new. */
   onNew(listener: () => void): () => void;
+  /** A run got to its end. */
+  finished(now: Date): Promise<void>;
   /** Calls at once and after every change, also of another tab. Returns how to stop. */
-  watch(listener: (waiting: { count: number; stuck: OutboxEntry[] }) => void): () => void;
+  watch(listener: (progress: SyncProgress) => void): () => void;
 };
 
 const isStuck = ({ failures }: OutboxEntry) => failures >= MOST_FAILURES;
@@ -143,10 +158,28 @@ export function createOutbox(db: ListBudDb): Outbox {
       return () => subscription.unsubscribe();
     },
 
+    finished: async (now) => void (await db.syncState.put({ key: FINISHED_KEY, value: now.toISOString() })),
+
     watch(listener) {
-      const subscription = liveQuery(() => db.outbox.toArray()).subscribe({
-        next: (entries) => listener({ count: entries.length, stuck: entries.filter(isStuck) }),
-      });
+      const read = async (): Promise<SyncProgress> => {
+        const entries = await db.outbox.toArray();
+        const problems: Change[] = [];
+        for (const entry of entries.filter(({ failures }) => failures > 0)) {
+          const entity = entry.entity as SyncedEntity;
+          const record = await rowsOf(db, entity).get(entry.entityId);
+          if (record) problems.push({ entry, entity, record });
+        }
+        return {
+          records: new Set(entries.map(({ entity, entityId }) => `${entity} ${entityId}`)).size,
+          photos: await db.receipts
+            .where({ uploadStatus: "local" })
+            .filter(({ deletedAt }) => deletedAt === null)
+            .count(),
+          problems,
+          finishedAt: (await db.syncState.get(FINISHED_KEY))?.value ?? null,
+        };
+      };
+      const subscription = liveQuery(read).subscribe({ next: listener });
       return () => subscription.unsubscribe();
     },
   };

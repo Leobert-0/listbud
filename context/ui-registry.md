@@ -285,8 +285,9 @@ Status `built` (items 41 and 42). All in `apps/web/src/screens/ask/`.
 |---|---|---|
 | MemberRow | Initials, name, role, menu for owners | M-22 |
 | InviteCode | Code in Space Mono with Copy, Share and the end date | M-22 |
-| SyncLine | One sentence with the current state | M-23, M-24 |
-| ConflictCard | Both versions side by side with changed fields marked by a word, not only colour | M-24 |
+| SyncLine | `apps/web/src/screens/sync/SyncLine.tsx`. One sentence with the current state and an icon, what waits, and the last time. Settings has a few words instead | M-24 |
+| ConflictCard | `apps/web/src/screens/sync/ConflictCard.tsx`. A table with both versions side by side and only the fields that are different (`conflictFields.ts`). Two slate buttons under their own version | M-24 |
+| SyncProblems | `apps/web/src/screens/sync/SyncProblems.tsx`. A ListCard with what the server refused and why, and one "Try again" (slate) | M-24 |
 | SettingRow, SwitchRow | `packages/ui/src/components/setting-row/SettingRow.tsx`. A row that opens a screen, with a value and a chevron; and a row that is a switch, with an optional `helper`, whose whole height is the touch target | M-20, M-23 |
 | IconPicker | `packages/ui/src/components/icon-picker/IconPicker.tsx`. The 16 category pictures as radio buttons, each with a name for screen readers | M-19 |
 | ReadingSettings | `apps/web/src/screens/settings/ReadingSettings.tsx`. Language, larger text, reduce motion | M-01, M-23 |

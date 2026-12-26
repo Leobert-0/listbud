@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 8 (Supabase Foundation)
-**Last completed:** Item 51 Receipt upload and download (2026-12-26). Item 50: Two phones and the server are the same after 500 random edits with a bad connection. Phase 6 still needs one night on a real phone: see item 37
+**Last completed:** Item 52 Conflicts and sync screen (2026-12-26). Phase 6 still needs one night on a real phone: see item 37
 **In progress:** Item 43 Supabase project and CLI: the part in the repository is done (feat/43-supabase-setup). Item 44 still needs the generated types
-**Next:** Item 52 Conflicts and sync screen (M-24)
+**Next:** Item 53 Household sharing (M-22)
 **Blocked:** The online project of item 43 needs the owner of a Supabase account. The steps are in `supabase/README.md`
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -139,7 +139,7 @@ Fill this in as items install packages. The planning references are in `library-
 - [x] 49 Push (2026-12-26, feat/49-push)
 - [x] 50 Pull (2026-12-26, feat/50-pull)
 - [x] 51 Receipt upload and download (2026-12-26, feat/51-receipt-sync)
-- [ ] 52 Conflicts and sync screen (M-24)
+- [x] 52 Conflicts and sync screen (M-24) (2026-12-26, feat/52-sync-screen)
 - [ ] 53 Household sharing (M-22)
 
 ### Phase 10: Ask Online
@@ -364,6 +364,8 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-26 | `supabase/` is a workspace, and its tests build the database from the migrations in PGlite | Docker is not on every computer, and these tests run with `bun run test` in 2 seconds | supabase/tests, check-deps.ts |
 | 2026-12-26 | `bun run check:secrets` looks for keys in every file that Git knows or would add, and the app refuses to start with a key that is not `sb_publishable_` | The repository is public, and one pasted secret key would open every household | infra/scripts/check-secrets.ts, AGENTS.md |
 | 2026-12-26 | Ask makes no draft of a payment. "I paid the electricity bill" gets the questions that work instead | A payment belongs on its bill, and M-08 has checks that a chat form does not have | packages/agent/src/brain/drafts |
+- 2026-12-26: A form that edits a bill or an expense tells `save` which version it started from (`basedOn`, its `updatedAt`). When sync brought a newer one meanwhile, the record is saved with the `rev` before it, so the push finds two versions and keeps both. Undo and menu actions work on what is stored and do not need it. Changed: `architecture.md`.
+- 2026-12-26: A conflict is told with a notice on any screen, because nobody looks for one on a screen they never open. Settings has a "Sync" row that says what waits or what to compare. "Keep this one" and "Use mine" are both slate: mint would recommend one of them.
 
 ---
 
@@ -406,6 +408,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 - Example strings in `code-standards.md` (`bills.ts`)
 - Example questions for Ask in `architecture.md`
 - `settings:account.wifiOnly`, `errors:files.needsConnection`, `errors:files.notSent` (item 51)
+- All of `sync` (item 52)
 - `welcome:records`, the codes in `welcome:account`, `settings:account`, and the new ones in `errors:account`, `errors:network` (item 47)
 - `ask:draft`, `ask:emptyAdd`, and the Filipino words in `packages/agent/src/brain/drafts/` (item 42)
 - The rest of the `ask` namespace: `ask:short`, `ask:empty`, `ask:cannot`, `ask:looking`, `ask:example.toPay`, `ask:example.budget` (item 41)
@@ -556,5 +559,6 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-26: Item 47 was tried in Chrome with two people against `bun run fake:cloud`, at 360, 390 and 430 px, in both languages and with larger text. **Needs a person:** the same steps on the real project, with real emails: a new account, a code that is too old, a new password, and signing in again after a night.
 - 2026-12-26: An account can be in several households. The app opens the one that was joined last. Changing between them is not in version 1.
 - 2026-12-26: Items 48 to 50 were tried with two browsers against `bun run fake:cloud`: a new phone showed the records 0.4 seconds after opening, and an expense that was saved without a connection arrived after it came back.
-- 2026-12-26: Open for item 52: when a pull replaces a record while its edit form is open, saving the form would overwrite the newer version without a conflict. The form has to say which `rev` it started from.
+- 2026-12-26: Solved in item 52: when a pull replaces a record while its edit form is open, saving the form would overwrite the newer version without a conflict.
 - 2026-12-26: Item 51 was tried with two browsers against `bun run fake:cloud`: a photo from one showed on the other, the small one in the grid and the large one when it was opened. **Needs a person:** the same on the real project, with a photo from a phone on mobile data and "Send photos on Wi-Fi only" turned on.
+- 2026-12-26: Item 52 was tried with two browsers against `bun run fake:cloud`: both changed the same expense, one without a connection. The later one got the notice, compared both versions, chose "Use mine", and the other phone got it. The same with a form that was open while the newer version came. Looked at in 360, 390, 430, 1024 and 1440 px, and in Filipino with larger text. **Not checked:** the emulator. **Needs a person:** the same on the real project.

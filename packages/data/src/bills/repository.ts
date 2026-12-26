@@ -39,11 +39,11 @@ export function createLocalBills({ db, bills, billPeriods, payments }: LocalTabl
   return {
     list: () => attempt("[data/bills.list]", async () => (await bills.list()).sort(byName)),
     get: (id) => attempt("[data/bills.get]", () => bills.find(id)),
-    save: (input, today) =>
+    save: (input, today, options) =>
       attempt("[data/bills.save]", () =>
         db.transaction("rw", tables, async () => {
           const before = input.id === undefined ? undefined : await db.bills.get(input.id);
-          const after = await bills.save(input);
+          const after = await bills.save(input, options);
           if (before) await replan(before, after, today);
           else await addMissing(after, today);
           return after;

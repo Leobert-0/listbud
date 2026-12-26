@@ -224,3 +224,53 @@ describe("the same due date from two phones", () => {
     expect(dataOf(await marco.records.conflicts.list())).toMatchObject([{ mine: { amountCentavos: 840_00 } }]);
   });
 });
+
+describe("a record that two people changed", () => {
+  /** Liza's version is in use, and Marco's waits on his phone. */
+  async function conflict() {
+    const seen = await share(liza, marco);
+    dataOf(await liza.records.expenses.save({ ...seen, amountCentavos: 200_00 }));
+    dataOf(await marco.records.expenses.save({ ...seen, amountCentavos: 300_00 }));
+    await liza.push();
+    await marco.push();
+    const [found] = dataOf(await marco.records.conflicts.list());
+    if (!found) throw new Error("no conflict");
+    return { id: seen.id, conflictId: found.id };
+  }
+
+  it("stays as it is when the person keeps the version of the household", async () => {
+    const { id, conflictId } = await conflict();
+    dataOf(await marco.records.conflicts.keepTheirs(conflictId));
+    expect(dataOf(await marco.records.conflicts.list())).toEqual([]);
+    expect(await waiting(marco)).toEqual([]);
+    expect(dataOf(await marco.records.expenses.get(id)).amountCentavos).toBe(200_00);
+  });
+
+  it("gets the other version for everybody when the person wants that", async () => {
+    const { id, conflictId } = await conflict();
+    dataOf(await marco.records.conflicts.useMine(conflictId));
+    expect(dataOf(await marco.records.conflicts.list())).toEqual([]);
+    expect(await marco.push()).toEqual({ pushed: 1, failed: 0, conflicts: 0 });
+    expect(await row("expenses", id)).toMatchObject({ amount_centavos: 300_00, rev: 3 });
+    expect((await marco.records.conflicts.useMine(conflictId)).ok).toBe(false);
+  });
+
+  it("is found when the other version came while the form was open", async () => {
+    const opened = await share(liza, marco);
+    dataOf(await liza.records.expenses.save({ ...opened, amountCentavos: 200_00 }));
+    await liza.push();
+    await marco.pull();
+    const typed = { ...opened, note: "typed on the open form" };
+    dataOf(await marco.records.expenses.save(typed, { basedOn: opened.updatedAt }));
+    expect((await marco.push()).conflicts).toBe(1);
+    expect(dataOf(await marco.records.expenses.get(opened.id)).amountCentavos).toBe(200_00);
+    expect(dataOf(await marco.records.conflicts.list())).toMatchObject([{ mine: { note: "typed on the open form" } }]);
+  });
+
+  it("is not seen in the person's own change that was sent while the form was open", async () => {
+    const opened = await addRice(liza);
+    await liza.push(); // now the server gave it a number
+    dataOf(await liza.records.expenses.save({ ...opened, note: "more" }, { basedOn: opened.updatedAt }));
+    expect(await liza.push()).toEqual({ pushed: 1, failed: 0, conflicts: 0 });
+  });
+});

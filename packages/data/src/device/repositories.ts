@@ -1,7 +1,7 @@
 import { conversationSchema, reminderSchema } from "@listbud/domain";
 import type { ListBudDb } from "../db";
 import { attempt, dataOf } from "../local/attempt";
-import type { ConflictRepository, ConversationRepository, ReminderRepository } from "../repositories";
+import type { ConversationRepository, ReminderRepository } from "../repositories";
 import { notFound, validate } from "../validate";
 
 /** Records that never leave the device, so they have no outbox entries. */
@@ -42,15 +42,5 @@ export function createLocalConversations(db: ListBudDb): ConversationRepository 
           await db.conversations.delete(id);
         }),
       ),
-  };
-}
-
-/** Only sync makes conflicts. Settling one arrives with it, in Phase 9. */
-export function createLocalConflicts(db: ListBudDb): ConflictRepository {
-  const notYet = () => attempt("[data/conflicts]", async () => dataOf<void>(notFound("[data/conflicts]")));
-  return {
-    list: () => attempt("[data/conflicts.list]", () => db.conflicts.orderBy("createdAt").toArray()),
-    keepTheirs: notYet,
-    useMine: notYet,
   };
 }

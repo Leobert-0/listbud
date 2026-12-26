@@ -52,8 +52,9 @@ export function openAppWith(
   };
   /** Nobody chooses a file, until a test says which one. */
   const documents = { open: vi.fn<DocumentAdapter["open"]>(async () => null) };
+  const queryClient = createQueryClient();
   const app = renderWithApp(
-    <QueryClientProvider client={createQueryClient()}>
+    <QueryClientProvider client={queryClient}>
       <DeviceProvider mode="mock" device={{ ...device, camera, documents, system, network, share, notifications }}>
         <DataProvider db={db}>
           <SyncProvider db={db} cloud={cloud}>
@@ -68,6 +69,7 @@ export function openAppWith(
   const pressBack = () => act(async () => system.pressBack());
   return {
     ...app,
+    queryClient,
     camera,
     documents,
     system,

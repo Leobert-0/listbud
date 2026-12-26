@@ -6,6 +6,8 @@ import { dataOf } from "./attempt";
 const KEY = "currentHouseholdId";
 const USER_KEY = "currentUserId";
 const RESTORED_KEY = "restoredFromBackup";
+/** When a sync run last got to its end. */
+export const FINISHED_KEY = "lastSyncAt";
 /** How far the records of the server were read, for each kind. */
 export const CURSOR_PREFIX = "cursor:";
 
@@ -44,6 +46,6 @@ export const wasRestored = async (db: ListBudDb): Promise<boolean> =>
 
 /** No household is open. What waits to be cleaned up stays in the list. */
 export async function forgetHousehold(db: ListBudDb): Promise<void> {
-  await db.syncState.bulkDelete([KEY, USER_KEY, RESTORED_KEY]);
+  await db.syncState.bulkDelete([KEY, USER_KEY, RESTORED_KEY, FINISHED_KEY]);
   await db.syncState.where("key").startsWith(CURSOR_PREFIX).delete();
 }
