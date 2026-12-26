@@ -53,6 +53,7 @@ export async function syncOnce(parts: Parts): Promise<RunResult | null> {
     changed = false;
     const sent = await sendPhotos({ ...parts, householdId: here.household.id });
     const retryAt = sent.hasMore ? new Date() : await outbox.nextRetry();
+    if (!sent.hasMore) await outbox.finished(new Date());
     return { pushed: pushed + sent.sent, pulled, failed: failed + sent.failed, retryAt };
   } finally {
     // Also when the connection was lost half way.

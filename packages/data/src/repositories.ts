@@ -45,12 +45,15 @@ export type MemberRepository = {
   currentUserId(): Promise<Result<string | null>>;
 };
 
+/** `basedOn` is the `updatedAt` that a form started from. When a newer version came meanwhile, both are kept. */
+export type SaveOptions = { basedOn?: string | undefined };
+
 export type BillRepository = {
   /** By name. */
   list(): Promise<Result<Bill[]>>;
   get(id: string): Promise<Result<Bill>>;
   /** Also makes the periods of a new bill, and moves the coming ones of an edited bill. */
-  save(input: BillInput, today: LocalDate): Promise<Result<Bill>>;
+  save(input: BillInput, today: LocalDate, options?: SaveOptions): Promise<Result<Bill>>;
   /** Stops new periods after this date. History stays. */
   end(id: string, lastDueOn: LocalDate): Promise<Result<Bill>>;
   remove(id: string): Promise<Result<void>>;
@@ -79,7 +82,7 @@ export type ExpenseRepository = {
   /** Newest first. Search looks in the shop and the note. */
   list(filter?: ExpenseFilter): Promise<Result<Expense[]>>;
   get(id: string): Promise<Result<Expense>>;
-  save(input: ExpenseInput): Promise<Result<Expense>>;
+  save(input: ExpenseInput, options?: SaveOptions): Promise<Result<Expense>>;
   remove(id: string): Promise<Result<void>>;
 };
 
@@ -142,7 +145,9 @@ export type ConversationRepository = {
   remove(id: string): Promise<Result<void>>;
 };
 
+/** Records that two people changed. The version of the household is in use, and the other one waits here. */
 export type ConflictRepository = {
+  /** Oldest first. */
   list(): Promise<Result<SyncConflict[]>>;
   keepTheirs(id: string): Promise<Result<void>>;
   useMine(id: string): Promise<Result<void>>;

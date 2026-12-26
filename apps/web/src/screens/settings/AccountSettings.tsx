@@ -15,6 +15,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHousehold } from "@/lib/queries";
+import { useConflicts, useSyncProgress } from "@/lib/syncQueries";
 import { useIsSample } from "@/providers/DataProvider";
 import { useCloud } from "@/providers/SyncProvider";
 import { usePreferences } from "@/stores/preferences";
@@ -22,7 +23,7 @@ import { useSession } from "@/stores/session";
 
 /** Who is signed in. Nothing at all in a build without a project. */
 export function AccountSettings() {
-  const { t } = useTranslation("settings");
+  const { t } = useTranslation(["settings", "sync"]);
   const navigate = useNavigate();
   const { isAvailable, sync } = useCloud();
   const { uploadOnWifiOnly, setUploadOnWifiOnly } = usePreferences();
@@ -30,6 +31,7 @@ export function AccountSettings() {
   const account = useSession((state) => state.account);
   const household = useHousehold();
   const [leaving, setLeaving] = useState(false);
+  const status = useSyncWords();
   if (!isAvailable) return null;
   const isOnlyHere = !isSample && household.data?.createdBy === null;
   return (
@@ -40,7 +42,9 @@ export function AccountSettings() {
           <>
             {isOnlyHere ? (
               <SettingRow label={t("account.putOnline")} onPress={() => void navigate({ to: "/sign-in/records" })} />
-            ) : null}
+            ) : (
+              <SettingRow label={t("sync:title")} value={status} onPress={() => void navigate({ to: "/sync" })} />
+            )}
             <SwitchRow
               label={t("account.wifiOnly")}
               helper={t("account.wifiOnlyHelp")}
@@ -62,6 +66,18 @@ export function AccountSettings() {
       <SignOutDialog open={leaving} onClose={() => setLeaving(false)} />
     </section>
   );
+}
+
+/** What needs attention, or what waits. Nothing when all is well. */
+function useSyncWords(): string {
+  const { t } = useTranslation("sync");
+  const conflicts = useConflicts().data?.length ?? 0;
+  const progress = useSyncProgress();
+  if (conflicts > 0) return t("short.compare", { count: conflicts });
+  if (!progress) return "";
+  if (progress.problems.length > 0) return t("short.problem");
+  const count = progress.records + progress.photos;
+  return count > 0 ? t("short.waiting", { count }) : "";
 }
 
 function SignOutDialog({ open, onClose }: { open: boolean; onClose: () => void }) {

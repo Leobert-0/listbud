@@ -17,6 +17,7 @@ import { Route as ExportRouteImport } from './routes/export'
 import { Route as RemindersRouteImport } from './routes/reminders'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as SyncRouteImport } from './routes/sync'
 import { Route as TabsIndexRouteImport } from './routes/_tabs/index'
 import { Route as BillsNewRouteImport } from './routes/bills/new'
 import { Route as CaptureIndexRouteImport } from './routes/capture/index'
@@ -79,6 +80,11 @@ const SettingsRoute = SettingsRouteImport.update({
 const SignInRoute = SignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SyncRoute = SyncRouteImport.update({
+  id: '/sync',
+  path: '/sync',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TabsIndexRoute = TabsIndexRouteImport.update({
@@ -211,6 +217,7 @@ export interface FileRoutesByFullPath {
   '/reminders': typeof RemindersRoute
   '/settings': typeof SettingsRoute
   '/sign-in': typeof SignInRoute
+  '/sync': typeof SyncRoute
   '/bills/new': typeof BillsNewRoute
   '/capture/review': typeof CaptureReviewRoute
   '/dev/device': typeof DevDeviceRoute
@@ -243,6 +250,7 @@ export interface FileRoutesByTo {
   '/reminders': typeof RemindersRoute
   '/settings': typeof SettingsRoute
   '/sign-in': typeof SignInRoute
+  '/sync': typeof SyncRoute
   '/bills/new': typeof BillsNewRoute
   '/capture/review': typeof CaptureReviewRoute
   '/dev/device': typeof DevDeviceRoute
@@ -278,6 +286,7 @@ export interface FileRoutesById {
   '/reminders': typeof RemindersRoute
   '/settings': typeof SettingsRoute
   '/sign-in': typeof SignInRoute
+  '/sync': typeof SyncRoute
   '/bills/new': typeof BillsNewRoute
   '/capture/review': typeof CaptureReviewRoute
   '/dev/device': typeof DevDeviceRoute
@@ -314,6 +323,7 @@ export interface FileRouteTypes {
     | '/reminders'
     | '/settings'
     | '/sign-in'
+    | '/sync'
     | '/bills/new'
     | '/capture/review'
     | '/dev/device'
@@ -346,6 +356,7 @@ export interface FileRouteTypes {
     | '/reminders'
     | '/settings'
     | '/sign-in'
+    | '/sync'
     | '/bills/new'
     | '/capture/review'
     | '/dev/device'
@@ -380,6 +391,7 @@ export interface FileRouteTypes {
     | '/reminders'
     | '/settings'
     | '/sign-in'
+    | '/sync'
     | '/bills/new'
     | '/capture/review'
     | '/dev/device'
@@ -415,6 +427,7 @@ export interface RootRouteChildren {
   RemindersRoute: typeof RemindersRoute
   SettingsRoute: typeof SettingsRoute
   SignInRoute: typeof SignInRoute
+  SyncRoute: typeof SyncRoute
   BillsNewRoute: typeof BillsNewRoute
   CaptureReviewRoute: typeof CaptureReviewRoute
   DevDeviceRoute: typeof DevDeviceRoute
@@ -492,6 +505,13 @@ declare module '@tanstack/react-router' {
       path: '/sign-in'
       fullPath: '/sign-in'
       preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sync': {
+      id: '/sync'
+      path: '/sync'
+      fullPath: '/sync'
+      preLoaderRoute: typeof SyncRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_tabs/': {
@@ -692,6 +712,7 @@ const rootRouteChildren: RootRouteChildren = {
   RemindersRoute: RemindersRoute,
   SettingsRoute: SettingsRoute,
   SignInRoute: SignInRoute,
+  SyncRoute: SyncRoute,
   BillsNewRoute: BillsNewRoute,
   CaptureReviewRoute: CaptureReviewRoute,
   DevDeviceRoute: DevDeviceRoute,

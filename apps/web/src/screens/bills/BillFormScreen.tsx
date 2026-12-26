@@ -1,6 +1,6 @@
 import type { Bill } from "@listbud/domain";
 import { Button, ErrorNote, ListCard, Skeleton, toast } from "@listbud/ui";
-import { type ReactNode, useId } from "react";
+import { type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActionBand } from "@/layout/ActionBand";
 import { DraftLine } from "@/layout/DraftLine";
@@ -68,7 +68,9 @@ function BillForm({ title, original, categories }: Props) {
   const draft = useFormDraft("bill", { isNew, today });
   const id = original?.id ?? draft.id;
   const photos = useFormPhotos();
-  const save = useSaveBill(today, photos.changes);
+  // Sync can bring a newer version while the form is open.
+  const [basedOn] = useState(original?.updatedAt);
+  const save = useSaveBill(today, photos.changes, basedOn);
   const form = useAppForm({
     schema: billFormSchema,
     defaultValues: draft.values ?? (original ? billFormOf(original) : emptyBillForm(reminderDays)),

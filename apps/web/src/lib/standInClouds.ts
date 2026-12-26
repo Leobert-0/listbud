@@ -1,14 +1,22 @@
 import { err, ok } from "@listbud/domain";
-import type { Cloud, SyncRunner } from "@listbud/sync";
+import type { Cloud, SyncRunner, SyncState } from "@listbud/sync";
 import { useSession } from "@/stores/session";
 
 /** Nothing to send and nothing to read. */
+const quiet: SyncState = { running: false, finishedAt: null, error: null };
+const progress: Cloud["progress"] = {
+  watch(listener) {
+    listener({ records: 0, photos: 0, problems: [], finishedAt: new Date().toISOString() });
+    return () => {};
+  },
+  tryAgain: async () => {},
+};
 const idle: SyncRunner = {
   now: async () => {},
   soon: () => {},
   start: () => {},
   stop: () => {},
-  state: () => ({ running: false, finishedAt: null, error: null }),
+  state: () => quiet,
   subscribe: () => () => {},
 };
 
@@ -24,6 +32,7 @@ export function createSampleCloud(): Cloud {
   const ready = async () => ok({ kind: "ready" } as const);
   return {
     sync: idle,
+    progress,
     fetchPhoto: async () => notHere,
     account: {
       signIn: async ({ email }) => signIn(email),
@@ -61,6 +70,7 @@ export function createMissingCloud(): Cloud {
     err({ code: "not-signed-in", messageKey: "errors:account.notReady", context: "[web/cloud]" });
   return {
     sync: idle,
+    progress,
     fetchPhoto: async () => notHere,
     account: {
       signIn: refuse,

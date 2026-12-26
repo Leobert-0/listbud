@@ -2,7 +2,7 @@ import { type EntityName, newId } from "@listbud/domain";
 import Dexie, { type Table } from "dexie";
 import type { z } from "zod";
 import type { ListBudDb } from "../db";
-import type { DateRange } from "../repositories";
+import type { DateRange, SaveOptions } from "../repositories";
 import type { SyncedKeys, SyncedRecord } from "../syncedRecord";
 import { notFound, validate } from "../validate";
 import { dataOf } from "./attempt";
@@ -17,7 +17,7 @@ export type LocalTable<T extends SyncedRecord> = {
   /** By an index of its own, such as the periods of one bill. */
   listBy(index: keyof T & string, value: string): Promise<T[]>;
   find(id: string): Promise<T>;
-  save(fields: Omit<T, SyncedKeys> & { id?: string | undefined }): Promise<T>;
+  save(fields: Omit<T, SyncedKeys> & { id?: string | undefined }, options?: SaveOptions): Promise<T>;
   remove(id: string): Promise<void>;
 };
 
@@ -46,6 +46,18 @@ export function createLocalTable<T extends SyncedRecord>(options: {
     return checked;
   }
 
+  /**
+   * Usually the number that the server gave. When somebody else's version came while the form was open, the one before
+   * it: then sending this finds two versions and keeps both.
+   */
+  async function revOf(existing: T | undefined, basedOn: string | undefined): Promise<number> {
+    if (!existing) return 0;
+    if (basedOn === undefined || existing.updatedAt === basedOn) return existing.rev;
+    // Changed on this device, such as in another window. The server knows nothing of it yet.
+    const isWaiting = (await db.outbox.where({ entity, entityId: existing.id }).count()) > 0;
+    return isWaiting ? existing.rev : Math.max(0, existing.rev - 1);
+  }
+
   return {
     tables,
     find,
@@ -64,13 +76,13 @@ export function createLocalTable<T extends SyncedRecord>(options: {
       const rows = table.where(index).equals(value);
       return rows.filter((row) => isKept(row) && row.householdId === householdId).toArray();
     },
-    save: async (fields) =>
+    save: async (fields, { basedOn } = {}) =>
       db.transaction("rw", tables, async () => {
         const householdId = await requireHouseholdId(db);
         const id = fields.id ?? newId();
         const existing = await table.get(id);
         const now = new Date().toISOString();
-        const synced = { id, householdId, rev: existing?.rev ?? 0, updatedAt: now, deletedAt: null };
+        const synced = { id, householdId, rev: await revOf(existing, basedOn), updatedAt: now, deletedAt: null };
         return write({ ...fields, ...synced }, existing ? "update" : "insert");
       }),
     /** Only marks it, so that the other phones hear about it. */

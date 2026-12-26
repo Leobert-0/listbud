@@ -76,13 +76,14 @@ export function useLatestPayments() {
 }
 
 /** `photos` belong to the first due date. */
-export function useSaveBill(today: LocalDate, photos: PhotoChanges) {
+/** `basedOn` is the `updatedAt` that the form started from. */
+export function useSaveBill(today: LocalDate, photos: PhotoChanges, basedOn?: string) {
   const { bills, billPeriods } = useRepositories();
   const applyPhotos = useApplyPhotos();
   const refresh = useRefresh(queryKeys.bills.all);
   return useMutation({
     mutationFn: async ({ input, firstAmountCentavos }: BillToSave) => {
-      const bill = unwrap(await bills.save(input, today));
+      const bill = unwrap(await bills.save(input, today, { basedOn }));
       const first = billPeriodId(bill.id, bill.recurrence.firstDueOn);
       if (firstAmountCentavos !== null) {
         unwrap(await billPeriods.setAmount(first, { amountCentavos: firstAmountCentavos, usage: null }));

@@ -115,8 +115,23 @@ describe("a refused entry", () => {
 it("tells how much is waiting", async () => {
   const listener = vi.fn();
   const stop = outbox.watch(listener);
-  await vi.waitFor(() => expect(listener).toHaveBeenLastCalledWith({ count: 0, stuck: [] }));
+  await vi.waitFor(() =>
+    expect(listener).toHaveBeenLastCalledWith(expect.objectContaining({ records: 0, problems: [] })),
+  );
   await addExpense();
-  await vi.waitFor(() => expect(listener).toHaveBeenLastCalledWith({ count: 1, stuck: [] }));
+  await vi.waitFor(() =>
+    expect(listener).toHaveBeenLastCalledWith(expect.objectContaining({ records: 1, problems: [] })),
+  );
+  const [change] = await sendAll();
+  if (change) await outbox.refused(change, "errors:account.notAllowed", NOW);
+  await outbox.finished(NOW);
+  await vi.waitFor(() =>
+    expect(listener).toHaveBeenLastCalledWith({
+      records: 1,
+      photos: 0,
+      problems: [expect.objectContaining({ entity: "expenses", record: expect.objectContaining(expense) })],
+      finishedAt: NOW.toISOString(),
+    }),
+  );
   stop();
 });

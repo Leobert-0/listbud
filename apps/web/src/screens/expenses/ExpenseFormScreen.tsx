@@ -1,7 +1,7 @@
 import type { Expense } from "@listbud/domain";
 import { Button, ErrorNote, ListCard, Skeleton } from "@listbud/ui";
 import { useNavigate } from "@tanstack/react-router";
-import { useId } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActionBand } from "@/layout/ActionBand";
 import { DraftLine } from "@/layout/DraftLine";
@@ -100,8 +100,11 @@ function ExpenseForm({ title, original, start, categories, photos: startPhotos }
   const isNew = original === null;
   const draft = useFormDraft("expense", { isNew, today });
   const id = original?.id ?? draft.id;
+  // Sync can bring a newer version while the form is open.
+  const [basedOn] = useState(original?.updatedAt);
   const save = useSaveExpense({
     original,
+    basedOn,
     photos: photos.changes,
     onAddAnother: () => void navigate({ to: "/expenses/new", search: {} }),
   });

@@ -51,6 +51,8 @@ export const queryKeys = {
   receipts: { all: ["receipts"], one: (id: string) => ["receipts", id] },
   /** Worked out from the bills too, but not under `ledger`: the phone needs the new plan at once. See useRefresh(). */
   reminders: { all: ["reminders"], plan: (today: LocalDate, time: ClockTime) => ["reminders", "plan", today, time] },
+  /** Records that two people changed. */
+  conflicts: ["conflicts"],
   /** What this phone allows. No record changes it. */
   notificationPermission: ["device", "notifications"],
   /** Everything that is worked out from several kinds of records. */
@@ -63,6 +65,7 @@ export const queryKeys = {
     spending: (today: LocalDate) => ["ledger", "spending", today],
     receipts: ["ledger", "receipts"],
     ask: (today: LocalDate) => ["ledger", "ask", today],
+    names: ["ledger", "names"],
   },
 } as const;
 

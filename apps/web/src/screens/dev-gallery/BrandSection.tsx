@@ -30,7 +30,7 @@ export function BrandSection() {
     { message: t("reports:empty.none"), action: t("reports:empty.action") },
     { message: t("budgets:empty.none"), action: t("budgets:empty.action") },
     { message: t("reminders:empty.none"), action: t("reminders:empty.action") },
-    { message: t("sync:empty.none") },
+    { message: t("sync:state.done") },
     { message: t("household:empty.alone"), action: t("household:empty.action") },
   ];
 

@@ -1,9 +1,15 @@
+import type { SyncProgress } from "@listbud/data";
 import { err, ok } from "@listbud/domain";
-import type { Account, Cloud, ConnectionState } from "@listbud/sync";
+import type { Account, Cloud, ConnectionState, SyncState } from "@listbud/sync";
 import { vi } from "vitest";
 
+type Options = { progress?: Partial<SyncProgress>; quiet?: SyncState };
+
 /** Answers what the test wants. Everything works until a test changes one of the functions. */
-export function createFakeCloud(state: ConnectionState = { kind: "empty" }) {
+export function createFakeCloud(
+  state: ConnectionState = { kind: "empty" },
+  { progress = {}, quiet = { running: false, finishedAt: null, error: null } }: Options = {},
+) {
   let listener: (account: Account | null) => void = () => {};
   const done = async () => ok(undefined);
   const signedIn = async ({ email }: { email: string }) => {
@@ -38,11 +44,19 @@ export function createFakeCloud(state: ConnectionState = { kind: "empty" }) {
     soon: vi.fn(),
     start: vi.fn(),
     stop: vi.fn(),
-    state: () => ({ running: false, finishedAt: null, error: null }),
+    state: () => quiet,
     subscribe: () => () => {},
   } satisfies Cloud["sync"];
   const fetchPhoto = vi.fn<Cloud["fetchPhoto"]>(async () =>
     err({ code: "not-found", messageKey: "errors:files.notSent", context: "test" }),
   );
-  return { account, connection, sync, fetchPhoto };
+  const seen: SyncProgress = { records: 0, photos: 0, problems: [], finishedAt: null, ...progress };
+  const watched = {
+    watch: (listener: (progress: SyncProgress) => void) => {
+      listener(seen);
+      return () => {};
+    },
+    tryAgain: vi.fn(async () => {}),
+  } satisfies Cloud["progress"];
+  return { account, connection, sync, fetchPhoto, progress: watched };
 }

@@ -1,6 +1,7 @@
 import { Toaster } from "@listbud/ui";
 import { Outlet, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { useConflictNotice } from "@/lib/syncQueries";
 import { useAndroidBack } from "@/lib/useAndroidBack";
 import { useBillCycle } from "@/lib/useBillCycle";
 import { useDisplaySettings } from "@/lib/useDisplaySettings";
@@ -19,6 +20,7 @@ export function RootLayout() {
   useAndroidBack();
   useDisplaySettings();
   useBillCycle();
+  useConflictNotice();
   useReceiptCleanUp();
   useReminderSchedule();
   useReminderTaps();

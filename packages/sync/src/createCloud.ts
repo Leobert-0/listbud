@@ -1,4 +1,11 @@
-import { createDeviceHousehold, createInbox, createOutbox, createPhotoQueue, type ListBudDb } from "@listbud/data";
+import {
+  createDeviceHousehold,
+  createInbox,
+  createOutbox,
+  createPhotoQueue,
+  type ListBudDb,
+  type SyncProgress,
+} from "@listbud/data";
 import type { Receipt, Result } from "@listbud/domain";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { type AccountClient, createAccountClient } from "./account";
@@ -13,6 +20,12 @@ export type Cloud = {
   account: AccountClient;
   connection: Connection;
   sync: SyncRunner;
+  progress: {
+    /** Calls at once and after every change. Returns how to stop. */
+    watch(listener: (progress: SyncProgress) => void): () => void;
+    /** Sends again what the server refused. */
+    tryAgain(): Promise<void>;
+  };
   /** A photo that another phone took. */
   fetchPhoto(receipt: Receipt, size: PhotoSize): Promise<Result<Blob>>;
 };
@@ -68,6 +81,13 @@ export function createCloud({
       leaveRecords: thenSync(connection.leaveRecords),
     },
     sync,
+    progress: {
+      watch: (listener) => outbox.watch(listener),
+      async tryAgain() {
+        await outbox.retryAll();
+        await sync.now();
+      },
+    },
     fetchPhoto: (receipt, size) => fetchPhoto(supabase, receipt, size),
   };
 }
