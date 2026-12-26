@@ -21,9 +21,11 @@ type Props = {
   categories: readonly FormCategory[];
   today: LocalDate;
   autoFocus: boolean;
+  /** Marks what is still empty with these words. For a form that Ask filled in. */
+  emptyMark?: string | undefined;
 };
 
-export function ExpenseFields({ form, categories, today, autoFocus }: Props) {
+export function ExpenseFields({ form, categories, today, autoFocus, emptyMark }: Props) {
   const { t } = useTranslation("expenses");
   const { set, text, errorOf } = form;
   const { amountCentavos, categoryId, spentOn } = form.watch();
@@ -34,6 +36,7 @@ export function ExpenseFields({ form, categories, today, autoFocus }: Props) {
           label={t("form.amount")}
           value={amountCentavos}
           onChange={(amount) => set("amountCentavos", amount)}
+          helper={amountCentavos === null ? emptyMark : undefined}
           error={errorOf("amountCentavos")}
           autoFocus={autoFocus}
         />
@@ -44,16 +47,18 @@ export function ExpenseFields({ form, categories, today, autoFocus }: Props) {
           categories={categories}
           value={categoryId || null}
           onChange={(id) => set("categoryId", id)}
+          helper={categoryId === "" ? emptyMark : undefined}
           error={errorOf("categoryId")}
         />
       </div>
       <div data-field="spentOn">
         <DateField
           label={t("form.date")}
-          value={spentOn}
+          value={spentOn || null}
           today={today}
           max={today}
           onChange={(date) => set("spentOn", date)}
+          helper={spentOn === "" ? emptyMark : undefined}
           error={errorOf("spentOn")}
         />
       </div>

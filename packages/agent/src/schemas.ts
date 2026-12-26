@@ -45,7 +45,8 @@ export type LookupArgs<Name extends LookupName> = Extract<AskToolCall, { name: N
 export const askDraftSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("bill"),
-    name: z.string().min(1),
+    // Empty when the person did not say it. The form asks for it.
+    name: z.string(),
     categoryId: z.string(),
     amountCentavos: z.number().int().positive().nullable(),
     dueOn: localDateSchema.nullable(),

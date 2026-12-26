@@ -105,6 +105,23 @@ describe("the conversation", () => {
     vi.useRealTimers();
   });
 
+  it("keeps what is changed in the form of an answer, also while the next question waits", async () => {
+    const draft = { kind: "bill", name: "Gym", categoryId: "", amountCentavos: null, dueOn: null } as const;
+    answer.mockResolvedValueOnce(reply("Check this bill.", { draft }));
+    const { actor, reach } = start();
+    await reach("idle");
+    actor.send({ type: "ASK", question: "I have a gym bill" });
+    const at = (await reach("idle")).context.turns[1]?.at ?? "";
+    actor.send({ type: "ASK", question: "What's overdue?" });
+    actor.send({ type: "EDIT_ANSWER", at, change: { draft: { ...draft, name: "Pool" } } });
+    expect(actor.getSnapshot().matches("answering")).toBe(true);
+    expect(actor.getSnapshot().context.turns[1]).toMatchObject({ text: "Check this bill.", draft: { name: "Pool" } });
+    // The question that has no answer yet is not saved.
+    expect(save.mock.lastCall?.[0]).toHaveLength(2);
+    actor.send({ type: "EDIT_ANSWER", at, change: { text: "Saved", draft: undefined } });
+    expect((await reach("idle")).context.turns[1]).toMatchObject({ text: "Saved", draft: undefined });
+  });
+
   it("can be cleared, and brought back", async () => {
     const { actor, reach, texts } = start();
     await reach("idle");

@@ -11,6 +11,7 @@ export { budgetAnswer, expensesAnswer, spentAnswer } from "./answers/moneyAnswer
 export { plainAnswer } from "./answers/plainAnswer";
 export type { AnswerWords } from "./answers/words";
 export { answerLocally, type LocalAnswer } from "./brain/answerLocally";
+export { draftLocally } from "./brain/drafts/draftLocally";
 export type { AskIntent } from "./brain/intents";
 export { workingQuestions } from "./brain/workingQuestions";
 export { type AskActor, type AskTurn, createAskMachine } from "./conversation/askMachine";

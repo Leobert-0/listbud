@@ -19,7 +19,7 @@ type Props = {
   quickDays?: boolean;
   min?: LocalDate;
   max?: LocalDate;
-  helper?: string;
+  helper?: string | undefined;
   error?: string | undefined;
 };
 

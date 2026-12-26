@@ -6,6 +6,7 @@ import {
   type AskTurn,
   answerLocally,
   createAskMachine,
+  draftLocally,
   workingQuestions,
 } from "@listbud/agent";
 import { type AppError, type LocalDate, logError, track } from "@listbud/domain";
@@ -14,7 +15,7 @@ import { useActorRef, useSelector } from "@xstate/react";
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { askDataQuery, loadTurns, saveTurns, withCategoryNames } from "@/lib/askQueries";
-import { useCategoryNames } from "@/lib/queries";
+import { useCategoryNames, useCurrentMember } from "@/lib/queries";
 import { useOnline } from "@/lib/useOnline";
 import { useToday } from "@/lib/useToday";
 import { usePreferences } from "@/stores/preferences";
@@ -53,14 +54,16 @@ function useAnswer(): (question: string) => Promise<AskAnswer> {
   const online = useOnline();
   const words = useAnswerWords(today);
   const names = useCategoryNames();
+  const role = useCurrentMember()?.role;
   return async (question) => {
     // Read again for every question. An answer about yesterday's records would be a wrong one.
     const data = await queryClient.fetchQuery({ ...askDataQuery(repositories, today), staleTime: 0 });
-    const local = answerLocally(
-      question,
-      withCategoryNames(data, (category) => names(category).name),
-      words,
-    );
+    const records = withCategoryNames(data, (category) => names(category).name);
+    const draft = draftLocally(question, records, words);
+    if (draft && role === "viewer") {
+      return { text: words.t("draft.viewer"), records: [], draft: null, suggestions: [] };
+    }
+    const local = answerLocally(question, records, words) ?? draft;
     if (local) {
       track("ask_answered", { brain: "local", intent: local.intent, hasDraft: local.answer.draft !== null });
       return local.answer;

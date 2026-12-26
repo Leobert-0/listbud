@@ -18,7 +18,7 @@ import { useTranslation } from "react-i18next";
 import type { FormCategory } from "@/lib/queries";
 import type { AppForm } from "@/lib/useAppForm";
 import { usePreferences } from "@/stores/preferences";
-import { type BillFormInput, type BillFormValues, isFirstBillNear } from "./billForm";
+import { type BillFormInput, type BillFormValues, isFirstBillNear, usualFor } from "./billForm";
 
 /** Long enough for three yearly dates after the first one. */
 const NEXT_DATES_DAYS = 1200;
@@ -30,9 +30,11 @@ type Props = {
   today: LocalDate;
   /** The last field, under "More details". */
   photos: ReactNode;
+  /** Marks what is still empty with these words. For a form that Ask filled in. */
+  emptyMark?: string | undefined;
 };
 
-export function BillFields({ form, categories, isNew, today, photos }: Props) {
+export function BillFields({ form, categories, isNew, today, photos, emptyMark }: Props) {
   const { t } = useTranslation("bills");
   const { set, text, errorOf, setValue } = form;
   const { dirtyFields } = form.formState;
@@ -48,15 +50,20 @@ export function BillFields({ form, categories, isNew, today, photos }: Props) {
     set("categoryId", id);
     if (!isNew || !next) return;
     if (name === "" || name === chosen?.name || providers.includes(name)) set("name", next.name);
-    if (!dirtyFields.amountVaries) setValue("amountVaries", next.usageUnit !== undefined);
-    if (!dirtyFields.frequency) setValue("frequency", next.bill?.frequency ?? "monthly");
-    if (!dirtyFields.reminderDays && next.bill)
-      setValue("reminderDays", [...(ownReminderDays ?? next.bill.reminderDaysBefore)]);
+    const usual = usualFor(next, ownReminderDays);
+    if (!dirtyFields.amountVaries) setValue("amountVaries", usual.amountVaries);
+    if (!dirtyFields.frequency) setValue("frequency", usual.frequency);
+    if (!dirtyFields.reminderDays && next.bill) setValue("reminderDays", usual.reminderDays);
   };
 
   const recurrence = { frequency, firstDueOn, lastDueOn: null };
   const overdueCount =
     isNew && firstDueOn && firstDueOn < today ? dueDatesUntil(recurrence, addDays(today, -1)).length : 0;
+
+  const dueHelp = () => {
+    if (overdueCount > 0) return t("form.alreadyDue", { count: overdueCount });
+    return firstDueOn ? t("form.firstDueOnHelp") : (emptyMark ?? t("form.firstDueOnHelp"));
+  };
 
   return (
     <>
@@ -66,12 +73,13 @@ export function BillFields({ form, categories, isNew, today, photos }: Props) {
           categories={categories}
           value={categoryId || null}
           onChange={chooseCategory}
+          helper={categoryId ? undefined : emptyMark}
           error={errorOf("categoryId")}
         />
       </div>
 
       <div className="grid gap-4">
-        <Field label={t("form.name")} error={errorOf("name")}>
+        <Field label={t("form.name")} helper={name === "" ? emptyMark : undefined} error={errorOf("name")}>
           {(control) => <Input {...control} {...text("name")} autoComplete="off" />}
         </Field>
         {providers.length > 0 ? (
@@ -84,7 +92,7 @@ export function BillFields({ form, categories, isNew, today, photos }: Props) {
         ) : null}
       </div>
 
-      <AmountPart form={form} isNew={isNew} today={today} />
+      <AmountPart form={form} isNew={isNew} today={today} emptyMark={emptyMark} />
 
       <div data-field="firstDueOn">
         <DateField
@@ -93,7 +101,7 @@ export function BillFields({ form, categories, isNew, today, photos }: Props) {
           value={firstDueOn || null}
           today={today}
           onChange={(date) => set("firstDueOn", date)}
-          helper={overdueCount > 0 ? t("form.alreadyDue", { count: overdueCount }) : t("form.firstDueOnHelp")}
+          helper={dueHelp()}
           error={errorOf("firstDueOn")}
         />
       </div>
@@ -113,7 +121,7 @@ export function BillFields({ form, categories, isNew, today, photos }: Props) {
   );
 }
 
-function AmountPart({ form, isNew, today }: Pick<Props, "form" | "isNew" | "today">) {
+function AmountPart({ form, isNew, today, emptyMark }: Omit<Props, "categories" | "photos">) {
   const { t } = useTranslation("bills");
   const switchId = useId();
   const { amountCentavos, amountVaries, firstDueOn } = form.watch();
@@ -130,7 +138,7 @@ function AmountPart({ form, isNew, today }: Pick<Props, "form" | "isNew" | "toda
             value={amountCentavos}
             onChange={(amount) => form.set("amountCentavos", amount)}
             error={form.errorOf("amountCentavos")}
-            {...(amountVaries && { helper: t("form.amountFirst") })}
+            helper={amountVaries ? t("form.amountFirst") : amountCentavos === null ? emptyMark : undefined}
           />
         </div>
       ) : (

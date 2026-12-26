@@ -18,7 +18,9 @@ import { wholeMonth } from "./datePhrases";
 import type { Subject } from "./findSubject";
 
 /** What the rules can recognise. Only this name goes into an event, never the question. */
-export type AskIntent =
+export type AskIntent = QuestionIntent | "add-bill" | "add-expense";
+
+export type QuestionIntent =
   | "due-next"
   | "due-between"
   | "due-date"
@@ -56,7 +58,7 @@ const monthOfRange = ({ from, to }: DateRange) => {
 };
 const searchOf = (subject: Subject | null) => ({ ...(subject && { search: subject.words }) });
 
-export const intents: Record<AskIntent, (understood: Understood) => Plan> = {
+export const intents: Record<QuestionIntent, (understood: Understood) => Plan> = {
   "due-next": ({ words }) => plan("list_bills", {}, (found) => dueNextAnswer(found, words)),
 
   "due-between": ({ dates, words }) => {

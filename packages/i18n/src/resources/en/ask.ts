@@ -27,6 +27,19 @@ export const ask = {
     device: "I can only answer common questions about your records. These work now:",
   },
   receipts: "Receipts",
+  draft: {
+    bill: "Check this bill, then save it.",
+    billExists:
+      "{{name}} is already one of your bills. Open it to change its amount. If this is another bill, check it and save it.",
+    expense: "Check this expense, then save it.",
+    addThis: "Add this",
+    discard: "Discard",
+    discarded: "Nothing was saved.",
+    billSaved: "The bill is saved.",
+    expenseSaved: "The expense is saved.",
+    viewer: "You can look at these records, but not add to them.",
+  },
+  emptyAdd: 'To add something, write it down, such as "Bought groceries for 640 today".',
   answer: {
     due: {
       on: "{{name}} is due {{date}}.",

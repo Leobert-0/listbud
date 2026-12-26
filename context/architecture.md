@@ -748,7 +748,7 @@ export type AskToolCall = z.infer<typeof askToolCallSchema>;
 export const askDraftSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("bill"),
-    name: z.string().min(1),
+    name: z.string(), // empty, like categoryId, when the person did not say it
     categoryId: z.string(),
     amountCentavos: z.number().int().positive().nullable(),
     dueOn: localDateSchema.nullable(),
@@ -798,6 +798,9 @@ The code is in `packages/agent/src/brain/`. `answerLocally(question, records, wo
 
 - **One unknown word is enough to stop.** "How much did we spend on milk tea?" is not answered with the total. Words that change nothing, such as "please" and "po", are in `smallWords.ts`.
 - **Dates.** A week is Monday to Sunday. The name of a month is the last one for spending, and the nearest one for bills. The answer always says which dates it used.
+- **Drafts.** When no rule fits, `draftLocally()` in `brain/drafts/` looks for a bill or an expense in the sentence: first the date, then the amount, then the category, the company or the shop. Unknown words are fine here, because the person sees the form before anything is saved. It makes no draft of a question, of something that did not happen ("didn't", "hindi", "want to") or of a payment for a bill.
+- **It does not choose.** Two amounts, "last week" or "01/05" leave the field empty, marked "Add this". A bill that is there already is shown above the form, so that a new amount does not become a second bill.
+- **What is changed on the form** stays in the answer of the conversation (`EDIT_ANSWER`), with the ID that the record will get.
 - **To add a way to ask:** add its words to a rule, and the sentence to `apps/web/src/lib/askLocally.test.ts`.
 
 ### Guardrails
