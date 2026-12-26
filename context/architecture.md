@@ -52,7 +52,7 @@ Points that shape this architecture (details and code in `library-docs.md`):
 | Camera and photo picker | `@capacitor/camera` opens the phone's camera app or the Android photo picker. No camera permission is needed when photos are not saved to the gallery | Use it in both the APK and the browser, behind `@listbud/device` |
 | Local database | IndexedDB works in the browser and in the WebView. Android can clear web storage when space runs low. The app asks for persistent storage, but the Android WebView says no (tried in item 25) | Dexie, plus `navigator.storage.persist()` at each start, which helps in a browser only. See open question 15. Unsent changes are the priority to upload |
 | Receipt images on Android | `Directory.Data` is private to the app and removed on uninstall | Filesystem plugin, not IndexedDB, so large images stay out of web storage |
-| Notifications | `@capacitor/local-notifications` schedules them on the device. Android 13 and newer ask for permission | Inexact timing is enough. The exact-alarm permission is not requested |
+| Notifications | `@capacitor/local-notifications` schedules them on the device. Android 13 and newer ask for permission | Inexact timing is enough: Android may show it up to an hour later. The exact-alarm permission is not requested |
 | Notifications in a browser | A closed web page cannot show a scheduled notification | The browser shows reminders inside the app only |
 | Network state | `@capacitor/network` reports whether the device is connected, not whether Supabase can be reached | Use it to start a sync; treat request errors as the truth |
 | Accounts | Supabase Auth with email and password | Needs a custom SMTP server before real users; see `library-docs.md` |
@@ -836,44 +836,27 @@ Output JSON that matches the AskAnswer schema.
 ## Reminders
 
 - **Plan.** `planReminders()` in `@listbud/ledger` takes unpaid periods, each bill's `reminderDays` and the current time. It returns reminders at 09:00 on the chosen days, soonest first, at most 50.
-- **Store.** The `reminders` table has a numeric auto-increment key. That number is also the notification ID, because Android needs a 32-bit integer.
-- **Schedule.** `replaceScheduled()` cancels everything and schedules the current plan. It runs after a bill or payment changes, after a sync that changed bills, and when the app returns to the front.
+- **Store.** The `reminders` table has a numeric key that keeps counting up. That number is also the notification ID, because Android needs a 32-bit integer. A number is not used again, because the plugin takes a notification off the screen when another one with its ID is scheduled.
+- **Schedule.** `useReminderSchedule()` in the root layout reads the plan, stores it, and calls `replaceScheduled()`, which cancels everything and schedules the current plan. `useRefresh()` makes the plan again after every change of a bill or payment, and so does a return to the front. The plans go one after the other, so an older one cannot win. A sync that changes bills only has to invalidate `queryKeys.reminders.all`.
+- **Shown.** After that, `clearShown()` takes away a reminder that is still on the screen of the phone when its bill is paid or gone.
+- **Permission.** `ReminderRequest` in the root layout explains it once, when there is a first reminder to give, and only then Android asks.
 - **Wording.** "Meralco is due tomorrow. ₱2,450.75." With no amount: "Meralco is due tomorrow. Add the amount when the bill arrives." An option in Settings hides amounts from the lock screen.
-- **Tap.** Opens the bill.
+- **Tap.** Opens the bill at that due date. A reminder about several bills, or about a bill that is gone, opens Bills.
 - **No permission.** The app keeps working. Reminders (M-20) explains what is missing and has a button to the system settings.
 - **Browser.** Reminders due today appear as a list on Home and a count on the Bills tab.
 
 ```ts
-// packages/device/src/notifications/scheduleReminders.ts
-import { LocalNotifications } from "@capacitor/local-notifications";
+// packages/device/src/notifications/types.ts, shortened
+export type ReminderTarget = { billPeriodId: string | null; daysBefore: number }; // null: about several bills
+export type PlannedReminder = ReminderTarget & { id: number; title: string; body: string; fireAt: Date };
 
-export type PlannedReminder = { id: number; title: string; body: string; fireAt: Date; billPeriodId: string };
-
-export async function canNotify(): Promise<boolean> {
-  const current = await LocalNotifications.checkPermissions();
-  if (current.display === "granted") return true;
-  const asked = await LocalNotifications.requestPermissions();
-  return asked.display === "granted";
-}
-
-/** Replaces everything that is scheduled, so a paid or deleted bill can never leave a reminder behind. */
-export async function replaceScheduled(reminders: readonly PlannedReminder[]): Promise<void> {
-  const pending = await LocalNotifications.getPending();
-  if (pending.notifications.length > 0) {
-    await LocalNotifications.cancel({ notifications: pending.notifications.map(({ id }) => ({ id })) });
-  }
-  if (reminders.length === 0) return;
-  await LocalNotifications.schedule({
-    notifications: reminders.map((reminder) => ({
-      id: reminder.id, // must be a 32-bit integer; use the numeric key of the reminders table
-      title: reminder.title,
-      body: reminder.body,
-      schedule: { at: reminder.fireAt, allowWhileIdle: true },
-      isExactNotification: false, // the default, true, opens Android's alarm settings
-      extra: { billPeriodId: reminder.billPeriodId },
-    })),
-  });
-}
+export type NotificationAdapter = {
+  permission(): Promise<Result<"granted" | "ask" | "denied" | "none">>; // only looks; "none" in a browser
+  canNotify(): Promise<Result<boolean>>; // asks when it is not decided yet
+  replaceScheduled(reminders: readonly PlannedReminder[], channelName: string): Promise<Result<void>>;
+  clearShown(unpaidPeriodIds: ReadonlySet<string>): Promise<Result<void>>;
+  onOpened(listener: (target: ReminderTarget) => void): Unsubscribe;
+};
 ```
 
 ---
@@ -945,7 +928,7 @@ export async function noteChange(
 1. The screen loads the period, its payments and `balance()` from `@listbud/ledger`.
 2. `repositories.payments.record({ billPeriodId, amount, ... })` writes the payment. If the period had no amount, the same transaction sets it to the payment's amount.
 3. Bill, ledger and reminder queries are invalidated. The status is worked out again on the next render.
-4. `refreshReminders()` plans and schedules again, which removes the paid period's reminders.
+4. `useReminderSchedule()` plans and schedules again, which removes the paid period's reminders.
 
 ### Capture a receipt (M-12, M-13)
 

@@ -46,6 +46,10 @@ export const queryKeys = {
     habits: (today: LocalDate) => ["expenses", "habits", today],
   },
   receipts: { all: ["receipts"], one: (id: string) => ["receipts", id] },
+  /** Worked out from the bills too, but not under `ledger`: the phone needs the new plan at once. See useRefresh(). */
+  reminders: { all: ["reminders"], plan: (today: LocalDate) => ["reminders", "plan", today] },
+  /** What this phone allows. No record changes it. */
+  notificationPermission: ["device", "notifications"],
   /** Everything that is worked out from several kinds of records. */
   ledger: {
     all: ["ledger"],

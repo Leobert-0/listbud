@@ -7,9 +7,9 @@ Update this file after every completed build-plan item. Any AI agent or team mem
 ## Current Status
 
 **Phase:** 6 (Reminders), in progress
-**Last completed:** Item 36 Reminder planner (2026-12-26)
+**Last completed:** Item 37 Android notifications (2026-12-26), except the night on a real phone
 **In progress:** None
-**Next:** Item 37 Android notifications
+**Next:** Item 38 Reminders screen (M-20)
 **Blocked:** None
 **Build target:** Version 1 (Phases 0 to 12)
 
@@ -114,7 +114,7 @@ Fill this in as items install packages. The planning references are in `library-
 ### Phase 6: Reminders
 
 - [x] 36 Reminder planner (2026-12-26, feat/36-reminder-planner)
-- [ ] 37 Android notifications
+- [x] 37 Android notifications (2026-12-26, feat/37-android-notifications). Still open: the "Done when" on a physical phone overnight
 - [ ] 38 Reminders screen (M-20)
 
 ### Phase 7: Ask on the Device
@@ -184,7 +184,7 @@ One row per feature from the project brief. Status values: `planned`, `ui`, `loc
 | Dashboard | 15, 57 | planned | Yes | Home on phones, Dashboard on wide screens |
 | Expense summaries and trends | 24, 32, 33 | planned | Yes | |
 | Budgets | 34 | planned | Yes | Added to the brief; confirm (question 9) |
-| Payment reminders | 36 to 38 | planned | Yes | Android notifications; inside the app in a browser |
+| Payment reminders | 36 to 38 | in progress | Yes | Android notifications; inside the app in a browser |
 | Android APK | 04, 65 | planned | | |
 | Offline-first storage | 22, 26 | planned | Yes | |
 | Automatic sync with Supabase | 43 to 52 | planned | Catches up later | |
@@ -335,6 +335,10 @@ These were made while writing the context files. Each can still change cheaply b
 | 2026-12-25 | Choosing a file goes through `documents` of `@listbud/device`, with one adapter for all devices | A file input works in a browser and in the Android WebView, so no new plugin is needed | packages/device/src/documents/adapters.ts |
 | 2026-12-26 | A reminder comes at nine in the morning in Manila, also on a phone that is set to another time zone | The due date is a day in the Philippines. `momentInManila()` in `domain` is the only place that turns a day and a time into a moment | packages/domain/src/dates.ts, packages/ledger/src/planReminders.ts |
 | 2026-12-26 | `planReminders()` takes the result of `billSummaries()` | Bill lists already leave out paid, ended and deleted bills there, so a reminder cannot follow another rule than the list | packages/ledger/src/planReminders.ts |
+| 2026-12-26 | The question about reminders comes from the root layout, when there is a first reminder to give and Android has not decided yet | It is also right after a restored backup or a joined household, not only after the form of a bill. "Not now" counts as an answer, and ListBud does not ask by itself again | apps/web/src/layout/ReminderRequest.tsx |
+| 2026-12-26 | Reminders have their own query key, and `useRefresh()` always reads it again at once | A payment leaves the other queries for the next screen, but the phone must forget the reminder at once | apps/web/src/lib/useChange.ts |
+| 2026-12-26 | The number of a reminder is never used again | The plugin takes a notification off the screen when a new one gets its number, so opening the app would have hidden the reminders of that morning | packages/data/src/device |
+| 2026-12-26 | A reminder on the screen of the phone goes away when its bill is paid, and stays otherwise | It is about something that is still to do | packages/device/src/notifications |
 
 ---
 
@@ -376,6 +380,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 - Tab labels: Home, Bills, Gastos, Resibo, Ulat
 - Example strings in `code-standards.md` (`bills.ts`)
 - Example questions for Ask in `architecture.md`
+- `reminders:request`, `reminders:notification` (item 37)
 - `common:optional` (opsyonal), `common:notifications` (Mga abiso)
 - `home`, `bills:paidOn`, `bills:pay`, `ask:example`, `expenses:detail` (item 15)
 - `bills:toPay`, `bills:filter` (item 16), `bills:form` (item 17)
@@ -391,6 +396,7 @@ _List i18n keys whose Filipino value is missing or machine-drafted. Remove them 
 
 | Date | Phone model | Android | Item | Camera and picker | Notifications | Notes |
 |---|---|---|---|---|---|---|
+| 2026-12-26 | Emulator, 720 x 1560, 2 GB | 17 | 37 | Not tried | Explanation, then the question of Android. A reminder for 09:00 came with the app closed, the screen locked and deep sleep forced (clock moved by hand), within the hour that Android allows. A tap opened the bill from a closed app, and Back went Home. After the payment the one on the screen was gone, and only those of the next month were left. After a restart of the phone the alarms were back within a minute, without opening the app. | Also in Filipino with larger text |
 | 2026-12-25 | Emulator, 720 x 1560, 2 GB | 17 | 35 | Not tried | Not tried | CSV and backup reach the share sheet. A backup was chosen in Downloads and restored, and the photo on the phone found its receipt |
 | 2026-12-25 | Emulator, 720 x 1560, 2 GB | 17 | 31b | Camera from a bill and from a payment: take, cancel | Not tried | Back closes the sheet, and asks before a photo is given up. The typed amount is still there after the photo |
 | 2026-12-25 | Emulator, 720 x 1560, 2 GB | 17 | 30, 31 | A photo from before | Not tried | Grid, viewer, share sheet with the photo. Back closes the share sheet, then the viewer |
@@ -498,3 +504,5 @@ _Add notes here as the build progresses: workarounds, patterns, anything that di
 - 2026-12-25: For item 47: the server may already know the household and the record IDs of a restored backup, when that household was signed in before. `create_household` has to handle this.
 - 2026-12-26: From item 36 on, the branches start from `dev` with item 35 in it (pull request 7), and each one starts from the one before it. Merge them in the order of their numbers.
 - 2026-12-26: Item 36 has no screen. Only the 50 soonest reminders are planned; item 37 plans again whenever the app is opened.
+- 2026-12-26: **Item 37 needs a person:** put the app on a real phone, add a bill that is due in 3 days, lock the phone for a night, and look after 10 in the morning. Do the same with a bill that is paid: nothing may come. The emulator does not have the battery savers of phone makers. Android may show a reminder up to an hour after its time, because exact alarms are not requested.
+- 2026-12-26: The emulator's clock can be moved without root: `adb shell settings put global auto_time 0`, then `adb shell cmd alarm set-time <milliseconds>`. Turn `auto_time` on again afterwards.

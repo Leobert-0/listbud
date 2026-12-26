@@ -83,15 +83,11 @@ export function DeviceCheckScreen() {
     if (!allowed.ok) return report("notification", describeError(allowed.error));
     if (!allowed.data) return report("notification", "Notifications are off or not available here");
     const fireAt = new Date(Date.now() + NOTIFICATION_DELAY_MS);
-    const scheduled = await device.notifications.replaceScheduled([
-      {
-        id: 1,
-        title: "ListBud device check",
-        body: "The notification works.",
-        fireAt,
-        billPeriodId: "device-check",
-      },
-    ]);
+    const check = { id: 1, title: "ListBud device check", body: "The notification works.", fireAt };
+    const scheduled = await device.notifications.replaceScheduled(
+      [{ ...check, billPeriodId: null, daysBefore: 0 }],
+      "Device check",
+    );
     if (!scheduled.ok) return report("notification", describeError(scheduled.error));
     report(
       "notification",

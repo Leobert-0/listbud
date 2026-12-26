@@ -298,7 +298,11 @@ export function describeRepositories(name: string, create: () => Promise<Reposit
         const later = reminder(0, "2026-12-28T01:00:00.000Z");
         const sooner = reminder(1, "2026-12-27T01:00:00.000Z");
         await data(repositories.reminders.replaceAll([later, sooner]));
-        expect(await data(repositories.reminders.list())).toMatchObject([sooner, later]);
+        const first = await data(repositories.reminders.list());
+        expect(first).toMatchObject([sooner, later]);
+        // A number that is used again would take the older notification off the screen of the phone.
+        const [again] = await data(repositories.reminders.replaceAll([sooner]));
+        expect(again?.id).toBeGreaterThan(Math.max(...first.map(({ id }) => id)));
         await data(repositories.reminders.replaceAll([]));
         expect(await data(repositories.reminders.list())).toEqual([]);
       });

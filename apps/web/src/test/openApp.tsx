@@ -3,9 +3,11 @@ import {
   type CameraAdapter,
   createDevice,
   createMockNetwork,
+  createMockNotifications,
   createMockShare,
   createMockSystem,
   type DocumentAdapter,
+  type MockNotifications,
 } from "@listbud/device";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, type RouterHistory } from "@tanstack/react-router";
@@ -24,9 +26,16 @@ export const openApp = (...entries: string[]) => openAppWith(createMemoryHistory
 export const openLocalApp = (db: ListBudDb, ...entries: string[]) =>
   openAppWith(createMemoryHistory({ initialEntries: entries }), { db });
 
-type Extras = { db?: ListBudDb; onCamera?: Pick<CameraAdapter, "onRestored"> };
+type Extras = {
+  db?: ListBudDb;
+  onCamera?: Pick<CameraAdapter, "onRestored">;
+  notifications?: MockNotifications;
+};
 
-export function openAppWith(history: RouterHistory, { db, onCamera }: Extras = {}) {
+export function openAppWith(
+  history: RouterHistory,
+  { db, onCamera, notifications = createMockNotifications() }: Extras = {},
+) {
   const system = createMockSystem();
   const network = createMockNetwork();
   const share = createMockShare();
@@ -41,7 +50,7 @@ export function openAppWith(history: RouterHistory, { db, onCamera }: Extras = {
   const documents = { open: vi.fn<DocumentAdapter["open"]>(async () => null) };
   const app = renderWithApp(
     <QueryClientProvider client={createQueryClient()}>
-      <DeviceProvider mode="mock" device={{ ...device, camera, documents, system, network, share }}>
+      <DeviceProvider mode="mock" device={{ ...device, camera, documents, system, network, share, notifications }}>
         <DataProvider db={db}>
           <AppRouter history={history} />
         </DataProvider>
@@ -49,5 +58,15 @@ export function openAppWith(history: RouterHistory, { db, onCamera }: Extras = {
     </QueryClientProvider>,
   );
   const pressBack = () => act(async () => system.pressBack());
-  return { ...app, camera, documents, system, network, share, pressBack, path: () => history.location.pathname };
+  return {
+    ...app,
+    camera,
+    documents,
+    system,
+    network,
+    share,
+    notifications,
+    pressBack,
+    path: () => history.location.pathname,
+  };
 }

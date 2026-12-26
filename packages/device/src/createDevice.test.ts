@@ -11,7 +11,7 @@ describe("createDevice", () => {
   it("does not promise notifications in a browser", async () => {
     const { notifications } = createDevice("real");
     expect(await notifications.canNotify()).toEqual({ ok: true, data: false });
-    expect((await notifications.replaceScheduled([])).ok).toBe(false);
+    expect((await notifications.replaceScheduled([], "Reminders")).ok).toBe(false);
   });
 });
 

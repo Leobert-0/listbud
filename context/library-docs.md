@@ -282,7 +282,7 @@ With `true`, Android copies the app's data, including household records, into th
 
 - **Camera:** no permission is needed while `saveToGallery` is `false`, so Android never asks for one: the phone's own camera app takes the photo. Do not declare `android.permission.CAMERA` in the manifest. The plugin would then have to ask for it. If that ever happens, a refusal shows `errors:camera.denied`.
 - **Notifications:** the plugin's own manifest adds `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED`. Do not add them again.
-- **Exact alarms:** not requested. A reminder a few minutes late is fine, and the permission needs a reason in the Play Store review. The notifications plugin (9.0.1) adds `SCHEDULE_EXACT_ALARM` in its own manifest, so ours takes it out with `tools:node="remove"`. Check the built APK after a plugin update: `aapt2 dump badging app-debug.apk`.
+- **Exact alarms:** not requested. A reminder that is late is fine (Android gives itself up to an hour), and the permission needs a reason in the Play Store review. The notifications plugin (9.0.1) adds `SCHEDULE_EXACT_ALARM` in its own manifest, so ours takes it out with `tools:node="remove"`. Check the built APK after a plugin update: `aapt2 dump badging app-debug.apk`.
 - **Photo picker on older phones:** add the `ModuleDependencies` service from the camera plugin's README, so Google Play installs the picker on Android 8 to 10. Without it, the phone's file browser opens instead.
 
 ### Safe areas and system bars
@@ -405,42 +405,18 @@ function toBase64(blob: Blob): Promise<string> {
 
 ### Local notifications
 
-```ts
-// packages/device/src/notifications/scheduleReminders.ts
-import { LocalNotifications } from "@capacitor/local-notifications";
-
-export type PlannedReminder = { id: number; title: string; body: string; fireAt: Date; billPeriodId: string };
-
-export async function canNotify(): Promise<boolean> {
-  const current = await LocalNotifications.checkPermissions();
-  if (current.display === "granted") return true;
-  const asked = await LocalNotifications.requestPermissions();
-  return asked.display === "granted";
-}
-
-/** Replaces everything that is scheduled, so a paid or deleted bill can never leave a reminder behind. */
-export async function replaceScheduled(reminders: readonly PlannedReminder[]): Promise<void> {
-  const pending = await LocalNotifications.getPending();
-  if (pending.notifications.length > 0) {
-    await LocalNotifications.cancel({ notifications: pending.notifications.map(({ id }) => ({ id })) });
-  }
-  if (reminders.length === 0) return;
-  await LocalNotifications.schedule({
-    notifications: reminders.map((reminder) => ({
-      id: reminder.id, // must be a 32-bit integer; use the numeric key of the reminders table
-      title: reminder.title,
-      body: reminder.body,
-      schedule: { at: reminder.fireAt, allowWhileIdle: true },
-      isExactNotification: false, // the default, true, opens Android's alarm settings
-      extra: { billPeriodId: reminder.billPeriodId },
-    })),
-  });
-}
-```
+The code is in `packages/device/src/notifications/nativeNotifications.ts`. Its types are in `architecture.md` under Reminders.
 
 - Android 13 and newer ask for permission. Ask when the first bill is saved, after a line that explains why, not at first launch.
 - Set `isExactNotification: false` on every notification. The default is `true`, and without the exact-alarm permission `schedule()` then opens Android's "Alarms & reminders" settings page.
 - IDs must be 32-bit integers. ULIDs do not fit, so use the numeric key of the `reminders` table.
+- `schedule()` takes a notification off the screen when a new one has its ID, also when the new one is for next month. So IDs keep counting up.
+- `schedule()` asks for permission by itself when it is missing. Look with `checkPermissions()` first, or Android's question comes without an explanation.
+- `getPending()` also gives notifications that were shown already, and `cancel()` leaves those on the screen. `removeDeliveredNotificationsById()` takes them away.
+- Without a channel of our own, Android's settings call it "Default". `createChannel()` again with another name renames it, so it follows the language.
+- The body is one line. `largeBody` lets it open to more.
+- An inexact alarm has a window of one hour. On the emulator in deep sleep, one for 09:00 came within that hour.
+- Alarms are gone after a restart of the phone or a forced stop. The plugin makes them again after a restart; after a forced stop, opening the app does.
 - `allowWhileIdle` lets a reminder arrive while the phone sleeps, at most once every 9 minutes per app. All reminders are at the same time of day, so put bills due on the same date into one notification when there are more than two.
 - Some phone makers stop background work aggressively. Test on a real phone overnight, not on the emulator.
 - Tap: `LocalNotifications.addListener("localNotificationActionPerformed", ...)` gives back `extra`.
